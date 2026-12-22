@@ -1,0 +1,956 @@
+{
+  "38b": {
+    "named": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 196,
+        "accepted": 88
+      }
+    },
+    "stations0": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 42,
+        "accepted": 11
+      }
+    },
+    "stations1": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 56,
+        "accepted": 9
+      }
+    },
+    "long_list1": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 182,
+        "accepted": 45
+      }
+    },
+    "long_list2": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 189,
+        "accepted": 44
+      }
+    },
+    "prose": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 4249,
+        "accepted": 932
+      }
+    },
+    "python": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 1995,
+        "accepted": 1344
+      }
+    }
+  },
+  "38c": {
+    "named": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 189,
+        "accepted": 90
+      }
+    },
+    "stations0": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 42,
+        "accepted": 11
+      }
+    },
+    "stations1": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 56,
+        "accepted": 9
+      }
+    },
+    "long_list1": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 122,
+        "accepted": 41
+      }
+    },
+    "long_list2": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 182,
+        "accepted": 44
+      }
+    },
+    "credentials_reverse": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 35,
+        "accepted": 6
+      }
+    },
+    "three_depots": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 49,
+        "accepted": 9
+      }
+    },
+    "indirect_depot": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 21,
+        "accepted": 2
+      }
+    },
+    "two_part_counts": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 1
+      }
+    },
+    "credential_and_count": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 35,
+        "accepted": 2
+      }
+    },
+    "sum_two_counts": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 0
+      }
+    },
+    "source-legacy": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 21,
+        "accepted": 4
+      }
+    },
+    "source-http": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 3
+      }
+    },
+    "source-spacing": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 2
+      }
+    },
+    "source-draft": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 21,
+        "accepted": 5
+      }
+    },
+    "source-defaults": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 2
+      }
+    },
+    "source-absent": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 1
+      }
+    },
+    "source-unchanged": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 202,
+        "accepted": 83
+      }
+    },
+    "source-history": {
+      "ngram-simple": {
+        "proposed": 63,
+        "accepted": 6
+      },
+      "draft-dflash2": {
+        "proposed": 446,
+        "accepted": 160
+      }
+    },
+    "prose": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7207,
+        "accepted": 1679
+      }
+    },
+    "python": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 1971,
+        "accepted": 1058
+      }
+    },
+    "reason-credentials_reverse": {
+      "ngram-simple": {
+        "proposed": 7,
+        "accepted": 7
+      },
+      "draft-dflash2": {
+        "proposed": 1226,
+        "accepted": 402
+      }
+    },
+    "reason-three_depots": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 941,
+        "accepted": 364
+      }
+    },
+    "reason-indirect_depot": {
+      "ngram-simple": {
+        "proposed": 78,
+        "accepted": 15
+      },
+      "draft-dflash2": {
+        "proposed": 140,
+        "accepted": 72
+      }
+    },
+    "reason-two_part_counts": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 281,
+        "accepted": 127
+      }
+    },
+    "reason-credential_and_count": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 387,
+        "accepted": 130
+      }
+    },
+    "reason-sum_two_counts": {
+      "ngram-simple": {
+        "proposed": 78,
+        "accepted": 13
+      },
+      "draft-dflash2": {
+        "proposed": 221,
+        "accepted": 95
+      }
+    }
+  },
+  "short": {
+    "short-lru": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 1246,
+        "accepted": 924
+      }
+    },
+    "short-prose0": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 2833,
+        "accepted": 617
+      }
+    },
+    "short-prose1": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 2818,
+        "accepted": 620
+      }
+    },
+    "short-prose2": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 2988,
+        "accepted": 595
+      }
+    },
+    "short-python2": {
+      "ngram-simple": {
+        "proposed": 30,
+        "accepted": 19
+      },
+      "draft-dflash2": {
+        "proposed": 11536,
+        "accepted": 4632
+      }
+    },
+    "short-python0": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14574,
+        "accepted": 9466
+      }
+    },
+    "short-python1": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 6958,
+        "accepted": 4586
+      }
+    },
+    "short-pp16384": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 0,
+        "accepted": 0
+      }
+    },
+    "short-pp42165": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 0,
+        "accepted": 0
+      }
+    }
+  },
+  "fixed-b": {
+    "prose": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 1451,
+        "accepted": 302
+      }
+    },
+    "python": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 714,
+        "accepted": 408
+      }
+    }
+  },
+  "fixed-c": {
+    "prose": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 1354,
+        "accepted": 273
+      }
+    },
+    "python": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 876,
+        "accepted": 427
+      }
+    }
+  },
+  "control-release": {
+    "named": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 196,
+        "accepted": 88
+      }
+    },
+    "stations0": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 42,
+        "accepted": 11
+      }
+    },
+    "stations1": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 56,
+        "accepted": 9
+      }
+    },
+    "long_list1": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 182,
+        "accepted": 45
+      }
+    },
+    "long_list2": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 189,
+        "accepted": 44
+      }
+    },
+    "credentials_reverse": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 35,
+        "accepted": 6
+      }
+    },
+    "three_depots": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 49,
+        "accepted": 9
+      }
+    },
+    "indirect_depot": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 21,
+        "accepted": 2
+      }
+    },
+    "two_part_counts": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 1
+      }
+    },
+    "credential_and_count": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 35,
+        "accepted": 2
+      }
+    },
+    "sum_two_counts": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 0
+      }
+    },
+    "source-legacy": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 21,
+        "accepted": 4
+      }
+    },
+    "source-http": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 3
+      }
+    },
+    "source-spacing": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 2
+      }
+    },
+    "source-draft": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 21,
+        "accepted": 5
+      }
+    },
+    "source-defaults": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 2
+      }
+    },
+    "source-absent": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 1
+      }
+    },
+    "source-unchanged": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 182,
+        "accepted": 99
+      }
+    },
+    "source-history": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 322,
+        "accepted": 159
+      }
+    },
+    "prose": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 4249,
+        "accepted": 932
+      }
+    },
+    "python": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 1995,
+        "accepted": 1344
+      }
+    },
+    "reason-credentials_reverse": {
+      "ngram-simple": {
+        "proposed": 70,
+        "accepted": 7
+      },
+      "draft-dflash2": {
+        "proposed": 210,
+        "accepted": 100
+      }
+    },
+    "reason-three_depots": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 203,
+        "accepted": 116
+      }
+    },
+    "reason-indirect_depot": {
+      "ngram-simple": {
+        "proposed": 78,
+        "accepted": 18
+      },
+      "draft-dflash2": {
+        "proposed": 133,
+        "accepted": 72
+      }
+    },
+    "reason-two_part_counts": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 147,
+        "accepted": 95
+      }
+    },
+    "reason-credential_and_count": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 175,
+        "accepted": 102
+      }
+    },
+    "reason-sum_two_counts": {
+      "ngram-simple": {
+        "proposed": 15,
+        "accepted": 11
+      },
+      "draft-dflash2": {
+        "proposed": 154,
+        "accepted": 99
+      }
+    },
+    "source-audit-aliases": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 3
+      }
+    },
+    "source-audit-heartbeat": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 2
+      }
+    },
+    "source-audit-reduction": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 175,
+        "accepted": 100
+      }
+    },
+    "source-audit-breaker": {
+      "ngram-simple": {
+        "proposed": 38,
+        "accepted": 20
+      },
+      "draft-dflash2": {
+        "proposed": 259,
+        "accepted": 137
+      }
+    },
+    "source-audit-buffers": {
+      "ngram-simple": {
+        "proposed": 94,
+        "accepted": 25
+      },
+      "draft-dflash2": {
+        "proposed": 252,
+        "accepted": 147
+      }
+    },
+    "source-audit-sampler": {
+      "ngram-simple": {
+        "proposed": 252,
+        "accepted": 53
+      },
+      "draft-dflash2": {
+        "proposed": 168,
+        "accepted": 118
+      }
+    },
+    "source-audit-cache": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 4
+      }
+    },
+    "source-audit-absent": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 1
+      }
+    },
+    "source-audit-env": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 63,
+        "accepted": 32
+      }
+    },
+    "source-audit-manifest": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 49,
+        "accepted": 17
+      }
+    }
+  },
+  "challenge-release": {
+    "source-audit-aliases": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 3
+      }
+    },
+    "source-audit-heartbeat": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 2
+      }
+    },
+    "source-audit-reduction": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 251,
+        "accepted": 104
+      }
+    },
+    "source-audit-breaker": {
+      "ngram-simple": {
+        "proposed": 38,
+        "accepted": 20
+      },
+      "draft-dflash2": {
+        "proposed": 363,
+        "accepted": 137
+      }
+    },
+    "source-audit-buffers": {
+      "ngram-simple": {
+        "proposed": 31,
+        "accepted": 19
+      },
+      "draft-dflash2": {
+        "proposed": 401,
+        "accepted": 175
+      }
+    },
+    "source-audit-sampler": {
+      "ngram-simple": {
+        "proposed": 252,
+        "accepted": 40
+      },
+      "draft-dflash2": {
+        "proposed": 236,
+        "accepted": 125
+      }
+    },
+    "source-audit-cache": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 14,
+        "accepted": 4
+      }
+    },
+    "source-audit-absent": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 7,
+        "accepted": 1
+      }
+    },
+    "source-audit-env": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 63,
+        "accepted": 32
+      }
+    },
+    "source-audit-manifest": {
+      "ngram-simple": {
+        "proposed": 0,
+        "accepted": 0
+      },
+      "draft-dflash2": {
+        "proposed": 49,
+        "accepted": 17
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+case,file,line,token_offset,page,protected,term_rank,question_only_rank,selected_count,question_only_count,prompt_hash
+legacy,common/arg.cpp,1695,38205,149,False,0,9,16,16,6770fd4a736b418a9174317168b8ca42e5dd3fe07c1a5a5a2933898771975b5d
+http,tools/server/server-schema.cpp,133,16855,65,False,0,0,16,16,8277a0f1cd4c8fb922de2236c49a68291e65659bbeef304d42525617db98d2aa
+spacing,common/arg.cpp,1697,38232,149,False,0,0,16,16,9f2235612b783a9fef5a568eb9dd2317f2a47adebdc0fe3d1a727aa645a34d3b
+draft,common/arg.cpp,4239,69175,270,False,4,1,16,16,8682897f458abd71db81ec90001372af815ea496e18ea70ebd32b3b2df208392
+defaults,common/common.h,667,8204,32,False,16,4,16,16,b5e66bb754305baaca52a284147d521a56f2ad7858a5cc0b9e83da7b8b0b5af8
+defaults,common/common.h,669,8251,32,False,16,4,16,16,b5e66bb754305baaca52a284147d521a56f2ad7858a5cc0b9e83da7b8b0b5af8
+unchanged,common/common.h,256,2811,10,True,0,0,16,16,8064434f1690bf0a0395227e6bb76309df6c162875c7d402df5848c6a86b46d8
+unchanged,common/arg.cpp,2129,43390,169,False,5,2,16,16,8064434f1690bf0a0395227e6bb76309df6c162875c7d402df5848c6a86b46d8
+history,common/common.h,239,2376,9,True,0,0,16,16,2b9de0e3cbe53e14b5c831045d5662a11dc22ff019fd2ad88cf179916ddf4167
+history,common/arg.cpp,2077,42706,166,False,2,2,16,16,2b9de0e3cbe53e14b5c831045d5662a11dc22ff019fd2ad88cf179916ddf4167
+history,common/sampling.cpp,447,81840,319,True,0,0,16,16,2b9de0e3cbe53e14b5c831045d5662a11dc22ff019fd2ad88cf179916ddf4167

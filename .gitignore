@@ -1,0 +1,16 @@
+/build*/
+/vendor/
+/models/
+*.gguf
+*.dll
+*.exe
+*.obj
+*.key
+.env*
+*.log
+__pycache__/
+*.pyc
+*.lnk
+# Generated model state and metadata
+*.bin
+*.bin.json

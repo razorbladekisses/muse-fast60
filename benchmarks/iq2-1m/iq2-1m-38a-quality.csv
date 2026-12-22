@@ -1,0 +1,11 @@
+metric,correct_or_matching,total,percent,perplexity,kl_nats_per_token
+GPQA Diamond,85,100,85.00,,
+MMLU-Pro (local key),81,100,81.00,,
+MMLU-Pro (upstream key),80,100,80.00,,
+GSM8K,98,100,98.00,,
+MATH-500 (partial),17,17,100.00,,
+Top-1 agreement vs same-quant stock,8059,8160,98.76,,
+WikiText-2 perplexity,,8160,,6.4598,
+KL divergence (stock || profile),,8160,,,0.0010400235
+Retrieval at 10240 tokens,3,3,100,,
+Retrieval at 42165 tokens,3,3,100,,

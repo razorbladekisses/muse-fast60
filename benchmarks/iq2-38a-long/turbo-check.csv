@@ -1,0 +1,31 @@
+column,workload,answers,generated,max_reported_prompt_n,decode_ms,steps,tokens_per_step,ms_per_step,author_tok_s,exclude_first_tok_s,source
+stock-no-drafter,write code,1,500,36,10832.674,500,1.0,21.6653,46.1567,46.0643,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,edit code,1,500,227,10903.971,500,1.0,21.8079,45.8549,45.7631,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,explain code,1,500,222,11065.943,500,1.0,22.1319,45.1837,45.0933,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,math,1,500,60,10644.714,500,1.0,21.2894,46.9717,46.8777,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,json,1,500,42,10656.958,500,1.0,21.3139,46.9177,46.8239,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,shell,1,500,46,10654.158,500,1.0,21.3083,46.93,46.8362,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,prose,1,500,28,10646.274,500,1.0,21.2925,46.9648,46.8709,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,advice,1,500,31,10654.72,500,1.0,21.3094,46.9276,46.8337,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,long context,1,500,25151,12085.952,500,1.0,24.1719,41.3703,41.2876,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock-no-drafter,pooled,9,4500,25151,98145.364,4500,1.0,21.8101,45.8504,45.7587,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock-no-drafter.json
+stock,write code,6,4200,36,40931.601,1370,3.0657,29.8771,102.6102,102.4636,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,edit code,6,4200,227,31462.944,1064,3.9474,29.5704,133.4904,133.2997,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,explain code,6,4200,222,31701.14,1072,3.9179,29.572,132.4873,132.2981,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,math,6,4200,60,25527.86,862,4.8724,29.6147,164.5261,164.2911,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,json,6,4200,42,31827.729,1078,3.8961,29.5248,131.9604,131.7719,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,shell,6,4200,46,40557.262,1378,3.0479,29.432,103.5573,103.4093,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,prose,6,4200,28,53137.38,1812,2.3179,29.3253,79.0404,78.9275,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,advice,6,4200,31,52090.664,1774,2.3675,29.3634,80.6287,80.5135,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,long context,6,4200,25241,26989.628,812,5.1724,33.2385,155.6153,155.393,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+stock,pooled,54,37800,25241,334226.208,11222,3.3684,29.7831,113.0971,112.9355,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/stock.json
+turbo,write code,9,6300,36,35872.229,1608,3.9179,22.3086,175.6233,175.3724,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,edit code,9,6300,227,24939.18,1107,5.6911,22.5286,252.6146,252.2537,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,explain code,9,6300,222,27371.699,1218,5.1724,22.4727,230.1647,229.8359,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,math,9,6300,60,20940.357,939,6.7093,22.3007,300.8545,300.4247,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,json,9,6300,42,28490.523,1260,5.0,22.6115,221.1262,220.8103,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,shell,9,6300,46,39850.235,1776,3.5473,22.4382,158.0919,157.8661,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,prose,9,6300,28,47223.893,2103,2.9957,22.4555,133.407,133.2165,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,advice,9,6300,31,48036.476,2157,2.9207,22.27,131.1503,130.963,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,long context,9,6300,25241,23179.922,969,6.5015,23.9215,271.7869,271.3987,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json
+turbo,pooled,81,56700,25241,295904.514,13137,4.3161,22.5245,191.6159,191.3421,https://github.com/NevermindNilas/glimmer-turbo/blob/ae78e6a8d62210a5c3fa80c8fb906c81b1fa807c/bench/results/turbo.json

@@ -1,0 +1,9 @@
+{
+  "lru": "Implement a Python LRU cache in a single runnable .py file with configurable capacity, O(1) lookups and automatic eviction. Include get, put, and delete methods, type hints, unit tests and brief complexity comments. Use only the standard library. Return only the complete Python code.",
+  "prose0": "Write a 900-word mystery set in a lighthouse with a missing staircase. Open with dialogue and include a surprise ending.",
+  "python0": "Implement a streaming CSV validator in Python. Include type hints, docstrings, edge cases and a full unittest suite.",
+  "prose1": "Write a 900-word mystery set in a train stuck at a border in winter. Open with dialogue and include a surprise ending.",
+  "python1": "Implement an LRU cache with expiration in Python. Include type hints, docstrings, edge cases and a full unittest suite.",
+  "prose2": "Write a 900-word mystery set in a floating library during a storm. Open with dialogue and include a surprise ending.",
+  "python2": "Implement a topological sort with cycle detection in Python. Include type hints, docstrings, edge cases and a full unittest suite."
+}

@@ -1,0 +1,477 @@
+{
+  "38b-early1": {
+    "cuda": "e74b9c95cc79804e84c7c622e84703e1e793cac89cead6529faa4d3a7ce24e3d",
+    "server": "d5f44ca598f91d7a6f95f50784cf46ff715cb3d15f196e1d7ad7eba7aed39cdc",
+    "config": {
+      "MUSE_LC_Q4": "1",
+      "MUSE_LC_RECENT": "8192",
+      "MUSE_LC_SPARSE": "1048576",
+      "MUSE_LC_PREFILL": "32768",
+      "MUSE_LC_ASYNC": "1",
+      "MUSE_LC_QUESTION": "1"
+    },
+    "prose": {
+      "tokens": 262144,
+      "prompt_hash": "62729c001ba81cf96cdc7a023954d9530ee307568b3e10d136c16be26b70ee44",
+      "output_hash": "fc50c4b5cc735b0f3bab66353bd7c595d1f313cb2f7b58ebe6db7674654f98c6",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2103.475,
+        "prompt_per_token_ms": 16.4333984375,
+        "prompt_per_second": 60.85168590071192,
+        "predicted_n": 1540,
+        "predicted_ms": 73436.76,
+        "predicted_per_token_ms": 47.71719298245614,
+        "predicted_per_second": 20.956806917952264,
+        "draft_n": 4249,
+        "draft_n_accepted": 932
+      },
+      "rate": 20.9568,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2316.973
+        },
+        "wall_ms": 2318.16
+      },
+      "limit": 2560,
+      "visible_words": 1197,
+      "visible_hash": "cf918ce44a4745d6fbf2a5ae892d885e77d223dc3485d429d0bdea7c532dd831",
+      "no_reasoning": true,
+      "lighthouse": true,
+      "stairs": true
+    },
+    "python": {
+      "tokens": 262144,
+      "prompt_hash": "5dfd9067d03c3e809d030579f4b29a7af7cb7cbe89cb45ecce936f7e3f51b246",
+      "output_hash": "ae27ebe581f4d7d764798d3ea55142b2d8c67e9475c9df80ed28ae82fd76e971",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 1983.787,
+        "prompt_per_token_ms": 15.4983359375,
+        "prompt_per_second": 64.52305615471822,
+        "predicted_n": 1630,
+        "predicted_ms": 34833.995,
+        "predicted_per_token_ms": 21.38366789441375,
+        "predicted_per_second": 46.764661934412054,
+        "draft_n": 1995,
+        "draft_n_accepted": 1344
+      },
+      "rate": 46.7647,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2205.271
+        },
+        "wall_ms": 2228.81
+      },
+      "limit": 4096,
+      "visible_words": 596,
+      "visible_hash": "347224e96a9a50c5b559d78bb9a4309bdc9917c2f6bdce3c76cd7fbb4f293570",
+      "no_reasoning": true,
+      "syntax_ok": true,
+      "methods": [
+        "delete",
+        "get",
+        "put"
+      ],
+      "tests": 12
+    }
+  },
+  "38b-early2": {
+    "cuda": "e74b9c95cc79804e84c7c622e84703e1e793cac89cead6529faa4d3a7ce24e3d",
+    "server": "d5f44ca598f91d7a6f95f50784cf46ff715cb3d15f196e1d7ad7eba7aed39cdc",
+    "config": {
+      "MUSE_LC_Q4": "1",
+      "MUSE_LC_RECENT": "8192",
+      "MUSE_LC_SPARSE": "1048576",
+      "MUSE_LC_PREFILL": "32768",
+      "MUSE_LC_ASYNC": "1",
+      "MUSE_LC_QUESTION": "1"
+    },
+    "prose": {
+      "tokens": 262144,
+      "prompt_hash": "62729c001ba81cf96cdc7a023954d9530ee307568b3e10d136c16be26b70ee44",
+      "output_hash": "fc50c4b5cc735b0f3bab66353bd7c595d1f313cb2f7b58ebe6db7674654f98c6",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2553.458,
+        "prompt_per_token_ms": 19.948890625,
+        "prompt_per_second": 50.12810079507867,
+        "predicted_n": 1540,
+        "predicted_ms": 79596.121,
+        "predicted_per_token_ms": 51.71937686809616,
+        "predicted_per_second": 19.3351130766787,
+        "draft_n": 4249,
+        "draft_n_accepted": 932
+      },
+      "rate": 19.3351,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2970.927
+        },
+        "wall_ms": 2972.17
+      },
+      "limit": 2560,
+      "visible_words": 1197,
+      "visible_hash": "cf918ce44a4745d6fbf2a5ae892d885e77d223dc3485d429d0bdea7c532dd831",
+      "no_reasoning": true,
+      "lighthouse": true,
+      "stairs": true
+    },
+    "python": {
+      "tokens": 262144,
+      "prompt_hash": "5dfd9067d03c3e809d030579f4b29a7af7cb7cbe89cb45ecce936f7e3f51b246",
+      "output_hash": "ae27ebe581f4d7d764798d3ea55142b2d8c67e9475c9df80ed28ae82fd76e971",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2020.671,
+        "prompt_per_token_ms": 15.7864921875,
+        "prompt_per_second": 63.345294706560345,
+        "predicted_n": 1630,
+        "predicted_ms": 36533.218,
+        "predicted_per_token_ms": 22.426775936157153,
+        "predicted_per_second": 44.58955682469582,
+        "draft_n": 1995,
+        "draft_n_accepted": 1344
+      },
+      "rate": 44.5896,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2232.458
+        },
+        "wall_ms": 2233.45
+      },
+      "limit": 4096,
+      "visible_words": 596,
+      "visible_hash": "347224e96a9a50c5b559d78bb9a4309bdc9917c2f6bdce3c76cd7fbb4f293570",
+      "no_reasoning": true,
+      "syntax_ok": true,
+      "methods": [
+        "delete",
+        "get",
+        "put"
+      ],
+      "tests": 12
+    }
+  },
+  "38c-pre1": {
+    "cuda": "bfa2a2b5a61ab59c90722326f1c79bc278f193ddfc755e42b833cdbdc5734b76",
+    "server": "8cf7ab4c71e0faa4364244ee4d56f327bb4c908a5af1663e456ef755ae0b13df",
+    "config": {
+      "MUSE_BRANCH": "1",
+      "MUSE_BRANCH_GROUP_ATTN": "1",
+      "MUSE_BRANCH_TILE_LOCAL": "1",
+      "MUSE_BRANCH_PREFIX_SHARE": "1",
+      "MUSE_LC_Q4": "1",
+      "MUSE_LC_RECENT": "8192",
+      "MUSE_LC_SPARSE": "1048576",
+      "MUSE_LC_PREFILL": "32768",
+      "MUSE_LC_ASYNC": "1",
+      "MUSE_LC_QUESTION": "1",
+      "MUSE_LC_38C": "1",
+      "MUSE_LC_ADAPT_DRAFT": "1",
+      "MUSE_LC_38C_HOT": "16384",
+      "MUSE_LC_38C_OBSERVE": "64",
+      "MUSE_LC_38C_EVIDENCE_MAX": "1",
+      "MUSE_LC_38C_TREE16": "1"
+    },
+    "prose": {
+      "tokens": 262144,
+      "prompt_hash": "62729c001ba81cf96cdc7a023954d9530ee307568b3e10d136c16be26b70ee44",
+      "output_hash": "020add2d6d1dc21353814a877ae73d373165c103406f9f739dee8db663eae2ae",
+      "stop": "limit",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2770.435,
+        "prompt_per_token_ms": 21.6440234375,
+        "prompt_per_second": 46.20213071232496,
+        "predicted_n": 2560,
+        "predicted_ms": 72711.512,
+        "predicted_per_token_ms": 28.414033606877688,
+        "predicted_per_second": 35.19387686505542,
+        "draft_n": 6250,
+        "draft_n_accepted": 1435
+      },
+      "rate": 35.1939,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2351.69
+        },
+        "wall_ms": 2352.58
+      },
+      "limit": 2560,
+      "visible_words": 1926,
+      "visible_hash": "5856c4871c2a6d3ddb5b174158a7daaa1688f49982f3fd472777bb0d8588a291",
+      "no_reasoning": true,
+      "lighthouse": true,
+      "stairs": true
+    },
+    "python": {
+      "tokens": 262144,
+      "prompt_hash": "5dfd9067d03c3e809d030579f4b29a7af7cb7cbe89cb45ecce936f7e3f51b246",
+      "output_hash": "c7900e64af9ca9320ddf3a9850a369c87457666684d0e782950c8e64bcf1ec99",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2796.226,
+        "prompt_per_token_ms": 21.845515625,
+        "prompt_per_second": 45.77598520291278,
+        "predicted_n": 1216,
+        "predicted_ms": 12146.934,
+        "predicted_per_token_ms": 9.997476543209876,
+        "predicted_per_second": 100.02524093734272,
+        "draft_n": 1971,
+        "draft_n_accepted": 1058
+      },
+      "rate": 100.0252,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2291.312
+        },
+        "wall_ms": 2305.81
+      },
+      "limit": 4096,
+      "visible_words": 436,
+      "visible_hash": "790cc9df3dbee060afdef5dc511ff22639c5ccf1ccc59aeb76a294426b420c31",
+      "no_reasoning": true,
+      "syntax_ok": true,
+      "methods": [
+        "delete",
+        "get",
+        "put"
+      ],
+      "tests": 8
+    }
+  },
+  "38c-pre2": {
+    "cuda": "bfa2a2b5a61ab59c90722326f1c79bc278f193ddfc755e42b833cdbdc5734b76",
+    "server": "8cf7ab4c71e0faa4364244ee4d56f327bb4c908a5af1663e456ef755ae0b13df",
+    "config": {
+      "MUSE_BRANCH": "1",
+      "MUSE_BRANCH_GROUP_ATTN": "1",
+      "MUSE_BRANCH_TILE_LOCAL": "1",
+      "MUSE_BRANCH_PREFIX_SHARE": "1",
+      "MUSE_LC_Q4": "1",
+      "MUSE_LC_RECENT": "8192",
+      "MUSE_LC_SPARSE": "1048576",
+      "MUSE_LC_PREFILL": "32768",
+      "MUSE_LC_ASYNC": "1",
+      "MUSE_LC_QUESTION": "1",
+      "MUSE_LC_38C": "1",
+      "MUSE_LC_ADAPT_DRAFT": "1",
+      "MUSE_LC_38C_HOT": "16384",
+      "MUSE_LC_38C_OBSERVE": "64",
+      "MUSE_LC_38C_EVIDENCE_MAX": "1",
+      "MUSE_LC_38C_TREE16": "1"
+    },
+    "prose": {
+      "tokens": 262144,
+      "prompt_hash": "62729c001ba81cf96cdc7a023954d9530ee307568b3e10d136c16be26b70ee44",
+      "output_hash": "86a548dde956cd74a40d412e0f911154c5b5bf53f5db87f52394faf03356dd1b",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2932.568,
+        "prompt_per_token_ms": 22.9106875,
+        "prompt_per_second": 43.647751731588144,
+        "predicted_n": 2973,
+        "predicted_ms": 83488.449,
+        "predicted_per_token_ms": 28.091671938088826,
+        "predicted_per_second": 35.597738796177666,
+        "draft_n": 7207,
+        "draft_n_accepted": 1679
+      },
+      "rate": 35.5977,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2392.8
+        },
+        "wall_ms": 2418.32
+      },
+      "limit": 6144,
+      "visible_words": 2245,
+      "visible_hash": "849d45c43a22c62a2ee84f35cb921fbf184b342e318a6cdf456887943e834996",
+      "no_reasoning": true,
+      "lighthouse": true,
+      "stairs": true
+    },
+    "python": {
+      "tokens": 262144,
+      "prompt_hash": "5dfd9067d03c3e809d030579f4b29a7af7cb7cbe89cb45ecce936f7e3f51b246",
+      "output_hash": "c7900e64af9ca9320ddf3a9850a369c87457666684d0e782950c8e64bcf1ec99",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2834.199,
+        "prompt_per_token_ms": 22.1421796875,
+        "prompt_per_second": 45.162672063605974,
+        "predicted_n": 1216,
+        "predicted_ms": 12183.693,
+        "predicted_per_token_ms": 10.02773086419753,
+        "predicted_per_second": 99.72345823224535,
+        "draft_n": 1971,
+        "draft_n_accepted": 1058
+      },
+      "rate": 99.7235,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2279.638
+        },
+        "wall_ms": 2301.69
+      },
+      "limit": 4096,
+      "visible_words": 436,
+      "visible_hash": "790cc9df3dbee060afdef5dc511ff22639c5ccf1ccc59aeb76a294426b420c31",
+      "no_reasoning": true,
+      "syntax_ok": true,
+      "methods": [
+        "delete",
+        "get",
+        "put"
+      ],
+      "tests": 8
+    }
+  },
+  "38c-pre3": {
+    "cuda": "cb8ffa2234a4d4fdb697c6cf1e70ac03231226461584c44e42f942c52f29d443",
+    "server": "8cf7ab4c71e0faa4364244ee4d56f327bb4c908a5af1663e456ef755ae0b13df",
+    "config": {
+      "MUSE_BRANCH": "1",
+      "MUSE_BRANCH_GROUP_ATTN": "1",
+      "MUSE_BRANCH_TILE_LOCAL": "1",
+      "MUSE_BRANCH_PREFIX_SHARE": "1",
+      "MUSE_LC_Q4": "1",
+      "MUSE_LC_RECENT": "8192",
+      "MUSE_LC_SPARSE": "1048576",
+      "MUSE_LC_PREFILL": "32768",
+      "MUSE_LC_ASYNC": "1",
+      "MUSE_LC_QUESTION": "1",
+      "MUSE_LC_38C": "1",
+      "MUSE_LC_ADAPT_DRAFT": "1",
+      "MUSE_LC_38C_HOT": "16384",
+      "MUSE_LC_38C_OBSERVE": "64",
+      "MUSE_LC_38C_EVIDENCE_MAX": "1",
+      "MUSE_LC_38C_TREE16": "1"
+    },
+    "prose": {
+      "tokens": 262144,
+      "prompt_hash": "62729c001ba81cf96cdc7a023954d9530ee307568b3e10d136c16be26b70ee44",
+      "output_hash": "86a548dde956cd74a40d412e0f911154c5b5bf53f5db87f52394faf03356dd1b",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2929.757,
+        "prompt_per_token_ms": 22.8887265625,
+        "prompt_per_second": 43.689630232131876,
+        "predicted_n": 2973,
+        "predicted_ms": 83272.064,
+        "predicted_per_token_ms": 28.018864064602962,
+        "predicted_per_second": 35.69024060698195,
+        "draft_n": 7207,
+        "draft_n_accepted": 1679
+      },
+      "rate": 35.6902,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2222.348
+        },
+        "wall_ms": 2223.39
+      },
+      "limit": 6144,
+      "visible_words": 2245,
+      "visible_hash": "849d45c43a22c62a2ee84f35cb921fbf184b342e318a6cdf456887943e834996",
+      "no_reasoning": true,
+      "lighthouse": true,
+      "stairs": true
+    },
+    "python": {
+      "tokens": 262144,
+      "prompt_hash": "5dfd9067d03c3e809d030579f4b29a7af7cb7cbe89cb45ecce936f7e3f51b246",
+      "output_hash": "c7900e64af9ca9320ddf3a9850a369c87457666684d0e782950c8e64bcf1ec99",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2706.845,
+        "prompt_per_token_ms": 21.1472265625,
+        "prompt_per_second": 47.287524775153365,
+        "predicted_n": 1216,
+        "predicted_ms": 12053.205,
+        "predicted_per_token_ms": 9.920333333333334,
+        "predicted_per_second": 100.80306441315817,
+        "draft_n": 1971,
+        "draft_n_accepted": 1058
+      },
+      "rate": 100.8031,
+      "restore": {
+        "id_slot": 0,
+        "filename": "inventory-1701-262016.bin",
+        "n_restored": 262016,
+        "n_read": 1182563088,
+        "timings": {
+          "restore_ms": 2147.974
+        },
+        "wall_ms": 2148.98
+      },
+      "limit": 4096,
+      "visible_words": 436,
+      "visible_hash": "790cc9df3dbee060afdef5dc511ff22639c5ccf1ccc59aeb76a294426b420c31",
+      "no_reasoning": true,
+      "syntax_ok": true,
+      "methods": [
+        "delete",
+        "get",
+        "put"
+      ],
+      "tests": 8
+    }
+  }
+}

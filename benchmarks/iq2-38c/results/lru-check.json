@@ -1,0 +1,22 @@
+{
+  "38b": {
+    "raw_sha256": "fb1734120f57ecddf30871822a2851e987c2867f8ea377f8e493d7aa05344027",
+    "markdown_fences": true,
+    "passed": 12,
+    "random_operations": 10000,
+    "puts": 5013,
+    "gets": 2494,
+    "deletes": 2493,
+    "evictions": 2021
+  },
+  "38c": {
+    "raw_sha256": "d94347479564d37117ad3359455128f8cdc9f91c10fbe14e448e07e1b66e36d5",
+    "markdown_fences": true,
+    "passed": 8,
+    "random_operations": 10000,
+    "puts": 5013,
+    "gets": 2494,
+    "deletes": 2493,
+    "evictions": 2021
+  }
+}

@@ -1,0 +1,13 @@
+metric,correct_or_matching,total,percent,perplexity,kl_nats_per_token
+GSM8K,99,100,99.00,,
+MMLU-Pro (local key),80,100,80.00,,
+MMLU-Pro (upstream key),79,100,79.00,,
+GPQA Diamond,91,100,91.00,,
+MATH-500,100,100,100.00,,
+IFEval,88,100,88.00,,
+HumanEval+,93,100,93.00,,
+Top-1 agreement vs same-quant stock,8059,8160,98.76,,
+WikiText-2 perplexity,,8160,,6.4598,
+KL divergence (stock || profile),,8160,,,0.0010400235
+Retrieval at 10240 tokens,3,3,100.00,,
+Retrieval at 42165 tokens,3,3,100.00,,

@@ -1,0 +1,84 @@
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -2389,8 +2389,8 @@
+                 cparams.n_ctx == 1048576 && cparams.n_seq_max == 1 &&
+                 cparams.n_batch == 128 && n_ubatch_local == 64 && cparams.causal_attn &&
+                 !embd_all && !balloc->has_spans() && n_outputs_all <= 1 &&
+-                n_tokens_all > long_rows && memory->seq_pos_max(0) >= 262016) {
+-            n_ubatch_local = long_rows;
++                n_tokens_all > long_rows && std::max(int(memory->seq_pos_max(0)), std::getenv("MUSE_TEST_PAD_ROWS") ? std::atoi(std::getenv("MUSE_TEST_PAD_ROWS"))-256 : -1) >= 262016) {
++            LLAMA_LOG_INFO("Private test long batch %u\n",long_rows); n_ubatch_local = long_rows;
+         }
+         mctx = memory->init_batch(*balloc, n_ubatch_local, embd_all);
+         if (!mctx) {
+diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
+--- a/src/llama-kv-cache.cpp
++++ b/src/llama-kv-cache.cpp
+@@ -1585,6 +1585,41 @@
+         result = std::max(std::min(cells.size(), std::max(n_pad, GGML_PAD(cells.used_max_p1(), n_pad))), result);
+     }
+ 
++    // Isolated width simulation. Keep real sliding attention and a short
++    // logical history, then repeat initialized global K/V from row 4096.
++    // This fixture measures bandwidth and cannot test retrieval.
++    static const int padded = std::getenv("MUSE_TEST_PAD_ROWS") ? std::atoi(std::getenv("MUSE_TEST_PAD_ROWS")) : 0;
++    if (result>=2304 && padded>0 && n_stream==1 && model.arch==LLM_ARCH_MUSE_GLIMMER &&
++        n_swa==0 && get_size()>=262144) {
++        GGML_ASSERT(padded%256==0 && padded<=int(get_size()));
++        static bool printed=false;
++        if (!printed) {
++            LLAMA_LOG_INFO("Synthetic width, KV view = %d, used = %u\n",padded,result);
++            printed=true;
++        }
++        
++        static bool ready=false;
++        if(!ready){
++            GGML_ASSERT(layers.size()==13 && padded>=262144 && result<4096);
++            int count=0;
++            for(const auto & layer:layers) for(auto * t:{layer.k,layer.v}){
++                GGML_ASSERT(t && ((t->type==GGML_TYPE_Q8_0 && t->nb[1]==272) || (t->type==GGML_TYPE_Q4_0 && t->nb[1]==144)) && t->ne[1]>=padded);
++                const size_t stride=t->nb[1];
++                std::vector<unsigned char> block(stride*1536);
++                ggml_backend_tensor_get(t,block.data(),256*stride,block.size());
++                GGML_ASSERT(std::count(block.begin(),block.end(),0)<block.size()*0.90);
++                for(int i=4096;i<padded;i+=1536)
++                    ggml_backend_tensor_set(t,block.data(),i*stride,std::min(size_t(padded-i)*stride,block.size()));
++                std::vector<unsigned char> check(stride);
++                ggml_backend_tensor_get(t,check.data(),(padded-1)*stride,stride);
++                GGML_ASSERT(!memcmp(check.data(),block.data()+stride*((padded-4097)%1536),stride));
++                count++;
++            }
++            LLAMA_LOG_INFO("FILLED %d tensors to %d rows\n",count,padded);
++            ready=true;
++        }
++        return uint32_t(padded);
++    }
+     return result;
+ }
+ 
+@@ -2078,6 +2113,10 @@
+                 // cell of the column, negative for padding
+                 const int32_t j = rows ? rows[c] : (int32_t) c;
+ 
++                if (n_kv>=262144 && j>=4096 && !swa) {
++                    data[idst+c]=mask_keep;
++                    continue;
++                }
+                 if (j < 0 || cells.is_empty(j)) {
+                     goto skip;
+                 }
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -3669,7 +3669,9 @@
+         const bool use_38c = muse_question::enable_38c();
+         if ((question_tail || use_38c) && slots.size() == 1 && !batch.has_embd() &&
+                 slots[0].task && slots[0].task->type == SERVER_TASK_TYPE_COMPLETION &&
+-                slots[0].task->n_tokens() > (use_38c ? muse_question::min_context() : 65536) &&
++                (slots[0].task->n_tokens() > (use_38c ? muse_question::min_context() : 65536) ||
++                    // Only the width fixture uses 2,112 prefix + 128 query tokens.
++                    (!use_38c && slots[0].task->n_tokens() == 2240 && std::getenv("MUSE_TEST_PAD_ROWS"))) &&
+                 (slots[0].state == SLOT_STATE_DONE_PROMPT ||
+                  slots[0].state == SLOT_STATE_PROCESSING_PROMPT)) {
+             remaining = int64_t(slots[0].task->n_tokens()) -

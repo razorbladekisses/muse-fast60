@@ -1,0 +1,309 @@
+{
+  "manifests": {
+    "inventory-1701-262016.bin": {
+      "file": "inventory-1701-262016.bin",
+      "bytes": 1182563088,
+      "sha256": "532a8276b850e57bf67ee7ec6372bf4a809dfb40e1433f76f73b3024ab6278e7",
+      "prefix_tokens": 262016,
+      "prefix_sha256": "a8e5481c26c697c2854824ca0e02ceab2ee58b1ecfea527dc94025fbb848af04",
+      "template_date": "2026-12-20",
+      "target_sha256": "156983ef904295d7f4d729ea319eb59c305b182d9c58dd7659a256675c2b8909",
+      "draft_sha256": "05d1d3af64961c70d2bd11da692e7a35d0760bf11909d4d60d37c844ee316503",
+      "creator": "38b",
+      "libraries": {
+        "ggml-base.dll": "70ee5cc3dc4ed1a3ea1c1a81d1bd88bdc09a018167e33f03a33848dba86c2671",
+        "ggml-cpu.dll": "53fa1bce388d1913cd5efd76aebdad82ce81537f709e1cc6a5cc65645b6aa7d2",
+        "ggml-cuda.dll": "e74b9c95cc79804e84c7c622e84703e1e793cac89cead6529faa4d3a7ce24e3d",
+        "ggml.dll": "10211e049d60dfc3005b9dd6e733475eda5f4cc2168e1a3f95aa141a64720dd6",
+        "llama-common.dll": "93e3951246a0be40112124ad14a10828f24555f0e33476cbff60c3b184e23ee7",
+        "llama-server-impl.dll": "d5f44ca598f91d7a6f95f50784cf46ff715cb3d15f196e1d7ad7eba7aed39cdc",
+        "llama.dll": "f096a150e5cef158eccf8a1d1a0e4a3073d477858d183cfe64549f58f71c4840",
+        "mtmd.dll": "32f962e51535319883b65a708734013b9f2a5663352b15ad1ff264ad7491003d"
+      },
+      "layout": {
+        "revision": "88405c1af",
+        "context": 1048576,
+        "slots": 1,
+        "global_kv": "q4_0",
+        "swa_kv": "q8_0",
+        "draft_kv": "q8_0",
+        "prefill_rows": 32768,
+        "question_tail": 128,
+        "ubatch": 64
+      }
+    },
+    "source-88064.bin": {
+      "file": "source-88064.bin",
+      "bytes": 528503568,
+      "sha256": "a2e7aee638744d664ee146c743e96be11a1d1b73d08d29562c78248b726f439b",
+      "prefix_tokens": 88064,
+      "prefix_sha256": "e652ce2288b9f366f2c411992268e2602dd137490684b1ac60652b95b44b64a5",
+      "template_date": "2026-12-20",
+      "target_sha256": "156983ef904295d7f4d729ea319eb59c305b182d9c58dd7659a256675c2b8909",
+      "draft_sha256": "05d1d3af64961c70d2bd11da692e7a35d0760bf11909d4d60d37c844ee316503",
+      "creator": "38b",
+      "libraries": {
+        "ggml-base.dll": "70ee5cc3dc4ed1a3ea1c1a81d1bd88bdc09a018167e33f03a33848dba86c2671",
+        "ggml-cpu.dll": "53fa1bce388d1913cd5efd76aebdad82ce81537f709e1cc6a5cc65645b6aa7d2",
+        "ggml-cuda.dll": "e74b9c95cc79804e84c7c622e84703e1e793cac89cead6529faa4d3a7ce24e3d",
+        "ggml.dll": "10211e049d60dfc3005b9dd6e733475eda5f4cc2168e1a3f95aa141a64720dd6",
+        "llama-common.dll": "93e3951246a0be40112124ad14a10828f24555f0e33476cbff60c3b184e23ee7",
+        "llama-server-impl.dll": "d5f44ca598f91d7a6f95f50784cf46ff715cb3d15f196e1d7ad7eba7aed39cdc",
+        "llama.dll": "f096a150e5cef158eccf8a1d1a0e4a3073d477858d183cfe64549f58f71c4840",
+        "mtmd.dll": "32f962e51535319883b65a708734013b9f2a5663352b15ad1ff264ad7491003d"
+      },
+      "layout": {
+        "revision": "88405c1af",
+        "context": 1048576,
+        "slots": 1,
+        "global_kv": "q4_0",
+        "swa_kv": "q8_0",
+        "draft_kv": "q8_0",
+        "prefill_rows": 32768,
+        "question_tail": 128,
+        "ubatch": 64
+      }
+    }
+  },
+  "inventory": {
+    "fixture": {
+      "expected": [
+        "ZWZ-2525",
+        "ORB-7219",
+        "TGY-5603"
+      ],
+      "positions": [
+        26214,
+        131072,
+        235929
+      ],
+      "rows": 262016,
+      "hash": "a8e5481c26c697c2854824ca0e02ceab2ee58b1ecfea527dc94025fbb848af04"
+    },
+    "initial": {
+      "tokens": 262016,
+      "prompt_hash": "a8e5481c26c697c2854824ca0e02ceab2ee58b1ecfea527dc94025fbb848af04",
+      "output_hash": "3ee09b34b8aaf0d405af6cbadd1ae11e04bf6b395fd34cf950603e991c36002e",
+      "stop": "limit",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 262016,
+        "prompt_ms": 593584.006,
+        "prompt_per_token_ms": 2.2654494611016123,
+        "prompt_per_second": 441.4135107272415,
+        "predicted_n": 1,
+        "predicted_ms": 0.002,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      }
+    },
+    "save": {
+      "id_slot": 0,
+      "filename": "inventory-1701-262016.bin",
+      "n_saved": 262016,
+      "n_written": 1182563088,
+      "timings": {
+        "save_ms": 2171.394
+      },
+      "wall_ms": 2172.7
+    },
+    "bytes": 1182563088,
+    "warm": {
+      "tokens": 262144,
+      "prompt_hash": "191e923d05aa9a94f5eae9a0daa434b8dacec94eea4ee8d8ee265dc7c697921d",
+      "output_hash": "6df79566f6c5d9aa8100be7ac013628fad187cdb774c49543a7ab66eace09127",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 2002.332,
+        "prompt_per_token_ms": 15.64321875,
+        "prompt_per_second": 63.92546291024665,
+        "predicted_n": 117,
+        "predicted_ms": 3450.656,
+        "predicted_per_token_ms": 29.74703448275862,
+        "predicted_per_second": 33.616796342492556,
+        "draft_n": 196,
+        "draft_n_accepted": 88
+      },
+      "final": true,
+      "found": [
+        "ZWZ-2525",
+        "ORB-7219",
+        "TGY-5603"
+      ],
+      "matches": 3,
+      "ordered": true,
+      "exact": true,
+      "response_hash": "2eab57a387f29dbff154e5e50192ba4a9c471b239dc3bad7a0f96189cc70d1e0"
+    },
+    "restore": {
+      "id_slot": 0,
+      "filename": "inventory-1701-262016.bin",
+      "n_restored": 262016,
+      "n_read": 1182563088,
+      "timings": {
+        "restore_ms": 2259.39
+      },
+      "wall_ms": 2274.38
+    },
+    "restored": {
+      "tokens": 262144,
+      "prompt_hash": "191e923d05aa9a94f5eae9a0daa434b8dacec94eea4ee8d8ee265dc7c697921d",
+      "output_hash": "6df79566f6c5d9aa8100be7ac013628fad187cdb774c49543a7ab66eace09127",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 1981.07,
+        "prompt_per_token_ms": 15.477109375,
+        "prompt_per_second": 64.61154830470403,
+        "predicted_n": 117,
+        "predicted_ms": 3414.453,
+        "predicted_per_token_ms": 29.434939655172414,
+        "predicted_per_second": 33.97323085132523,
+        "draft_n": 196,
+        "draft_n_accepted": 88
+      },
+      "final": true,
+      "found": [
+        "ZWZ-2525",
+        "ORB-7219",
+        "TGY-5603"
+      ],
+      "matches": 3,
+      "ordered": true,
+      "exact": true,
+      "response_hash": "2eab57a387f29dbff154e5e50192ba4a9c471b239dc3bad7a0f96189cc70d1e0"
+    },
+    "identical": true,
+    "restore0": {
+      "id_slot": 0,
+      "filename": "inventory-1701-262016.bin",
+      "n_restored": 262016,
+      "n_read": 1182563088,
+      "timings": {
+        "restore_ms": 2215.58
+      },
+      "wall_ms": 2228.65
+    },
+    "stations0": {
+      "group": [
+        11570,
+        9205,
+        11030
+      ],
+      "expected": [
+        "GUL-2667",
+        "XPU-9694",
+        "FXD-1712"
+      ],
+      "tokens": 262144,
+      "prompt_hash": "05d85147ca7ce4505c1598c3611d0f1a602fd50d35743cfd4fb953afd08a2663",
+      "output_hash": "3b4118d5734467cd538cf2d42f40b0cf2794db1494c3e48d6e717aa724e84879",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 1982.105,
+        "prompt_per_token_ms": 15.4851953125,
+        "prompt_per_second": 64.57780995456851,
+        "predicted_n": 18,
+        "predicted_ms": 745.838,
+        "predicted_per_token_ms": 43.87282352941176,
+        "predicted_per_second": 22.793153473006203,
+        "draft_n": 42,
+        "draft_n_accepted": 11
+      },
+      "final": true,
+      "found": [
+        "GUL-2667",
+        "XPU-9694",
+        "FXD-1712"
+      ],
+      "matches": 3,
+      "ordered": true,
+      "exact": true,
+      "response_hash": "9f6d886050ec17de9150e19af8180cbd6fd74750c052fc589a4ba8ae64fae372"
+    },
+    "restore1": {
+      "id_slot": 0,
+      "filename": "inventory-1701-262016.bin",
+      "n_restored": 262016,
+      "n_read": 1182563088,
+      "timings": {
+        "restore_ms": 2190.123
+      },
+      "wall_ms": 2191.19
+    },
+    "stations1": {
+      "group": [
+        11265,
+        13635,
+        3660
+      ],
+      "expected": [
+        "HTX-9108",
+        "PPI-2893",
+        "RKU-5745"
+      ],
+      "tokens": 262144,
+      "prompt_hash": "32c8362696121dcb64566c179b80e1fdcfe28fd37f81e390fff9afc05de5f090",
+      "output_hash": "edb04b438b6b03cf16579c33ff4d5f3576cd16538f66677ee37210e75fd9dabd",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 262016,
+        "prompt_n": 128,
+        "prompt_ms": 1913.574,
+        "prompt_per_token_ms": 14.949796875,
+        "prompt_per_second": 66.89054094589495,
+        "predicted_n": 18,
+        "predicted_ms": 966.969,
+        "predicted_per_token_ms": 56.88052941176471,
+        "predicted_per_second": 17.580708378448534,
+        "draft_n": 56,
+        "draft_n_accepted": 9
+      },
+      "final": true,
+      "found": [
+        "HTX-9108",
+        "PPI-2893",
+        "RKU-5745"
+      ],
+      "matches": 3,
+      "ordered": true,
+      "exact": true,
+      "response_hash": "ce6aa1d0232edaee8dd25484711f21ae83ba3ea3192db195a7d35e2bb936a1cd"
+    }
+  },
+  "source": {
+    "fill": {
+      "tokens": 88064,
+      "prompt_hash": "e652ce2288b9f366f2c411992268e2602dd137490684b1ac60652b95b44b64a5",
+      "output_hash": "ac077341881ac830d78563c8875c2584e668fde18d53a40c37d7c3667899690f",
+      "stop": "limit",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 88064,
+        "prompt_ms": 184489.508,
+        "prompt_per_token_ms": 2.094948083212209,
+        "prompt_per_second": 477.3387980415667,
+        "predicted_n": 1,
+        "predicted_ms": 0.009,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "rate": null
+    },
+    "save": {
+      "id_slot": 0,
+      "filename": "source-88064.bin",
+      "n_saved": 88064,
+      "n_written": 528503568,
+      "timings": {
+        "save_ms": 665.966
+      },
+      "wall_ms": 667.39
+    }
+  }
+}

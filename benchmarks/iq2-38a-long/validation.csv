@@ -1,0 +1,121 @@
+run,mode,width,binary,check
+cpucheck,cpu,262144,v3,Muse LC verified attention nq=64 nkv=262144 relative_L2=0.035734423 peak=0.34867096
+cpucheck,cpu,262144,v3,Muse LC verified attention nq=7 nkv=262144 relative_L2=0.0031015697 peak=0.058594704
+cpucheck,cpu,262144,v3,Muse LC verified attention nq=8 nkv=262144 relative_L2=0.0040935237 peak=0.1244483
+cpucheck,cpu,1048576,v3,Muse LC verified attention nq=32 nkv=1048576 relative_L2=0.026673484 peak=0.13969648
+cpucheck,cpu,1048576,v3,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0.0076336483 peak=0.08956027
+cpucheck,cpu,1048576,v3,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0.0050702674 peak=0.07570833
+finalcheck,share,262144,v4,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 262144
+finalcheck,share,262144,v4,Muse LC verified attention nq=64 nkv=262144 relative_L2=0 peak=0
+finalcheck,share,262144,v4,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 262144
+finalcheck,share,262144,v4,Muse LC verified attention nq=7 nkv=262144 relative_L2=0 peak=0
+finalcheck,share,262144,v4,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 262144
+finalcheck,share,262144,v4,Muse LC verified attention nq=8 nkv=262144 relative_L2=0 peak=0
+finalcheck,share,524288,v4,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 524288
+finalcheck,share,524288,v4,Muse LC verified attention nq=64 nkv=524288 relative_L2=0 peak=0
+finalcheck,share,524288,v4,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 524288
+finalcheck,share,524288,v4,Muse LC verified attention nq=7 nkv=524288 relative_L2=0 peak=0
+finalcheck,share,524288,v4,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 524288
+finalcheck,share,524288,v4,Muse LC verified attention nq=8 nkv=524288 relative_L2=0 peak=0
+finalcheck,share,1048576,v4,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 1048576
+finalcheck,share,1048576,v4,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0 peak=0
+finalcheck,share,1048576,v4,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 1048576
+finalcheck,share,1048576,v4,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0 peak=0
+finalcheck,share,1048576,v4,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 1048576
+finalcheck,share,1048576,v4,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0 peak=0
+finalcheck,sharecpu,262144,v4,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 262144
+finalcheck,sharecpu,262144,v4,Muse LC verified attention nq=64 nkv=262144 relative_L2=0.012566986 peak=0.44638538
+finalcheck,sharecpu,262144,v4,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 262144
+finalcheck,sharecpu,262144,v4,Muse LC verified attention nq=7 nkv=262144 relative_L2=0.0013678126 peak=0.032378435
+finalcheck,sharecpu,262144,v4,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 262144
+finalcheck,sharecpu,262144,v4,Muse LC verified attention nq=8 nkv=262144 relative_L2=0.0010311098 peak=0.019567251
+finalcheck,sharecpu,524288,v4,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 524288
+finalcheck,sharecpu,524288,v4,Muse LC verified attention nq=64 nkv=524288 relative_L2=0.012541959 peak=0.44417334
+finalcheck,sharecpu,524288,v4,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 524288
+finalcheck,sharecpu,524288,v4,Muse LC verified attention nq=7 nkv=524288 relative_L2=0.0013674946 peak=0.032647371
+finalcheck,sharecpu,524288,v4,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 524288
+finalcheck,sharecpu,524288,v4,Muse LC verified attention nq=8 nkv=524288 relative_L2=0.0010449717 peak=0.019589186
+finalcheck,sharecpu,1048576,v4,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 1048576
+finalcheck,sharecpu,1048576,v4,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0.012566986 peak=0.44638538
+finalcheck,sharecpu,1048576,v4,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 1048576
+finalcheck,sharecpu,1048576,v4,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0.0013678126 peak=0.032378435
+finalcheck,sharecpu,1048576,v4,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 1048576
+finalcheck,sharecpu,1048576,v4,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0.0010311098 peak=0.019567251
+sharedchecks,share,262144,v3,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 262144
+sharedchecks,share,262144,v3,Muse LC verified attention nq=64 nkv=262144 relative_L2=0 peak=0
+sharedchecks,share,262144,v3,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 262144
+sharedchecks,share,262144,v3,Muse LC verified attention nq=7 nkv=262144 relative_L2=0 peak=0
+sharedchecks,share,262144,v3,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 262144
+sharedchecks,share,262144,v3,Muse LC verified attention nq=8 nkv=262144 relative_L2=0 peak=0
+sharedchecks,share,524288,v3,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 524288
+sharedchecks,share,524288,v3,Muse LC verified attention nq=64 nkv=524288 relative_L2=0 peak=0
+sharedchecks,share,524288,v3,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 524288
+sharedchecks,share,524288,v3,Muse LC verified attention nq=7 nkv=524288 relative_L2=0 peak=0
+sharedchecks,share,524288,v3,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 524288
+sharedchecks,share,524288,v3,Muse LC verified attention nq=8 nkv=524288 relative_L2=0 peak=0
+sharedchecks,share,1048576,v3,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 1048576
+sharedchecks,share,1048576,v3,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0 peak=0
+sharedchecks,share,1048576,v3,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 1048576
+sharedchecks,share,1048576,v3,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0 peak=0
+sharedchecks,share,1048576,v3,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 1048576
+sharedchecks,share,1048576,v3,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0 peak=0
+sharedchecks,sharecpu,262144,v3,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 262144
+sharedchecks,sharecpu,262144,v3,Muse LC verified attention nq=64 nkv=262144 relative_L2=0.012566986 peak=0.44638538
+sharedchecks,sharecpu,262144,v3,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 262144
+sharedchecks,sharecpu,262144,v3,Muse LC verified attention nq=7 nkv=262144 relative_L2=0.0013678126 peak=0.032378435
+sharedchecks,sharecpu,262144,v3,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 262144
+sharedchecks,sharecpu,262144,v3,Muse LC verified attention nq=8 nkv=262144 relative_L2=0.0010311098 peak=0.019567251
+sharedchecks,sharecpu,524288,v3,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 524288
+sharedchecks,sharecpu,524288,v3,Muse LC verified attention nq=64 nkv=524288 relative_L2=0.012541959 peak=0.44417334
+sharedchecks,sharecpu,524288,v3,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 524288
+sharedchecks,sharecpu,524288,v3,Muse LC verified attention nq=7 nkv=524288 relative_L2=0.0013674946 peak=0.032647371
+sharedchecks,sharecpu,524288,v3,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 524288
+sharedchecks,sharecpu,524288,v3,Muse LC verified attention nq=8 nkv=524288 relative_L2=0.0010449717 peak=0.019589186
+sharedchecks,sharecpu,1048576,v3,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 1048576
+sharedchecks,sharecpu,1048576,v3,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0.012566986 peak=0.44638538
+sharedchecks,sharecpu,1048576,v3,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 1048576
+sharedchecks,sharecpu,1048576,v3,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0.0013678126 peak=0.032378435
+sharedchecks,sharecpu,1048576,v3,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 1048576
+sharedchecks,sharecpu,1048576,v3,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0.0010311098 peak=0.019567251
+verifydense,stream,262144,v2,Muse LC verified attention nq=64 nkv=262144 relative_L2=0 peak=0
+verifydense,stream,262144,v2,Muse LC verified attention nq=7 nkv=262144 relative_L2=0 peak=0
+verifydense,stream,262144,v2,Muse LC verified attention nq=8 nkv=262144 relative_L2=0 peak=0
+verifydense,stream,1048576,v2,Muse LC verified attention nq=32 nkv=1048576 relative_L2=0 peak=0
+verifydense,stream,1048576,v2,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0 peak=0
+verifydense,stream,1048576,v2,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0 peak=0
+verifywide,mix,262144,v2,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 262144
+verifywide,mix,262144,v2,Muse LC verified attention nq=64 nkv=262144 relative_L2=0.016285696 peak=0.44849062
+verifywide,mix,262144,v2,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 262144
+verifywide,mix,262144,v2,Muse LC verified attention nq=7 nkv=262144 relative_L2=0.0013678126 peak=0.032378435
+verifywide,mix,262144,v2,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 262144
+verifywide,mix,262144,v2,Muse LC verified attention nq=8 nkv=262144 relative_L2=0.0011534952 peak=0.024807215
+verifywide,mix,524288,v2,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 524288
+verifywide,mix,524288,v2,Muse LC verified attention nq=64 nkv=524288 relative_L2=0.016229025 peak=0.44852161
+verifywide,mix,524288,v2,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 524288
+verifywide,mix,524288,v2,Muse LC verified attention nq=7 nkv=524288 relative_L2=0.0013674946 peak=0.032647371
+verifywide,mix,524288,v2,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 524288
+verifywide,mix,524288,v2,Muse LC verified attention nq=8 nkv=524288 relative_L2=0.0010449717 peak=0.019589186
+verifywide,mix,1048576,v2,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 1048576
+verifywide,mix,1048576,v2,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0.016285696 peak=0.44849062
+verifywide,mix,1048576,v2,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 1048576
+verifywide,mix,1048576,v2,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0.0013678126 peak=0.032378435
+verifywide,mix,1048576,v2,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 1048576
+verifywide,mix,1048576,v2,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0.0011534952 peak=0.024807215
+verifywide,retain,262144,v2,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 262144
+verifywide,retain,262144,v2,Muse LC verified attention nq=64 nkv=262144 relative_L2=0 peak=0
+verifywide,retain,262144,v2,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 262144
+verifywide,retain,262144,v2,Muse LC verified attention nq=7 nkv=262144 relative_L2=0 peak=0
+verifywide,retain,262144,v2,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 262144
+verifywide,retain,262144,v2,Muse LC verified attention nq=8 nkv=262144 relative_L2=0 peak=0
+verifywide,retain,524288,v2,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 524288
+verifywide,retain,524288,v2,Muse LC verified attention nq=64 nkv=524288 relative_L2=0 peak=0
+verifywide,retain,524288,v2,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 524288
+verifywide,retain,524288,v2,Muse LC verified attention nq=7 nkv=524288 relative_L2=0 peak=0
+verifywide,retain,524288,v2,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 524288
+verifywide,retain,524288,v2,Muse LC verified attention nq=8 nkv=524288 relative_L2=0 peak=0
+verifywide,retain,1048576,v2,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 1048576
+verifywide,retain,1048576,v2,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0 peak=0
+verifywide,retain,1048576,v2,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 1048576
+verifywide,retain,1048576,v2,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0 peak=0
+verifywide,retain,1048576,v2,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 1048576
+verifywide,retain,1048576,v2,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0 peak=0

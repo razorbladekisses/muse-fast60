@@ -1,0 +1,1003 @@
+run,mode,width,binary,input,event
+cpucheck,cpu,262144,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+cpucheck,cpu,262144,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+cpucheck,cpu,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+cpucheck,cpu,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+cpucheck,cpu,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=64, nkv=262144"
+cpucheck,cpu,262144,v3,simulated,Muse KV staging: nq=64 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=5 rows=107904 buffers=1
+cpucheck,cpu,262144,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 261120 GPU suffix rows, 64 queries"
+cpucheck,cpu,262144,v3,simulated,Muse LC verified attention nq=64 nkv=262144 relative_L2=0.035734423 peak=0.34867096
+cpucheck,cpu,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=262144"
+cpucheck,cpu,262144,v3,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+cpucheck,cpu,262144,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 261120 GPU suffix rows, 7 queries"
+cpucheck,cpu,262144,v3,simulated,Muse LC verified attention nq=7 nkv=262144 relative_L2=0.0031015697 peak=0.058594704
+cpucheck,cpu,262144,v3,simulated,Muse KV staging: nq=8 nkv=262144 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+cpucheck,cpu,262144,v3,simulated,Muse LC verified attention nq=8 nkv=262144 relative_L2=0.0040935237 peak=0.1244483
+cpucheck,cpu,262144,v3,simulated,Muse asynchronous branch cache compaction active
+cpucheck,cpu,1048576,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+cpucheck,cpu,1048576,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+cpucheck,cpu,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+cpucheck,cpu,1048576,v3,simulated,Private test long batch 32
+cpucheck,cpu,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+cpucheck,cpu,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=1048576"
+cpucheck,cpu,1048576,v3,simulated,Muse KV staging: nq=32 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=27 rows=46208 buffers=1
+cpucheck,cpu,1048576,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 1047552 GPU suffix rows, 32 queries"
+cpucheck,cpu,1048576,v3,simulated,Muse LC verified attention nq=32 nkv=1048576 relative_L2=0.026673484 peak=0.13969648
+cpucheck,cpu,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=1048576"
+cpucheck,cpu,1048576,v3,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=10 rows=7552 buffers=1
+cpucheck,cpu,1048576,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 1047552 GPU suffix rows, 7 queries"
+cpucheck,cpu,1048576,v3,simulated,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0.0076336483 peak=0.08956027
+cpucheck,cpu,1048576,v3,simulated,Muse KV staging: nq=8 nkv=1048576 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=10 rows=7552 buffers=1
+cpucheck,cpu,1048576,v3,simulated,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0.0050702674 peak=0.07570833
+cpucheck,cpu,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+cross,sharecpu,262144,v3,real,Muse LC Q4_0 enabled for the 13 global layers
+cross,sharecpu,262144,v3,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+cross,sharecpu,262144,v3,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+cross,sharecpu,262144,v3,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+cross,sharecpu,262144,v3,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+cross,sharecpu,262144,v3,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+cross,sharecpu,262144,v3,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+cross,sharecpu,262144,v3,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,262144,v3,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+cross,sharecpu,262144,v3,real,Muse LC sharing first-layer distinct pages across global layers
+cross,sharecpu,262144,v3,real,Muse LC global verification uses physical rows and per-query branch masks
+cross,sharecpu,262144,v3,real,Muse LC sparse attention nq=8 nkv=262400 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,262144,v3,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 8 queries"
+cross,sharecpu,262144,v3,real,Muse asynchronous branch cache compaction active
+cross,sharecpu,524288,v3,real,Muse LC Q4_0 enabled for the 13 global layers
+cross,sharecpu,524288,v3,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+cross,sharecpu,524288,v3,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+cross,sharecpu,524288,v3,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+cross,sharecpu,524288,v3,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+cross,sharecpu,524288,v3,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+cross,sharecpu,524288,v3,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+cross,sharecpu,524288,v3,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,524288,v3,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+cross,sharecpu,524288,v3,real,Muse LC sharing first-layer distinct pages across global layers
+cross,sharecpu,524288,v3,real,Muse LC sparse attention nq=64 nkv=263168 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,524288,v3,real,Muse LC global verification uses physical rows and per-query branch masks
+cross,sharecpu,524288,v3,real,Muse LC sparse attention nq=8 nkv=524544 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,524288,v3,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 8 queries"
+cross,sharecpu,524288,v3,real,Muse asynchronous branch cache compaction active
+cross,sharecpu,1048576,v3,real,Muse LC Q4_0 enabled for the 13 global layers
+cross,sharecpu,1048576,v3,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+cross,sharecpu,1048576,v3,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+cross,sharecpu,1048576,v3,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+cross,sharecpu,1048576,v3,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+cross,sharecpu,1048576,v3,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+cross,sharecpu,1048576,v3,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+cross,sharecpu,1048576,v3,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,1048576,v3,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+cross,sharecpu,1048576,v3,real,Muse LC sharing first-layer distinct pages across global layers
+cross,sharecpu,1048576,v3,real,Muse LC sparse attention nq=64 nkv=263168 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,1048576,v3,real,Muse LC sparse attention nq=64 nkv=525312 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,1048576,v3,real,Muse LC global verification uses physical rows and per-query branch masks
+cross,sharecpu,1048576,v3,real,Muse LC sparse attention nq=8 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+cross,sharecpu,1048576,v3,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 8 queries"
+cross,sharecpu,1048576,v3,real,Muse asynchronous branch cache compaction active
+distinct,mix,262144,v2,real,Muse LC Q4_0 enabled for the 13 global layers
+distinct,mix,262144,v2,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+distinct,mix,262144,v2,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+distinct,mix,262144,v2,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+distinct,mix,262144,v2,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+distinct,mix,262144,v2,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+distinct,mix,262144,v2,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+distinct,mix,262144,v2,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=256 async=1 hot=8192
+distinct,mix,262144,v2,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+distinct,mix,262144,v2,real,Muse LC global verification uses physical rows and per-query branch masks
+distinct,mix,262144,v2,real,Muse LC sparse attention nq=8 nkv=262400 keep=32768 CPU=256 async=1 hot=8192
+distinct,mix,262144,v2,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 8 queries"
+distinct,mix,262144,v2,real,Muse asynchronous branch cache compaction active
+finalcheck,share,262144,v4,simulated,Muse LC Q4_0 enabled for the 13 global layers
+finalcheck,share,262144,v4,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+finalcheck,share,262144,v4,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+finalcheck,share,262144,v4,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+finalcheck,share,262144,v4,simulated,FILLED 26 tensors to 262144 rows
+finalcheck,share,262144,v4,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+finalcheck,share,262144,v4,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+finalcheck,share,262144,v4,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 262144
+finalcheck,share,262144,v4,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+finalcheck,share,262144,v4,simulated,Muse LC verified attention nq=64 nkv=262144 relative_L2=0 peak=0
+finalcheck,share,262144,v4,simulated,Muse LC sharing first-layer distinct pages across global layers
+finalcheck,share,262144,v4,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 262144
+finalcheck,share,262144,v4,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+finalcheck,share,262144,v4,simulated,Muse LC verified attention nq=7 nkv=262144 relative_L2=0 peak=0
+finalcheck,share,262144,v4,simulated,Muse LC global verification uses physical rows and per-query branch masks
+finalcheck,share,262144,v4,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 262144
+finalcheck,share,262144,v4,simulated,Muse LC verified attention nq=8 nkv=262144 relative_L2=0 peak=0
+finalcheck,share,262144,v4,simulated,Muse asynchronous branch cache compaction active
+finalcheck,share,524288,v4,simulated,Muse LC Q4_0 enabled for the 13 global layers
+finalcheck,share,524288,v4,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+finalcheck,share,524288,v4,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+finalcheck,share,524288,v4,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+finalcheck,share,524288,v4,simulated,Private test long batch 64
+finalcheck,share,524288,v4,simulated,FILLED 26 tensors to 524288 rows
+finalcheck,share,524288,v4,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+finalcheck,share,524288,v4,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+finalcheck,share,524288,v4,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 524288
+finalcheck,share,524288,v4,simulated,Muse LC sparse attention nq=64 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+finalcheck,share,524288,v4,simulated,Muse LC verified attention nq=64 nkv=524288 relative_L2=0 peak=0
+finalcheck,share,524288,v4,simulated,Muse LC sharing first-layer distinct pages across global layers
+finalcheck,share,524288,v4,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 524288
+finalcheck,share,524288,v4,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+finalcheck,share,524288,v4,simulated,Muse LC verified attention nq=7 nkv=524288 relative_L2=0 peak=0
+finalcheck,share,524288,v4,simulated,Muse LC global verification uses physical rows and per-query branch masks
+finalcheck,share,524288,v4,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 524288
+finalcheck,share,524288,v4,simulated,Muse LC verified attention nq=8 nkv=524288 relative_L2=0 peak=0
+finalcheck,share,524288,v4,simulated,Muse asynchronous branch cache compaction active
+finalcheck,share,1048576,v4,simulated,Muse LC Q4_0 enabled for the 13 global layers
+finalcheck,share,1048576,v4,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+finalcheck,share,1048576,v4,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+finalcheck,share,1048576,v4,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+finalcheck,share,1048576,v4,simulated,Private test long batch 64
+finalcheck,share,1048576,v4,simulated,FILLED 26 tensors to 1048576 rows
+finalcheck,share,1048576,v4,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+finalcheck,share,1048576,v4,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+finalcheck,share,1048576,v4,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 1048576
+finalcheck,share,1048576,v4,simulated,Muse LC sparse attention nq=64 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+finalcheck,share,1048576,v4,simulated,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0 peak=0
+finalcheck,share,1048576,v4,simulated,Muse LC sharing first-layer distinct pages across global layers
+finalcheck,share,1048576,v4,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 1048576
+finalcheck,share,1048576,v4,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+finalcheck,share,1048576,v4,simulated,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0 peak=0
+finalcheck,share,1048576,v4,simulated,Muse LC global verification uses physical rows and per-query branch masks
+finalcheck,share,1048576,v4,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 1048576
+finalcheck,share,1048576,v4,simulated,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0 peak=0
+finalcheck,share,1048576,v4,simulated,Muse asynchronous branch cache compaction active
+finalcheck,sharecpu,262144,v4,simulated,Muse LC Q4_0 enabled for the 13 global layers
+finalcheck,sharecpu,262144,v4,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+finalcheck,sharecpu,262144,v4,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+finalcheck,sharecpu,262144,v4,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+finalcheck,sharecpu,262144,v4,simulated,FILLED 26 tensors to 262144 rows
+finalcheck,sharecpu,262144,v4,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+finalcheck,sharecpu,262144,v4,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+finalcheck,sharecpu,262144,v4,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 262144
+finalcheck,sharecpu,262144,v4,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=256 async=1 hot=8192
+finalcheck,sharecpu,262144,v4,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+finalcheck,sharecpu,262144,v4,simulated,Muse LC verified attention nq=64 nkv=262144 relative_L2=0.012566986 peak=0.44638538
+finalcheck,sharecpu,262144,v4,simulated,Muse LC sharing first-layer distinct pages across global layers
+finalcheck,sharecpu,262144,v4,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 262144
+finalcheck,sharecpu,262144,v4,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=256 async=1 hot=8192
+finalcheck,sharecpu,262144,v4,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+finalcheck,sharecpu,262144,v4,simulated,Muse LC verified attention nq=7 nkv=262144 relative_L2=0.0013678126 peak=0.032378435
+finalcheck,sharecpu,262144,v4,simulated,Muse LC global verification uses physical rows and per-query branch masks
+finalcheck,sharecpu,262144,v4,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 262144
+finalcheck,sharecpu,262144,v4,simulated,Muse LC verified attention nq=8 nkv=262144 relative_L2=0.0010311098 peak=0.019567251
+finalcheck,sharecpu,262144,v4,simulated,Muse asynchronous branch cache compaction active
+finalcheck,sharecpu,524288,v4,simulated,Muse LC Q4_0 enabled for the 13 global layers
+finalcheck,sharecpu,524288,v4,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+finalcheck,sharecpu,524288,v4,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+finalcheck,sharecpu,524288,v4,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+finalcheck,sharecpu,524288,v4,simulated,Private test long batch 64
+finalcheck,sharecpu,524288,v4,simulated,FILLED 26 tensors to 524288 rows
+finalcheck,sharecpu,524288,v4,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+finalcheck,sharecpu,524288,v4,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+finalcheck,sharecpu,524288,v4,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 524288
+finalcheck,sharecpu,524288,v4,simulated,Muse LC sparse attention nq=64 nkv=524288 keep=32768 CPU=256 async=1 hot=8192
+finalcheck,sharecpu,524288,v4,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+finalcheck,sharecpu,524288,v4,simulated,Muse LC verified attention nq=64 nkv=524288 relative_L2=0.012541959 peak=0.44417334
+finalcheck,sharecpu,524288,v4,simulated,Muse LC sharing first-layer distinct pages across global layers
+finalcheck,sharecpu,524288,v4,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 524288
+finalcheck,sharecpu,524288,v4,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=256 async=1 hot=8192
+finalcheck,sharecpu,524288,v4,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+finalcheck,sharecpu,524288,v4,simulated,Muse LC verified attention nq=7 nkv=524288 relative_L2=0.0013674946 peak=0.032647371
+finalcheck,sharecpu,524288,v4,simulated,Muse LC global verification uses physical rows and per-query branch masks
+finalcheck,sharecpu,524288,v4,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 524288
+finalcheck,sharecpu,524288,v4,simulated,Muse LC verified attention nq=8 nkv=524288 relative_L2=0.0010449717 peak=0.019589186
+finalcheck,sharecpu,524288,v4,simulated,Muse asynchronous branch cache compaction active
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC Q4_0 enabled for the 13 global layers
+finalcheck,sharecpu,1048576,v4,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+finalcheck,sharecpu,1048576,v4,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+finalcheck,sharecpu,1048576,v4,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+finalcheck,sharecpu,1048576,v4,simulated,Private test long batch 64
+finalcheck,sharecpu,1048576,v4,simulated,FILLED 26 tensors to 1048576 rows
+finalcheck,sharecpu,1048576,v4,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+finalcheck,sharecpu,1048576,v4,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 1048576
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC sparse attention nq=64 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+finalcheck,sharecpu,1048576,v4,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0.012566986 peak=0.44638538
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC sharing first-layer distinct pages across global layers
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 1048576
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+finalcheck,sharecpu,1048576,v4,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0.0013678126 peak=0.032378435
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC global verification uses physical rows and per-query branch masks
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 1048576
+finalcheck,sharecpu,1048576,v4,simulated,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0.0010311098 peak=0.019567251
+finalcheck,sharecpu,1048576,v4,simulated,Muse asynchronous branch cache compaction active
+fullanswer,hot,262144,v1,real,Muse LC Q4_0 enabled for the 13 global layers
+fullanswer,hot,262144,v1,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+fullanswer,hot,262144,v1,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+fullanswer,hot,262144,v1,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+fullanswer,hot,262144,v1,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+fullanswer,hot,262144,v1,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+fullanswer,hot,262144,v1,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0"
+fullanswer,hot,262144,v1,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=0 async=1 hot=8192
+fullanswer,hot,262144,v1,real,Muse LC global verification uses physical rows and per-query branch masks
+fullanswer,hot,262144,v1,real,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=8, nkv=262400"
+fullanswer,hot,262144,v1,real,Muse KV staging: nq=8 nkv=262400 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=2
+fullanswer,hot,262144,v1,real,Muse asynchronous branch cache compaction active
+question,question,262144,v5,real,Muse LC Q4_0 enabled for the 13 global layers
+question,question,262144,v5,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+question,question,262144,v5,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+question,question,262144,v5,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+question,question,262144,v5,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+question,question,262144,v5,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+question,question,262144,v5,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=0"
+question,question,262144,v5,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=0 async=1 hot=8192
+question,question,262144,v5,real,"srv  update_slots: Muse LC question tail active, remaining=128 chunk=8"
+question,question,262144,v5,real,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=8, nkv=262144"
+question,question,262144,v5,real,Muse KV staging: nq=8 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=2
+question,question,262144,v5,real,Muse LC global verification uses physical rows and per-query branch masks
+question,question,262144,v5,real,Muse KV staging: nq=8 nkv=262400 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=2
+question,question,262144,v5,real,Muse asynchronous branch cache compaction active
+question,question,262144,v5,real,"srv  update_slots: Muse LC question tail active, remaining=3 chunk=3"
+question,question,262144,v5,real,"srv  update_slots: Muse LC question tail active, remaining=76 chunk=8"
+rates,base,262144,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,base,262144,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,base,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,base,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,base,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=64, nkv=262144"
+rates,base,262144,v3,simulated,Muse KV staging: nq=64 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=5 rows=107904 buffers=1
+rates,base,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=262144"
+rates,base,262144,v3,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+rates,base,262144,v3,simulated,Muse KV staging: nq=8 nkv=262144 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+rates,base,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,base,524288,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,base,524288,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,base,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,base,524288,v3,simulated,Private test long batch 32
+rates,base,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,base,524288,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=524288"
+rates,base,524288,v3,simulated,Muse KV staging: nq=32 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=6 rows=107904 buffers=1
+rates,base,524288,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=524288"
+rates,base,524288,v3,simulated,Muse KV staging: nq=7 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=5 rows=7552 buffers=1
+rates,base,524288,v3,simulated,Muse KV staging: nq=8 nkv=524288 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=5 rows=7552 buffers=1
+rates,base,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,base,1048576,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,base,1048576,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,base,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,base,1048576,v3,simulated,Private test long batch 32
+rates,base,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,base,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=1048576"
+rates,base,1048576,v3,simulated,Muse KV staging: nq=32 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=27 rows=46208 buffers=1
+rates,base,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=1048576"
+rates,base,1048576,v3,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=10 rows=7552 buffers=1
+rates,base,1048576,v3,simulated,Muse KV staging: nq=8 nkv=1048576 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=10 rows=7552 buffers=1
+rates,base,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,cpu,262144,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,cpu,262144,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,cpu,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,cpu,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,cpu,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=64, nkv=261120"
+rates,cpu,262144,v3,simulated,Muse KV staging: nq=64 nkv=261120 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=5 rows=107904 buffers=1
+rates,cpu,262144,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 261120 GPU suffix rows, 64 queries"
+rates,cpu,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=261120"
+rates,cpu,262144,v3,simulated,Muse KV staging: nq=7 nkv=261120 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+rates,cpu,262144,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 261120 GPU suffix rows, 7 queries"
+rates,cpu,262144,v3,simulated,Muse KV staging: nq=8 nkv=261120 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+rates,cpu,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,cpu,524288,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,cpu,524288,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,cpu,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,cpu,524288,v3,simulated,Private test long batch 32
+rates,cpu,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,cpu,524288,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=523264"
+rates,cpu,524288,v3,simulated,Muse KV staging: nq=32 nkv=523264 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=6 rows=107904 buffers=1
+rates,cpu,524288,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 523264 GPU suffix rows, 32 queries"
+rates,cpu,524288,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=523264"
+rates,cpu,524288,v3,simulated,Muse KV staging: nq=7 nkv=523264 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=5 rows=7488 buffers=1
+rates,cpu,524288,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 523264 GPU suffix rows, 7 queries"
+rates,cpu,524288,v3,simulated,Muse KV staging: nq=8 nkv=523264 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=5 rows=7488 buffers=1
+rates,cpu,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,cpu,1048576,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,cpu,1048576,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,cpu,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,cpu,1048576,v3,simulated,Private test long batch 32
+rates,cpu,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,cpu,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=1047552"
+rates,cpu,1048576,v3,simulated,Muse KV staging: nq=32 nkv=1047552 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=27 rows=46208 buffers=1
+rates,cpu,1048576,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 1047552 GPU suffix rows, 32 queries"
+rates,cpu,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=1047552"
+rates,cpu,1048576,v3,simulated,Muse KV staging: nq=7 nkv=1047552 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=10 rows=7488 buffers=1
+rates,cpu,1048576,v3,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 1047552 GPU suffix rows, 7 queries"
+rates,cpu,1048576,v3,simulated,Muse KV staging: nq=8 nkv=1047552 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=10 rows=7488 buffers=1
+rates,cpu,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,dense,262144,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,dense,262144,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,dense,262144,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,dense,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,dense,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,dense,262144,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,dense,262144,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=64, nkv=262144"
+rates,dense,262144,v3,simulated,Muse KV staging: nq=64 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=5 rows=101888 buffers=2
+rates,dense,262144,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=262144"
+rates,dense,262144,v3,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=2
+rates,dense,262144,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,dense,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,dense,524288,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,dense,524288,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,dense,524288,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,dense,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,dense,524288,v3,simulated,Private test long batch 32
+rates,dense,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,dense,524288,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,dense,524288,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=32, nkv=524288"
+rates,dense,524288,v3,simulated,Muse KV staging: nq=32 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=7 rows=101888 buffers=2
+rates,dense,524288,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=524288"
+rates,dense,524288,v3,simulated,Muse KV staging: nq=7 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=6 rows=6272 buffers=2
+rates,dense,524288,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,dense,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,dense,1048576,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,dense,1048576,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,dense,1048576,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,dense,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,dense,1048576,v3,simulated,Private test long batch 32
+rates,dense,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,dense,1048576,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,dense,1048576,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=32, nkv=1048576"
+rates,dense,1048576,v3,simulated,Muse KV staging: nq=32 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=29 rows=43648 buffers=2
+rates,dense,1048576,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=1048576"
+rates,dense,1048576,v3,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=11 rows=6848 buffers=2
+rates,dense,1048576,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,dense,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,full,262144,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,full,262144,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,full,262144,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,full,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,full,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,full,262144,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,full,262144,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=0"
+rates,full,262144,v3,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+rates,full,262144,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=262144"
+rates,full,262144,v3,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=2
+rates,full,262144,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,full,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,full,524288,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,full,524288,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,full,524288,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,full,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,full,524288,v3,simulated,Private test long batch 32
+rates,full,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,full,524288,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,full,524288,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=0"
+rates,full,524288,v3,simulated,Muse LC sparse attention nq=32 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+rates,full,524288,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=524288"
+rates,full,524288,v3,simulated,Muse KV staging: nq=7 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=6 rows=6272 buffers=2
+rates,full,524288,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,full,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,full,1048576,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,full,1048576,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,full,1048576,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,full,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,full,1048576,v3,simulated,Private test long batch 32
+rates,full,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,full,1048576,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,full,1048576,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=0"
+rates,full,1048576,v3,simulated,Muse LC sparse attention nq=32 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+rates,full,1048576,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=1048576"
+rates,full,1048576,v3,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=11 rows=6848 buffers=2
+rates,full,1048576,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,full,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,q4,262144,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,q4,262144,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,q4,262144,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,q4,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,q4,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,q4,262144,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=64, nkv=262144"
+rates,q4,262144,v3,simulated,Muse KV staging: nq=64 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=3 rows=203840 buffers=1
+rates,q4,262144,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=262144"
+rates,q4,262144,v3,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=2 rows=9408 buffers=1
+rates,q4,262144,v3,simulated,Muse KV staging: nq=8 nkv=262144 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=2 rows=9408 buffers=1
+rates,q4,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,q4,524288,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,q4,524288,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,q4,524288,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,q4,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,q4,524288,v3,simulated,Private test long batch 32
+rates,q4,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,q4,524288,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=32, nkv=524288"
+rates,q4,524288,v3,simulated,Muse KV staging: nq=32 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=4 rows=203840 buffers=1
+rates,q4,524288,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=524288"
+rates,q4,524288,v3,simulated,Muse KV staging: nq=7 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=12544 buffers=1
+rates,q4,524288,v3,simulated,Muse KV staging: nq=8 nkv=524288 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=3 rows=12544 buffers=1
+rates,q4,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,q4,1048576,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,q4,1048576,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,q4,1048576,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,q4,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,q4,1048576,v3,simulated,Private test long batch 32
+rates,q4,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,q4,1048576,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=32, nkv=1048576"
+rates,q4,1048576,v3,simulated,Muse KV staging: nq=32 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=15 rows=87360 buffers=1
+rates,q4,1048576,v3,simulated,"Muse direct q4_0 KV active on CUDA0, mode=10, nq=7, nkv=1048576"
+rates,q4,1048576,v3,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=6 rows=12544 buffers=1
+rates,q4,1048576,v3,simulated,Muse KV staging: nq=8 nkv=1048576 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=6 rows=12544 buffers=1
+rates,q4,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,recent,262144,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,recent,262144,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,recent,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,recent,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,recent,262144,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,recent,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=64, nkv=262144"
+rates,recent,262144,v3,simulated,Muse KV staging: nq=64 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=5 rows=107904 buffers=1
+rates,recent,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=262144"
+rates,recent,262144,v3,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+rates,recent,262144,v3,simulated,Muse KV staging: nq=8 nkv=262144 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+rates,recent,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,recent,524288,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,recent,524288,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,recent,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,recent,524288,v3,simulated,Private test long batch 32
+rates,recent,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,recent,524288,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,recent,524288,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=524288"
+rates,recent,524288,v3,simulated,Muse KV staging: nq=32 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=6 rows=107904 buffers=1
+rates,recent,524288,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=524288"
+rates,recent,524288,v3,simulated,Muse KV staging: nq=7 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=5 rows=7552 buffers=1
+rates,recent,524288,v3,simulated,Muse KV staging: nq=8 nkv=524288 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=5 rows=7552 buffers=1
+rates,recent,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,recent,1048576,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,recent,1048576,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,recent,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,recent,1048576,v3,simulated,Private test long batch 32
+rates,recent,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,recent,1048576,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,recent,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=1048576"
+rates,recent,1048576,v3,simulated,Muse KV staging: nq=32 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=27 rows=46208 buffers=1
+rates,recent,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=1048576"
+rates,recent,1048576,v3,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=10 rows=7552 buffers=1
+rates,recent,1048576,v3,simulated,Muse KV staging: nq=8 nkv=1048576 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=10 rows=7552 buffers=1
+rates,recent,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,share,262144,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,share,262144,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,share,262144,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,share,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,share,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,share,262144,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,share,262144,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+rates,share,262144,v3,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+rates,share,262144,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+rates,share,262144,v3,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+rates,share,262144,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,share,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,share,524288,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,share,524288,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,share,524288,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,share,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,share,524288,v3,simulated,Private test long batch 64
+rates,share,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,share,524288,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,share,524288,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+rates,share,524288,v3,simulated,Muse LC sparse attention nq=64 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+rates,share,524288,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+rates,share,524288,v3,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+rates,share,524288,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,share,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,share,1048576,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,share,1048576,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,share,1048576,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,share,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,share,1048576,v3,simulated,Private test long batch 64
+rates,share,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,share,1048576,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,share,1048576,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+rates,share,1048576,v3,simulated,Muse LC sparse attention nq=64 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+rates,share,1048576,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+rates,share,1048576,v3,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+rates,share,1048576,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,share,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,sharecpu,262144,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,sharecpu,262144,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,sharecpu,262144,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,sharecpu,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,sharecpu,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,sharecpu,262144,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,sharecpu,262144,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+rates,sharecpu,262144,v3,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=256 async=1 hot=8192
+rates,sharecpu,262144,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+rates,sharecpu,262144,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+rates,sharecpu,262144,v3,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=256 async=1 hot=8192
+rates,sharecpu,262144,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+rates,sharecpu,262144,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,sharecpu,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,sharecpu,524288,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,sharecpu,524288,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,sharecpu,524288,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,sharecpu,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,sharecpu,524288,v3,simulated,Private test long batch 64
+rates,sharecpu,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,sharecpu,524288,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,sharecpu,524288,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+rates,sharecpu,524288,v3,simulated,Muse LC sparse attention nq=64 nkv=524288 keep=32768 CPU=256 async=1 hot=8192
+rates,sharecpu,524288,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+rates,sharecpu,524288,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+rates,sharecpu,524288,v3,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=256 async=1 hot=8192
+rates,sharecpu,524288,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+rates,sharecpu,524288,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,sharecpu,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,sharecpu,1048576,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+rates,sharecpu,1048576,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+rates,sharecpu,1048576,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+rates,sharecpu,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,sharecpu,1048576,v3,simulated,Private test long batch 64
+rates,sharecpu,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,sharecpu,1048576,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+rates,sharecpu,1048576,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+rates,sharecpu,1048576,v3,simulated,Muse LC sparse attention nq=64 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+rates,sharecpu,1048576,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+rates,sharecpu,1048576,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+rates,sharecpu,1048576,v3,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+rates,sharecpu,1048576,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+rates,sharecpu,1048576,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,sharecpu,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,sparse,262144,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,sparse,262144,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,sparse,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,sparse,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,sparse,262144,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=0"
+rates,sparse,262144,v3,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=0 async=0 hot=0
+rates,sparse,262144,v3,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=0 async=0 hot=0
+rates,sparse,262144,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,sparse,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,sparse,524288,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,sparse,524288,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,sparse,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,sparse,524288,v3,simulated,Private test long batch 32
+rates,sparse,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,sparse,524288,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=0"
+rates,sparse,524288,v3,simulated,Muse LC sparse attention nq=32 nkv=524288 keep=32768 CPU=0 async=0 hot=0
+rates,sparse,524288,v3,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=0 async=0 hot=0
+rates,sparse,524288,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,sparse,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,sparse,1048576,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,sparse,1048576,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,sparse,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,sparse,1048576,v3,simulated,Private test long batch 32
+rates,sparse,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,sparse,1048576,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=0"
+rates,sparse,1048576,v3,simulated,Muse LC sparse attention nq=32 nkv=1048576 keep=32768 CPU=0 async=0 hot=0
+rates,sparse,1048576,v3,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=0 async=0 hot=0
+rates,sparse,1048576,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+rates,sparse,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+rates,stream,262144,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,stream,262144,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,stream,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,stream,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+rates,stream,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=64, nkv=262144"
+rates,stream,262144,v3,simulated,Muse KV staging: nq=64 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=8 rows=53952 buffers=2
+rates,stream,262144,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=262144"
+rates,stream,262144,v3,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=5 rows=3776 buffers=2
+rates,stream,262144,v3,simulated,Muse KV staging: nq=8 nkv=262144 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=5 rows=3776 buffers=2
+rates,stream,262144,v3,simulated,Muse asynchronous branch cache compaction active
+rates,stream,524288,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,stream,524288,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,stream,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,stream,524288,v3,simulated,Private test long batch 32
+rates,stream,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+rates,stream,524288,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=524288"
+rates,stream,524288,v3,simulated,Muse KV staging: nq=32 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=12 rows=53952 buffers=2
+rates,stream,524288,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=524288"
+rates,stream,524288,v3,simulated,Muse KV staging: nq=7 nkv=524288 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=10 rows=3776 buffers=2
+rates,stream,524288,v3,simulated,Muse KV staging: nq=8 nkv=524288 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=10 rows=3776 buffers=2
+rates,stream,524288,v3,simulated,Muse asynchronous branch cache compaction active
+rates,stream,1048576,v3,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+rates,stream,1048576,v3,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+rates,stream,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+rates,stream,1048576,v3,simulated,Private test long batch 32
+rates,stream,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+rates,stream,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=1048576"
+rates,stream,1048576,v3,simulated,Muse KV staging: nq=32 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=53 rows=23104 buffers=2
+rates,stream,1048576,v3,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=1048576"
+rates,stream,1048576,v3,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=20 rows=3776 buffers=2
+rates,stream,1048576,v3,simulated,Muse KV staging: nq=8 nkv=1048576 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=20 rows=3776 buffers=2
+rates,stream,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+recall,hot,262144,v1,real,Muse LC Q4_0 enabled for the 13 global layers
+recall,hot,262144,v1,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+recall,hot,262144,v1,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+recall,hot,262144,v1,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+recall,hot,262144,v1,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+recall,hot,262144,v1,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+recall,hot,262144,v1,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0"
+recall,hot,262144,v1,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=0 async=1 hot=8192
+recall,hot,262144,v1,real,Muse LC global verification uses physical rows and per-query branch masks
+recall,hot,262144,v1,real,Muse LC sparse attention nq=8 nkv=262400 keep=32768 CPU=0 async=1 hot=8192
+recall,hot,262144,v1,real,Muse asynchronous branch cache compaction active
+retry,base,262144,v4,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+retry,base,262144,v4,real,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+retry,base,262144,v4,real,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+retry,base,262144,v4,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+retry,base,262144,v4,real,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=64, nkv=66560"
+retry,base,262144,v4,real,Muse KV staging: nq=64 nkv=148480 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=3 rows=107904 buffers=1
+retry,base,262144,v4,real,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=8, nkv=262400"
+retry,base,262144,v4,real,Muse KV staging: nq=8 nkv=262400 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+retry,base,262144,v4,real,Muse asynchronous branch cache compaction active
+retry,base,262144,v4,real,Muse KV staging: nq=3 nkv=262400 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+retry,base,262144,v4,real,Muse KV staging: nq=32 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=4 rows=107904 buffers=1
+retry,base,262144,v4,real,Muse KV staging: nq=12 nkv=262400 stream_k=1 indexed=0 shared=0 grid=56 tiles=8 parts=7 passes=3 rows=12544 buffers=1
+retry,sharecpu,262144,v4,real,Muse LC Q4_0 enabled for the 13 global layers
+retry,sharecpu,262144,v4,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+retry,sharecpu,262144,v4,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+retry,sharecpu,262144,v4,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+retry,sharecpu,262144,v4,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+retry,sharecpu,262144,v4,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+retry,sharecpu,262144,v4,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+retry,sharecpu,262144,v4,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=256 async=1 hot=8192
+retry,sharecpu,262144,v4,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+retry,sharecpu,262144,v4,real,Muse LC sharing first-layer distinct pages across global layers
+retry,sharecpu,262144,v4,real,Muse LC global verification uses physical rows and per-query branch masks
+retry,sharecpu,262144,v4,real,Muse LC sparse attention nq=8 nkv=262400 keep=32768 CPU=256 async=1 hot=8192
+retry,sharecpu,262144,v4,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 8 queries"
+retry,sharecpu,262144,v4,real,Muse asynchronous branch cache compaction active
+retry,sharecpu,262144,v4,real,Muse LC sparse attention nq=64 nkv=263168 keep=32768 CPU=256 async=1 hot=8192
+retry,terms,262144,v4,real,Muse LC Q4_0 enabled for the 13 global layers
+retry,terms,262144,v4,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+retry,terms,262144,v4,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+retry,terms,262144,v4,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+retry,terms,262144,v4,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+retry,terms,262144,v4,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+retry,terms,262144,v4,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+retry,terms,262144,v4,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=256 async=1 hot=8192
+retry,terms,262144,v4,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+retry,terms,262144,v4,real,Muse LC sharing first-layer distinct pages across global layers
+retry,terms,262144,v4,real,Muse LC global verification uses physical rows and per-query branch masks
+retry,terms,262144,v4,real,"Muse LC matched-token reservation active, pages=16 of 24"
+retry,terms,262144,v4,real,Muse LC sparse attention nq=8 nkv=262400 keep=32768 CPU=256 async=1 hot=8192
+retry,terms,262144,v4,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 8 queries"
+retry,terms,262144,v4,real,Muse asynchronous branch cache compaction active
+retry,terms,262144,v4,real,Muse LC sparse attention nq=64 nkv=263168 keep=32768 CPU=256 async=1 hot=8192
+sharedchecks,share,262144,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sharedchecks,share,262144,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sharedchecks,share,262144,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sharedchecks,share,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sharedchecks,share,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+sharedchecks,share,262144,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sharedchecks,share,262144,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+sharedchecks,share,262144,v3,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 262144
+sharedchecks,share,262144,v3,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+sharedchecks,share,262144,v3,simulated,Muse LC verified attention nq=64 nkv=262144 relative_L2=0 peak=0
+sharedchecks,share,262144,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+sharedchecks,share,262144,v3,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 262144
+sharedchecks,share,262144,v3,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+sharedchecks,share,262144,v3,simulated,Muse LC verified attention nq=7 nkv=262144 relative_L2=0 peak=0
+sharedchecks,share,262144,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sharedchecks,share,262144,v3,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 262144
+sharedchecks,share,262144,v3,simulated,Muse LC verified attention nq=8 nkv=262144 relative_L2=0 peak=0
+sharedchecks,share,262144,v3,simulated,Muse asynchronous branch cache compaction active
+sharedchecks,share,524288,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sharedchecks,share,524288,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sharedchecks,share,524288,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sharedchecks,share,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sharedchecks,share,524288,v3,simulated,Private test long batch 64
+sharedchecks,share,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+sharedchecks,share,524288,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sharedchecks,share,524288,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+sharedchecks,share,524288,v3,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 524288
+sharedchecks,share,524288,v3,simulated,Muse LC sparse attention nq=64 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+sharedchecks,share,524288,v3,simulated,Muse LC verified attention nq=64 nkv=524288 relative_L2=0 peak=0
+sharedchecks,share,524288,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+sharedchecks,share,524288,v3,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 524288
+sharedchecks,share,524288,v3,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+sharedchecks,share,524288,v3,simulated,Muse LC verified attention nq=7 nkv=524288 relative_L2=0 peak=0
+sharedchecks,share,524288,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sharedchecks,share,524288,v3,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 524288
+sharedchecks,share,524288,v3,simulated,Muse LC verified attention nq=8 nkv=524288 relative_L2=0 peak=0
+sharedchecks,share,524288,v3,simulated,Muse asynchronous branch cache compaction active
+sharedchecks,share,1048576,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sharedchecks,share,1048576,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sharedchecks,share,1048576,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sharedchecks,share,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sharedchecks,share,1048576,v3,simulated,Private test long batch 64
+sharedchecks,share,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+sharedchecks,share,1048576,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sharedchecks,share,1048576,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+sharedchecks,share,1048576,v3,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 1048576
+sharedchecks,share,1048576,v3,simulated,Muse LC sparse attention nq=64 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+sharedchecks,share,1048576,v3,simulated,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0 peak=0
+sharedchecks,share,1048576,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+sharedchecks,share,1048576,v3,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 1048576
+sharedchecks,share,1048576,v3,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+sharedchecks,share,1048576,v3,simulated,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0 peak=0
+sharedchecks,share,1048576,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sharedchecks,share,1048576,v3,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 1048576
+sharedchecks,share,1048576,v3,simulated,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0 peak=0
+sharedchecks,share,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sharedchecks,sharecpu,262144,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sharedchecks,sharecpu,262144,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sharedchecks,sharecpu,262144,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sharedchecks,sharecpu,262144,v3,simulated,FILLED 26 tensors to 262144 rows
+sharedchecks,sharecpu,262144,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sharedchecks,sharecpu,262144,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 262144
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=256 async=1 hot=8192
+sharedchecks,sharecpu,262144,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC verified attention nq=64 nkv=262144 relative_L2=0.012566986 peak=0.44638538
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 262144
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=256 async=1 hot=8192
+sharedchecks,sharecpu,262144,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC verified attention nq=7 nkv=262144 relative_L2=0.0013678126 peak=0.032378435
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 262144
+sharedchecks,sharecpu,262144,v3,simulated,Muse LC verified attention nq=8 nkv=262144 relative_L2=0.0010311098 peak=0.019567251
+sharedchecks,sharecpu,262144,v3,simulated,Muse asynchronous branch cache compaction active
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sharedchecks,sharecpu,524288,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sharedchecks,sharecpu,524288,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sharedchecks,sharecpu,524288,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sharedchecks,sharecpu,524288,v3,simulated,Private test long batch 64
+sharedchecks,sharecpu,524288,v3,simulated,FILLED 26 tensors to 524288 rows
+sharedchecks,sharecpu,524288,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sharedchecks,sharecpu,524288,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 524288
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC sparse attention nq=64 nkv=524288 keep=32768 CPU=256 async=1 hot=8192
+sharedchecks,sharecpu,524288,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC verified attention nq=64 nkv=524288 relative_L2=0.012541959 peak=0.44417334
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 524288
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=256 async=1 hot=8192
+sharedchecks,sharecpu,524288,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC verified attention nq=7 nkv=524288 relative_L2=0.0013674946 peak=0.032647371
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 524288
+sharedchecks,sharecpu,524288,v3,simulated,Muse LC verified attention nq=8 nkv=524288 relative_L2=0.0010449717 peak=0.019589186
+sharedchecks,sharecpu,524288,v3,simulated,Muse asynchronous branch cache compaction active
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sharedchecks,sharecpu,1048576,v3,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sharedchecks,sharecpu,1048576,v3,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sharedchecks,sharecpu,1048576,v3,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sharedchecks,sharecpu,1048576,v3,simulated,Private test long batch 64
+sharedchecks,sharecpu,1048576,v3,simulated,FILLED 26 tensors to 1048576 rows
+sharedchecks,sharecpu,1048576,v3,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sharedchecks,sharecpu,1048576,v3,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 1048576
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC sparse attention nq=64 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+sharedchecks,sharecpu,1048576,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0.012566986 peak=0.44638538
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC sharing first-layer distinct pages across global layers
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 1048576
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+sharedchecks,sharecpu,1048576,v3,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0.0013678126 peak=0.032378435
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 1048576
+sharedchecks,sharecpu,1048576,v3,simulated,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0.0010311098 peak=0.019567251
+sharedchecks,sharecpu,1048576,v3,simulated,Muse asynchronous branch cache compaction active
+sweep,all,262144,v1,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sweep,all,262144,v1,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sweep,all,262144,v1,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sweep,all,262144,v1,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sweep,all,262144,v1,simulated,FILLED 26 tensors to 262144 rows
+sweep,all,262144,v1,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sweep,all,262144,v1,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0"
+sweep,all,262144,v1,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=1024 async=1 hot=8192
+sweep,all,262144,v1,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 31744 GPU suffix rows, 64 queries"
+sweep,all,262144,v1,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=1024 async=1 hot=8192
+sweep,all,262144,v1,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 31744 GPU suffix rows, 7 queries"
+sweep,all,262144,v1,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sweep,all,262144,v1,simulated,Muse asynchronous branch cache compaction active
+sweep,all,524288,v1,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sweep,all,524288,v1,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sweep,all,524288,v1,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sweep,all,524288,v1,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sweep,all,524288,v1,simulated,Private test long batch 32
+sweep,all,524288,v1,simulated,FILLED 26 tensors to 524288 rows
+sweep,all,524288,v1,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sweep,all,524288,v1,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0"
+sweep,all,524288,v1,simulated,Muse LC sparse attention nq=32 nkv=524288 keep=32768 CPU=1024 async=1 hot=8192
+sweep,all,524288,v1,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 31744 GPU suffix rows, 32 queries"
+sweep,all,524288,v1,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=1024 async=1 hot=8192
+sweep,all,524288,v1,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 31744 GPU suffix rows, 7 queries"
+sweep,all,524288,v1,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sweep,all,524288,v1,simulated,Muse asynchronous branch cache compaction active
+sweep,all,1048576,v1,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sweep,all,1048576,v1,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sweep,all,1048576,v1,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sweep,all,1048576,v1,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sweep,all,1048576,v1,simulated,Private test long batch 32
+sweep,all,1048576,v1,simulated,FILLED 26 tensors to 1048576 rows
+sweep,all,1048576,v1,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sweep,all,1048576,v1,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0"
+sweep,all,1048576,v1,simulated,Muse LC sparse attention nq=32 nkv=1048576 keep=32768 CPU=1024 async=1 hot=8192
+sweep,all,1048576,v1,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 31744 GPU suffix rows, 32 queries"
+sweep,all,1048576,v1,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=1024 async=1 hot=8192
+sweep,all,1048576,v1,simulated,"Muse hybrid attention on CUDA0, 1024 CPU prefix rows, 31744 GPU suffix rows, 7 queries"
+sweep,all,1048576,v1,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sweep,all,1048576,v1,simulated,Muse asynchronous branch cache compaction active
+sweep,hot,262144,v1,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sweep,hot,262144,v1,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sweep,hot,262144,v1,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sweep,hot,262144,v1,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sweep,hot,262144,v1,simulated,FILLED 26 tensors to 262144 rows
+sweep,hot,262144,v1,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sweep,hot,262144,v1,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0"
+sweep,hot,262144,v1,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+sweep,hot,262144,v1,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+sweep,hot,262144,v1,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sweep,hot,262144,v1,simulated,Muse asynchronous branch cache compaction active
+sweep,hot,524288,v1,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sweep,hot,524288,v1,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sweep,hot,524288,v1,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sweep,hot,524288,v1,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sweep,hot,524288,v1,simulated,Private test long batch 32
+sweep,hot,524288,v1,simulated,FILLED 26 tensors to 524288 rows
+sweep,hot,524288,v1,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sweep,hot,524288,v1,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0"
+sweep,hot,524288,v1,simulated,Muse LC sparse attention nq=32 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+sweep,hot,524288,v1,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+sweep,hot,524288,v1,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sweep,hot,524288,v1,simulated,Muse asynchronous branch cache compaction active
+sweep,hot,1048576,v1,simulated,Muse LC Q4_0 enabled for the 13 global layers
+sweep,hot,1048576,v1,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+sweep,hot,1048576,v1,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+sweep,hot,1048576,v1,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+sweep,hot,1048576,v1,simulated,Private test long batch 32
+sweep,hot,1048576,v1,simulated,FILLED 26 tensors to 1048576 rows
+sweep,hot,1048576,v1,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+sweep,hot,1048576,v1,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0"
+sweep,hot,1048576,v1,simulated,Muse LC sparse attention nq=32 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+sweep,hot,1048576,v1,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+sweep,hot,1048576,v1,simulated,Muse LC global verification uses physical rows and per-query branch masks
+sweep,hot,1048576,v1,simulated,Muse asynchronous branch cache compaction active
+turns,sharecpu,262144,v3,real,Muse LC Q4_0 enabled for the 13 global layers
+turns,sharecpu,262144,v3,real,Muse GPU prefix active on CUDA0 for up to 2048 global rows
+turns,sharecpu,262144,v3,real,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+turns,sharecpu,262144,v3,real,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+turns,sharecpu,262144,v3,real,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+turns,sharecpu,262144,v3,real,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+turns,sharecpu,262144,v3,real,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+turns,sharecpu,262144,v3,real,Muse LC sparse attention nq=64 nkv=66560 keep=32768 CPU=256 async=1 hot=8192
+turns,sharecpu,262144,v3,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+turns,sharecpu,262144,v3,real,Muse LC sharing first-layer distinct pages across global layers
+turns,sharecpu,262144,v3,real,Muse LC global verification uses physical rows and per-query branch masks
+turns,sharecpu,262144,v3,real,Muse LC sparse attention nq=8 nkv=262400 keep=32768 CPU=256 async=1 hot=8192
+turns,sharecpu,262144,v3,real,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 8 queries"
+turns,sharecpu,262144,v3,real,Muse asynchronous branch cache compaction active
+turns,sharecpu,262144,v3,real,Muse LC sparse attention nq=64 nkv=263168 keep=32768 CPU=256 async=1 hot=8192
+verifydense,stream,262144,v2,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+verifydense,stream,262144,v2,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+verifydense,stream,262144,v2,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+verifydense,stream,262144,v2,simulated,FILLED 26 tensors to 262144 rows
+verifydense,stream,262144,v2,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=64, nkv=262144"
+verifydense,stream,262144,v2,simulated,Muse KV staging: nq=64 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=5 rows=107904 buffers=1
+verifydense,stream,262144,v2,simulated,Muse KV staging: nq=64 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=32 parts=-1 passes=8 rows=53952 buffers=2
+verifydense,stream,262144,v2,simulated,Muse LC verified attention nq=64 nkv=262144 relative_L2=0 peak=0
+verifydense,stream,262144,v2,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=262144"
+verifydense,stream,262144,v2,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+verifydense,stream,262144,v2,simulated,Muse KV staging: nq=7 nkv=262144 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=5 rows=3776 buffers=2
+verifydense,stream,262144,v2,simulated,Muse LC verified attention nq=7 nkv=262144 relative_L2=0 peak=0
+verifydense,stream,262144,v2,simulated,Muse KV staging: nq=8 nkv=262144 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=3 rows=6272 buffers=1
+verifydense,stream,262144,v2,simulated,Muse KV staging: nq=8 nkv=262144 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=5 rows=3776 buffers=2
+verifydense,stream,262144,v2,simulated,Muse LC verified attention nq=8 nkv=262144 relative_L2=0 peak=0
+verifydense,stream,262144,v2,simulated,Muse asynchronous branch cache compaction active
+verifydense,stream,1048576,v2,simulated,"Muse host KV active on CUDA0, 7072.01 MiB mapped RAM"
+verifydense,stream,1048576,v2,simulated,"llama_kv_cache: size = 7072.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q8_0): 3536.00 MiB, V (q8_0): 3536.00 MiB"
+verifydense,stream,1048576,v2,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+verifydense,stream,1048576,v2,simulated,Private test long batch 32
+verifydense,stream,1048576,v2,simulated,FILLED 26 tensors to 1048576 rows
+verifydense,stream,1048576,v2,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=32, nkv=1048576"
+verifydense,stream,1048576,v2,simulated,Muse KV staging: nq=32 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=27 rows=46208 buffers=1
+verifydense,stream,1048576,v2,simulated,Muse KV staging: nq=32 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=16 parts=-1 passes=53 rows=23104 buffers=2
+verifydense,stream,1048576,v2,simulated,Muse LC verified attention nq=32 nkv=1048576 relative_L2=0 peak=0
+verifydense,stream,1048576,v2,simulated,"Muse direct q8_0 KV active on CUDA0, mode=10, nq=7, nkv=1048576"
+verifydense,stream,1048576,v2,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=10 rows=7552 buffers=1
+verifydense,stream,1048576,v2,simulated,Muse KV staging: nq=7 nkv=1048576 stream_k=1 indexed=0 shared=0 grid=56 tiles=4 parts=14 passes=20 rows=3776 buffers=2
+verifydense,stream,1048576,v2,simulated,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0 peak=0
+verifydense,stream,1048576,v2,simulated,Muse KV staging: nq=8 nkv=1048576 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=10 rows=7552 buffers=1
+verifydense,stream,1048576,v2,simulated,Muse KV staging: nq=8 nkv=1048576 stream_k=1 indexed=1 shared=1 grid=56 tiles=4 parts=14 passes=20 rows=3776 buffers=2
+verifydense,stream,1048576,v2,simulated,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0 peak=0
+verifydense,stream,1048576,v2,simulated,Muse asynchronous branch cache compaction active
+verifywide,mix,262144,v2,simulated,Muse LC Q4_0 enabled for the 13 global layers
+verifywide,mix,262144,v2,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+verifywide,mix,262144,v2,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+verifywide,mix,262144,v2,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+verifywide,mix,262144,v2,simulated,FILLED 26 tensors to 262144 rows
+verifywide,mix,262144,v2,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+verifywide,mix,262144,v2,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+verifywide,mix,262144,v2,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 262144
+verifywide,mix,262144,v2,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=256 async=1 hot=8192
+verifywide,mix,262144,v2,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+verifywide,mix,262144,v2,simulated,Muse LC verified attention nq=64 nkv=262144 relative_L2=0.016285696 peak=0.44849062
+verifywide,mix,262144,v2,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 262144
+verifywide,mix,262144,v2,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=256 async=1 hot=8192
+verifywide,mix,262144,v2,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+verifywide,mix,262144,v2,simulated,Muse LC verified attention nq=7 nkv=262144 relative_L2=0.0013678126 peak=0.032378435
+verifywide,mix,262144,v2,simulated,Muse LC global verification uses physical rows and per-query branch masks
+verifywide,mix,262144,v2,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 262144
+verifywide,mix,262144,v2,simulated,Muse LC verified attention nq=8 nkv=262144 relative_L2=0.0011534952 peak=0.024807215
+verifywide,mix,262144,v2,simulated,Muse asynchronous branch cache compaction active
+verifywide,mix,524288,v2,simulated,Muse LC Q4_0 enabled for the 13 global layers
+verifywide,mix,524288,v2,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+verifywide,mix,524288,v2,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+verifywide,mix,524288,v2,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+verifywide,mix,524288,v2,simulated,Private test long batch 64
+verifywide,mix,524288,v2,simulated,FILLED 26 tensors to 524288 rows
+verifywide,mix,524288,v2,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+verifywide,mix,524288,v2,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+verifywide,mix,524288,v2,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 524288
+verifywide,mix,524288,v2,simulated,Muse LC sparse attention nq=64 nkv=524288 keep=32768 CPU=256 async=1 hot=8192
+verifywide,mix,524288,v2,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+verifywide,mix,524288,v2,simulated,Muse LC verified attention nq=64 nkv=524288 relative_L2=0.016229025 peak=0.44852161
+verifywide,mix,524288,v2,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 524288
+verifywide,mix,524288,v2,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=256 async=1 hot=8192
+verifywide,mix,524288,v2,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+verifywide,mix,524288,v2,simulated,Muse LC verified attention nq=7 nkv=524288 relative_L2=0.0013674946 peak=0.032647371
+verifywide,mix,524288,v2,simulated,Muse LC global verification uses physical rows and per-query branch masks
+verifywide,mix,524288,v2,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 524288
+verifywide,mix,524288,v2,simulated,Muse LC verified attention nq=8 nkv=524288 relative_L2=0.0010449717 peak=0.019589186
+verifywide,mix,524288,v2,simulated,Muse asynchronous branch cache compaction active
+verifywide,mix,1048576,v2,simulated,Muse LC Q4_0 enabled for the 13 global layers
+verifywide,mix,1048576,v2,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+verifywide,mix,1048576,v2,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+verifywide,mix,1048576,v2,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+verifywide,mix,1048576,v2,simulated,Private test long batch 64
+verifywide,mix,1048576,v2,simulated,FILLED 26 tensors to 1048576 rows
+verifywide,mix,1048576,v2,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+verifywide,mix,1048576,v2,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+verifywide,mix,1048576,v2,simulated,Muse LC validated 32512 selected K/V rows and 64 mask rows at width 1048576
+verifywide,mix,1048576,v2,simulated,Muse LC sparse attention nq=64 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+verifywide,mix,1048576,v2,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 64 queries"
+verifywide,mix,1048576,v2,simulated,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0.016285696 peak=0.44849062
+verifywide,mix,1048576,v2,simulated,Muse LC validated 32512 selected K/V rows and 7 mask rows at width 1048576
+verifywide,mix,1048576,v2,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=256 async=1 hot=8192
+verifywide,mix,1048576,v2,simulated,"Muse hybrid attention on CUDA0, 256 CPU prefix rows, 32512 GPU suffix rows, 7 queries"
+verifywide,mix,1048576,v2,simulated,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0.0013678126 peak=0.032378435
+verifywide,mix,1048576,v2,simulated,Muse LC global verification uses physical rows and per-query branch masks
+verifywide,mix,1048576,v2,simulated,Muse LC validated 32512 selected K/V rows and 8 mask rows at width 1048576
+verifywide,mix,1048576,v2,simulated,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0.0011534952 peak=0.024807215
+verifywide,mix,1048576,v2,simulated,Muse asynchronous branch cache compaction active
+verifywide,retain,262144,v2,simulated,Muse LC Q4_0 enabled for the 13 global layers
+verifywide,retain,262144,v2,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+verifywide,retain,262144,v2,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+verifywide,retain,262144,v2,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+verifywide,retain,262144,v2,simulated,FILLED 26 tensors to 262144 rows
+verifywide,retain,262144,v2,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+verifywide,retain,262144,v2,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+verifywide,retain,262144,v2,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 262144
+verifywide,retain,262144,v2,simulated,Muse LC sparse attention nq=64 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+verifywide,retain,262144,v2,simulated,Muse LC verified attention nq=64 nkv=262144 relative_L2=0 peak=0
+verifywide,retain,262144,v2,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 262144
+verifywide,retain,262144,v2,simulated,Muse LC sparse attention nq=7 nkv=262144 keep=32768 CPU=0 async=1 hot=8192
+verifywide,retain,262144,v2,simulated,Muse LC verified attention nq=7 nkv=262144 relative_L2=0 peak=0
+verifywide,retain,262144,v2,simulated,Muse LC global verification uses physical rows and per-query branch masks
+verifywide,retain,262144,v2,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 262144
+verifywide,retain,262144,v2,simulated,Muse LC verified attention nq=8 nkv=262144 relative_L2=0 peak=0
+verifywide,retain,262144,v2,simulated,Muse asynchronous branch cache compaction active
+verifywide,retain,524288,v2,simulated,Muse LC Q4_0 enabled for the 13 global layers
+verifywide,retain,524288,v2,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+verifywide,retain,524288,v2,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+verifywide,retain,524288,v2,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+verifywide,retain,524288,v2,simulated,Private test long batch 64
+verifywide,retain,524288,v2,simulated,FILLED 26 tensors to 524288 rows
+verifywide,retain,524288,v2,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+verifywide,retain,524288,v2,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+verifywide,retain,524288,v2,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 524288
+verifywide,retain,524288,v2,simulated,Muse LC sparse attention nq=64 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+verifywide,retain,524288,v2,simulated,Muse LC verified attention nq=64 nkv=524288 relative_L2=0 peak=0
+verifywide,retain,524288,v2,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 524288
+verifywide,retain,524288,v2,simulated,Muse LC sparse attention nq=7 nkv=524288 keep=32768 CPU=0 async=1 hot=8192
+verifywide,retain,524288,v2,simulated,Muse LC verified attention nq=7 nkv=524288 relative_L2=0 peak=0
+verifywide,retain,524288,v2,simulated,Muse LC global verification uses physical rows and per-query branch masks
+verifywide,retain,524288,v2,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 524288
+verifywide,retain,524288,v2,simulated,Muse LC verified attention nq=8 nkv=524288 relative_L2=0 peak=0
+verifywide,retain,524288,v2,simulated,Muse asynchronous branch cache compaction active
+verifywide,retain,1048576,v2,simulated,Muse LC Q4_0 enabled for the 13 global layers
+verifywide,retain,1048576,v2,simulated,"Muse host KV active on CUDA0, 3744.01 MiB mapped RAM"
+verifywide,retain,1048576,v2,simulated,"llama_kv_cache: size = 3744.00 MiB (1048576 cells,  13 layers,  1/1 seqs), K (q4_0): 1872.00 MiB, V (q4_0): 1872.00 MiB"
+verifywide,retain,1048576,v2,simulated,"llama_kv_cache: size =   46.62 MiB (  2304 cells,  39 layers,  1/1 seqs), K (q8_0):   23.31 MiB, V (q8_0):   23.31 MiB"
+verifywide,retain,1048576,v2,simulated,Private test long batch 64
+verifywide,retain,1048576,v2,simulated,FILLED 26 tensors to 1048576 rows
+verifywide,retain,1048576,v2,simulated,"Muse recent KV active on CUDA0, up to 8192 rows per global cache tensor"
+verifywide,retain,1048576,v2,simulated,"Muse sparse KV selector active, page=256, take=128, recent=32, sinks=16, alpha=1.00, query=0, distinct=24"
+verifywide,retain,1048576,v2,simulated,Muse LC validated 32768 selected K/V rows and 64 mask rows at width 1048576
+verifywide,retain,1048576,v2,simulated,Muse LC sparse attention nq=64 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+verifywide,retain,1048576,v2,simulated,Muse LC verified attention nq=64 nkv=1048576 relative_L2=0 peak=0
+verifywide,retain,1048576,v2,simulated,Muse LC validated 32768 selected K/V rows and 7 mask rows at width 1048576
+verifywide,retain,1048576,v2,simulated,Muse LC sparse attention nq=7 nkv=1048576 keep=32768 CPU=0 async=1 hot=8192
+verifywide,retain,1048576,v2,simulated,Muse LC verified attention nq=7 nkv=1048576 relative_L2=0 peak=0
+verifywide,retain,1048576,v2,simulated,Muse LC global verification uses physical rows and per-query branch masks
+verifywide,retain,1048576,v2,simulated,Muse LC validated 32768 selected K/V rows and 8 mask rows at width 1048576
+verifywide,retain,1048576,v2,simulated,Muse LC verified attention nq=8 nkv=1048576 relative_L2=0 peak=0
+verifywide,retain,1048576,v2,simulated,Muse asynchronous branch cache compaction active

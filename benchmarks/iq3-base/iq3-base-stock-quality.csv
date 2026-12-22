@@ -1,0 +1,6 @@
+metric,correct_or_matching,total,percent,perplexity,kl_nats_per_token
+Top-1 agreement vs same-quant stock,8160,8160,100.00,,
+WikiText-2 perplexity,,8160,,6.3837,
+KL divergence (stock || profile),,8160,,,0.0000000000
+Retrieval at 10240 tokens,3,3,100,,
+Retrieval at 42165 tokens,3,3,100,,

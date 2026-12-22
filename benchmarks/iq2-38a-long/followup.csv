@@ -1,0 +1,3 @@
+run,mode,width,binary,task,history,reused,added,limit,tokens,stop,words,decode_ms,decode_tps,drafted,accepted,lighthouse,stairs,parseable,prompt_hash,answer_hash
+turns,sharecpu,262144,v3,prose,262370,262272,98,2560,2560,limit,2123,70027.331,36.543,7268,1519,True,True,,d3e6b2e8a6b1eb03ab9cf7b0e0f609e2a4b31c26ff3fb0f6a9f6659d79b8e6ae,3e84e09670fc6cbaadccdc346d437066fac33331e930a24f31a0f94c20fe95e7
+turns,sharecpu,262144,v3,python,265000,264896,104,4096,1109,eos,401,12899.321,85.896,1351,915,,,True,a36ab0f699ac1323369aadd03fd3253241b28b96597eb6a8c62f7ac915f00ea6,291a01f7a22df25f0d204323b10aec387ca8d902f3b28e809dfd8b4af560ef49

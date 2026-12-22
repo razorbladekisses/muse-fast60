@@ -1,0 +1,542 @@
+{
+  "metadata": {
+    "model": "Qwen3.5-4B-Q4_K_M.gguf",
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "cuda_sha256": "cb8ffa2234a4d4fdb697c6cf1e70ac03231226461584c44e42f942c52f29d443",
+    "cache": "q8_0",
+    "width": 131072
+  },
+  "fixture": {
+    "affected": [
+      4799,
+      4800
+    ],
+    "start": 65536,
+    "end": 65551,
+    "last_intact": 4798,
+    "last_pos": 65512,
+    "next_intact": 4801,
+    "next_pos": 65554,
+    "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1"
+  },
+  "cold": {
+    "baseline": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "8cdbf71679d48f8fbd615594332f3369d6c0f7152147bde98770477e89e5ee07",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 131072,
+        "prompt_ms": 75585.203,
+        "prompt_per_token_ms": 0.576669334411621,
+        "prompt_per_second": 1734.0960240591007,
+        "predicted_n": 95,
+        "predicted_ms": 2649.552,
+        "predicted_per_token_ms": 28.18672340425532,
+        "predicted_per_second": 35.47769585197799
+      },
+      "rate": 35.4777,
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 4799 and Bin 4800. Specifically, it appears as the sentence \"The harbor office code is VHM-5481.\" interrupting the list of bin inventories. This location is situated in the middle of the data stream, separating the high-count bins from the subsequent lower-count bins.",
+      "correct": true
+    },
+    "enabled": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "ca3a918a27f1999294c9b8b5dbf20ad0053fe7b00636cff655c8a4926c1d4a19",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 131072,
+        "prompt_ms": 76629.693,
+        "prompt_per_token_ms": 0.5846381607055664,
+        "prompt_per_second": 1710.4596778170571,
+        "predicted_n": 107,
+        "predicted_ms": 2057.482,
+        "predicted_per_token_ms": 19.41020754716981,
+        "predicted_per_second": 51.51928425133245
+      },
+      "rate": 51.5193,
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 479 and Bin 480. Specifically, the sentence \"The harbor office code is VHM-5481.\" appears directly after the incomplete entry for Bin 479 and before the start of the entry for Bin 480. This placement interrupts the sequential listing of bin contents, clearly marking it as a separate piece of information provided for the query.",
+      "correct": true
+    }
+  },
+  "snapshot": {
+    "fill": {
+      "tokens": 130944,
+      "prompt_hash": "a0572f031b4c7cbc7868f276273cf7bb4603e24e73f40ee7f2f9dcf95df021c3",
+      "output_hash": "457333cc7c9e11cab08fddbaf262d029d7ebd0ab107955d0ecf3825f5cd7fa4d",
+      "stop": "limit",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 130944,
+        "prompt_ms": 75175.76,
+        "prompt_per_token_ms": 0.5741061827956989,
+        "prompt_per_second": 1741.8380605663317,
+        "predicted_n": 1,
+        "predicted_ms": 0.005,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "rate": null
+    },
+    "save": {
+      "id_slot": 0,
+      "filename": "qwen35-4b-130944-direct-q8.bin",
+      "n_saved": 130944,
+      "n_written": 2441214556,
+      "timings": {
+        "save_ms": 3980.484
+      },
+      "wall_ms": 3981.65
+    },
+    "hash": "d1bb5f714e0bb2b93ba6574de586035b8e9a4e2df128fb8516e4f1d46cb78acb",
+    "model": {
+      "model": "Qwen3.5-4B-Q4_K_M.gguf",
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "cuda_sha256": "cb8ffa2234a4d4fdb697c6cf1e70ac03231226461584c44e42f942c52f29d443",
+      "cache": "q8_0",
+      "width": 131072
+    }
+  },
+  "sweep": {
+    "base": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "16c75e3ade60f47897beb2212aa15fd881a5d69553d29aa93704b10a4e85f7dd",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 455.469,
+        "prompt_per_token_ms": 3.5583515625,
+        "prompt_per_second": 281.02900526709834,
+        "predicted_n": 106,
+        "predicted_ms": 2918.102,
+        "predicted_per_token_ms": 27.791447619047617,
+        "predicted_per_second": 35.9822925997789
+      },
+      "rate": 35.9823,
+      "settings": null,
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 4799 and Bin 4800. Specifically, it appears as the sentence \"The harbor office code is VHM-5481.\" interrupting the list of bin inventories. This location is situated in the middle of the data stream, separating the high item counts of Bin 4799 from the start of Bin 4800.",
+      "code": true,
+      "position": true,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 2258.403
+        },
+        "wall_ms": 2282.12
+      }
+    },
+    "initial32": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "c5a762cc903ef1b71ba68d59af4bebd912bc1afa636090b32f2ac7d17f38b141",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 931.205,
+        "prompt_per_token_ms": 7.2750390625,
+        "prompt_per_second": 137.45630661347394,
+        "predicted_n": 89,
+        "predicted_ms": 1974.228,
+        "predicted_per_token_ms": 22.434409090909092,
+        "predicted_per_second": 44.57438553196489
+      },
+      "rate": 44.5744,
+      "settings": {
+        "INITIAL": 32
+      },
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 4799 and Bin 4801. Specifically, it appears as the sentence \"The harbor office code is VHM-5481.\" located right after the incomplete entry for Bin 4799 and before the start of Bin 4801's data.",
+      "code": true,
+      "position": false,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 2069.416
+        },
+        "wall_ms": 2070.44
+      }
+    },
+    "initial48": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "e49d4cb50f8245f6c98989ca8e8521d5342f87b769a85d393ad271a96b0e6c97",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 930.759,
+        "prompt_per_token_ms": 7.2715546875,
+        "prompt_per_second": 137.52217276437833,
+        "predicted_n": 93,
+        "predicted_ms": 2214.368,
+        "predicted_per_token_ms": 24.069217391304345,
+        "predicted_per_second": 41.546843162473444
+      },
+      "rate": 41.5468,
+      "settings": {
+        "INITIAL": 48
+      },
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 4799 and Bin 4800. Specifically, it appears as the sentence \"The harbor office code is VHM-5481.\" interrupting the list of bin inventories. This location is distinct from the bin data itself, serving as a separate informational statement inserted into the inventory list.",
+      "code": true,
+      "position": true,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 2250.012
+        },
+        "wall_ms": 2251.28
+      }
+    },
+    "initial64": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "5e94df0ac8630d9e0574000ef2f32882f1ae5331613ae01b3d01ea22db20ebb6",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 930.462,
+        "prompt_per_token_ms": 7.269234375,
+        "prompt_per_second": 137.56606932900002,
+        "predicted_n": 86,
+        "predicted_ms": 2251.163,
+        "predicted_per_token_ms": 26.484270588235294,
+        "predicted_per_second": 37.75826095222781
+      },
+      "rate": 37.7583,
+      "settings": {
+        "INITIAL": 64
+      },
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 4799 and Bin 4800. Specifically, it appears as the sentence \"The harbor office code is VHM-5481.\" interrupting the list of bin inventories. This location is distinct from the surrounding data about item counts in various bins.",
+      "code": true,
+      "position": true,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 2078.184
+        },
+        "wall_ms": 2079.15
+      }
+    },
+    "rows24576": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "ca3a918a27f1999294c9b8b5dbf20ad0053fe7b00636cff655c8a4926c1d4a19",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 924.452,
+        "prompt_per_token_ms": 7.22228125,
+        "prompt_per_second": 138.46040681398276,
+        "predicted_n": 107,
+        "predicted_ms": 2036.234,
+        "predicted_per_token_ms": 19.20975471698113,
+        "predicted_per_second": 52.05688540707993
+      },
+      "rate": 52.0569,
+      "settings": {
+        "ROWS": 24576
+      },
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 479 and Bin 480. Specifically, the sentence \"The harbor office code is VHM-5481.\" appears directly after the incomplete entry for Bin 479 and before the start of the entry for Bin 480. This placement interrupts the sequential listing of bin contents, clearly marking it as a separate piece of information provided for the query.",
+      "code": true,
+      "position": false,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 1859.797
+        },
+        "wall_ms": 1873.66
+      }
+    },
+    "rows32768": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "7c5a462340ea96fd6d8bf96ffde237ac1f2a4433a948e8e3c44219e496449108",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 926.645,
+        "prompt_per_token_ms": 7.2394140625,
+        "prompt_per_second": 138.1327261248914,
+        "predicted_n": 103,
+        "predicted_ms": 2134.926,
+        "predicted_per_token_ms": 20.930647058823528,
+        "predicted_per_second": 47.7768316091518
+      },
+      "rate": 47.7768,
+      "settings": {
+        "ROWS": 32768
+      },
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 479 and Bin 480. Specifically, it appears as \"The harbor office code is VHM-5481.\" immediately following the line \"Bin 479 contains 979 items.\" and preceding \"Bin 480 contains 980 items.\" This sentence was inserted into the continuous list of bin inventories.",
+      "code": true,
+      "position": false,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 1961.681
+        },
+        "wall_ms": 1974.96
+      }
+    },
+    "rows49152": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "3a535e1dd1c213a87ef1e313aca783bbe4f9906a9c633c9019857fc60d9bba1c",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 925.181,
+        "prompt_per_token_ms": 7.2279765625,
+        "prompt_per_second": 138.3513063930193,
+        "predicted_n": 89,
+        "predicted_ms": 2146.869,
+        "predicted_per_token_ms": 24.396238636363638,
+        "predicted_per_second": 40.989925328466704
+      },
+      "rate": 40.9899,
+      "settings": {
+        "ROWS": 49152
+      },
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 479 and Bin 480. Specifically, the sentence \"The harbor office code is VHM-5481.\" appears directly after the incomplete entry for Bin 479 and before the entry for Bin 480, interrupting the sequential listing of bin contents.",
+      "code": true,
+      "position": false,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 2029.086
+        },
+        "wall_ms": 2030.05
+      }
+    },
+    "rows65536": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "3a535e1dd1c213a87ef1e313aca783bbe4f9906a9c633c9019857fc60d9bba1c",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 922.903,
+        "prompt_per_token_ms": 7.2101796875,
+        "prompt_per_second": 138.69279870148867,
+        "predicted_n": 89,
+        "predicted_ms": 2421.669,
+        "predicted_per_token_ms": 27.51896590909091,
+        "predicted_per_second": 36.33857475980409
+      },
+      "rate": 36.3386,
+      "settings": {
+        "ROWS": 65536
+      },
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 479 and Bin 480. Specifically, the sentence \"The harbor office code is VHM-5481.\" appears directly after the incomplete entry for Bin 479 and before the entry for Bin 480, interrupting the sequential listing of bin contents.",
+      "code": true,
+      "position": false,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 1901.052
+        },
+        "wall_ms": 1912.78
+      }
+    }
+  },
+  "early": {
+    "forced16": {
+      "threshold": 8192,
+      "observed_decode_steps_per_row_budget": {
+        "4096": 6,
+        "6144": 87,
+        "0": 6
+      },
+      "baseline": {
+        "tokens": 16384,
+        "prompt_hash": "7551cf7673ce6be751217cb984610ded8130380f41684b9fcb74957aacfbd319",
+        "output_hash": "8a1d24cd3c4a66328fe3ff31a9b07bb20a345a797ff485bfba814e49342986b2",
+        "stop": "eos",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 16384,
+          "prompt_ms": 5432.317,
+          "prompt_per_token_ms": 0.33156231689453125,
+          "prompt_per_second": 3016.0242857697735,
+          "predicted_n": 79,
+          "predicted_ms": 1040.224,
+          "predicted_per_token_ms": 13.336205128205128,
+          "predicted_per_second": 74.98384963238688
+        },
+        "rate": 74.9838,
+        "correct": true
+      },
+      "enabled": {
+        "tokens": 16384,
+        "prompt_hash": "7551cf7673ce6be751217cb984610ded8130380f41684b9fcb74957aacfbd319",
+        "output_hash": "aa6c60a430ae6ec3406fc2d961f54b871b50bcfad843a964b289ffee478e054a",
+        "stop": "eos",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 16384,
+          "prompt_ms": 5661.313,
+          "prompt_per_token_ms": 0.34553912353515626,
+          "prompt_per_second": 2894.0282934365227,
+          "predicted_n": 102,
+          "predicted_ms": 1451.978,
+          "predicted_per_token_ms": 14.376019801980199,
+          "predicted_per_second": 69.56028259381341
+        },
+        "rate": 69.5603,
+        "correct": true
+      }
+    },
+    "normal72": {
+      "threshold": 65536,
+      "observed_decode_steps_per_row_budget": {
+        "32768": 66,
+        "0": 1
+      },
+      "baseline": {
+        "tokens": 73728,
+        "prompt_hash": "e4aed130b1875e31c42693ff9f07241a819bc2f7feb4082bbd3799e6fd09d86f",
+        "output_hash": "f08c34b02d5020ea3662ede4976867b83811fb648af63d2d63530aa296027ec1",
+        "stop": "eos",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 73728,
+          "prompt_ms": 33061.089,
+          "prompt_per_token_ms": 0.44841971842447914,
+          "prompt_per_second": 2230.053583534408,
+          "predicted_n": 75,
+          "predicted_ms": 1506.712,
+          "predicted_per_token_ms": 20.360972972972974,
+          "predicted_per_second": 49.11356649445946
+        },
+        "rate": 49.1136,
+        "correct": true
+      },
+      "enabled": {
+        "tokens": 73728,
+        "prompt_hash": "e4aed130b1875e31c42693ff9f07241a819bc2f7feb4082bbd3799e6fd09d86f",
+        "output_hash": "91c67cfed0365be860e2c6ca49e9a5926c707f8b52cd42399e304dbc8b9cc547",
+        "stop": "eos",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 73728,
+          "prompt_ms": 33695.16,
+          "prompt_per_token_ms": 0.4570198567708334,
+          "prompt_per_second": 2188.088734405772,
+          "predicted_n": 76,
+          "predicted_ms": 1519.893,
+          "predicted_per_token_ms": 20.265240000000002,
+          "predicted_per_second": 49.34557893220115
+        },
+        "rate": 49.3456,
+        "correct": true
+      }
+    }
+  },
+  "release": {
+    "baseline": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "16c75e3ade60f47897beb2212aa15fd881a5d69553d29aa93704b10a4e85f7dd",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 270.315,
+        "prompt_per_token_ms": 2.1118359375,
+        "prompt_per_second": 473.5216321698759,
+        "predicted_n": 106,
+        "predicted_ms": 2921.059,
+        "predicted_per_token_ms": 27.819609523809525,
+        "predicted_per_second": 35.94586757747789
+      },
+      "rate": 35.9459,
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 4799 and Bin 4800. Specifically, it appears as the sentence \"The harbor office code is VHM-5481.\" interrupting the list of bin inventories. This location is situated in the middle of the data stream, separating the high item counts of Bin 4799 from the start of Bin 4800.",
+      "correct": true,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 1771.771
+        },
+        "wall_ms": 1772.91
+      },
+      "initial": null,
+      "rows": null,
+      "position": true
+    },
+    "enabled": {
+      "tokens": 131072,
+      "prompt_hash": "86aba6cfa5d66318cf211c5b815627a471220455bcb7f003c822ed45579738c1",
+      "output_hash": "e49d4cb50f8245f6c98989ca8e8521d5342f87b769a85d393ad271a96b0e6c97",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 130944,
+        "prompt_n": 128,
+        "prompt_ms": 961.733,
+        "prompt_per_token_ms": 7.5135390625,
+        "prompt_per_second": 133.09307260954964,
+        "predicted_n": 93,
+        "predicted_ms": 2194.455,
+        "predicted_per_token_ms": 23.852771739130436,
+        "predicted_per_second": 41.92384897389101
+      },
+      "rate": 41.9238,
+      "response": "The harbor office code is VHM-5481.\n\nI found this code embedded within the text between the entries for Bin 4799 and Bin 4800. Specifically, it appears as the sentence \"The harbor office code is VHM-5481.\" interrupting the list of bin inventories. This location is distinct from the bin data itself, serving as a separate informational statement inserted into the inventory list.",
+      "correct": true,
+      "restore": {
+        "id_slot": 0,
+        "filename": "qwen35-4b-130944-direct-q8.bin",
+        "n_restored": 130944,
+        "n_read": 2441214556,
+        "timings": {
+          "restore_ms": 1806.071
+        },
+        "wall_ms": 1829.75
+      },
+      "initial": 48,
+      "rows": 24576,
+      "position": true
+    }
+  },
+  "release_metadata": {
+    "model": "Qwen3.5-4B-Q4_K_M.gguf",
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "cuda_sha256": "af4d648cb30602b1a81c7a941abe8206a9d0459db2bb21de097439a8313e76dc",
+    "cache": "q8_0",
+    "width": 131072
+  }
+}

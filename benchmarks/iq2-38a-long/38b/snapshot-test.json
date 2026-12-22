@@ -1,0 +1,54 @@
+{
+  "profile": "1m-38b",
+  "prefix": 8192,
+  "threads_before": 6,
+  "threads_after": 5,
+  "initial": {
+    "cached": 0,
+    "prompt_n": 8192,
+    "prompt_ms": 14527.615,
+    "decode_n": 1,
+    "drafted": 0,
+    "accepted": 0,
+    "sha256": "f44134972ae09ed77ed89afc604a38f7fe4e941aaffff7bf0f45298f15c66ea9"
+  },
+  "save": {
+    "id_slot": 0,
+    "filename": "synthetic.bin",
+    "n_saved": 8192,
+    "n_written": 228184848,
+    "timings": {
+      "save_ms": 205.431
+    },
+    "wall_ms": 206.52
+  },
+  "file_bytes": 228184848,
+  "warm": {
+    "cached": 8192,
+    "prompt_n": 23,
+    "prompt_ms": 100.812,
+    "decode_n": 64,
+    "drafted": 70,
+    "accepted": 53,
+    "sha256": "ddcbf10c37f79a0de3f594b5e151edc3e553cc31a70caf6bf494010bcdce5097"
+  },
+  "restore": {
+    "id_slot": 0,
+    "filename": "synthetic.bin",
+    "n_restored": 8192,
+    "n_read": 228184848,
+    "timings": {
+      "restore_ms": 191.37
+    },
+    "wall_ms": 206.29
+  },
+  "replay": {
+    "cached": 8192,
+    "prompt_n": 23,
+    "prompt_ms": 128.046,
+    "decode_n": 64,
+    "drafted": 70,
+    "accepted": 53,
+    "sha256": "ddcbf10c37f79a0de3f594b5e151edc3e553cc31a70caf6bf494010bcdce5097"
+  }
+}

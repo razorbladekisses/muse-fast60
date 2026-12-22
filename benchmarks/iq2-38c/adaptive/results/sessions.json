@@ -1,0 +1,254 @@
+[
+  {
+    "run": "quality-on",
+    "event": "start",
+    "utc": "2026-12-21T11:16:42.543582+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P8, 405 MHz, 1 MiB, 53.78"
+  },
+  {
+    "run": "quality-on",
+    "event": "end",
+    "utc": "2026-12-21T11:21:10.915824+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 57.41"
+  },
+  {
+    "run": "challenge-on",
+    "event": "start",
+    "utc": "2026-12-21T11:21:11.052341+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 57.41"
+  },
+  {
+    "run": "challenge-on",
+    "event": "end",
+    "utc": "2026-12-21T11:23:31.271577+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 59.06"
+  },
+  {
+    "run": "challenge-early",
+    "event": "start",
+    "utc": "2026-12-21T11:23:31.397152+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 59.12"
+  },
+  {
+    "run": "challenge-early",
+    "event": "end",
+    "utc": "2026-12-21T11:25:54.717074+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 59.03"
+  },
+  {
+    "run": "challenge-pages",
+    "event": "start",
+    "utc": "2026-12-21T11:25:54.849148+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 59.03"
+  },
+  {
+    "run": "challenge-pages",
+    "event": "end",
+    "utc": "2026-12-21T11:28:14.118355+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 58.94"
+  },
+  {
+    "run": "challenge-off",
+    "event": "start",
+    "utc": "2026-12-21T11:28:14.245024+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 58.94"
+  },
+  {
+    "run": "challenge-off",
+    "event": "end",
+    "utc": "2026-12-21T11:30:33.934964+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 59.03"
+  },
+  {
+    "run": "quality-off",
+    "event": "start",
+    "utc": "2026-12-21T11:31:50.554220+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P8, 405 MHz, 1 MiB, 43.28"
+  },
+  {
+    "run": "quality-off",
+    "event": "end",
+    "utc": "2026-12-21T11:36:37.906201+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 56.78"
+  },
+  {
+    "run": "full-on",
+    "event": "start",
+    "utc": "2026-12-21T11:36:38.031722+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 56.78"
+  },
+  {
+    "run": "full-on",
+    "event": "end",
+    "utc": "2026-12-21T11:38:44.203315+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 67.06"
+  },
+  {
+    "run": "full-off",
+    "event": "start",
+    "utc": "2026-12-21T11:38:44.361867+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 67.06"
+  },
+  {
+    "run": "full-off",
+    "event": "end",
+    "utc": "2026-12-21T11:40:52.476627+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 68.12"
+  },
+  {
+    "run": "fixed-off-1",
+    "event": "start",
+    "utc": "2026-12-21T11:40:52.605828+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 68.12"
+  },
+  {
+    "run": "fixed-off-1",
+    "event": "end",
+    "utc": "2026-12-21T11:41:45.682695+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 63.69"
+  },
+  {
+    "run": "fixed-on-1",
+    "event": "start",
+    "utc": "2026-12-21T11:41:45.811206+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 63.69"
+  },
+  {
+    "run": "fixed-on-1",
+    "event": "end",
+    "utc": "2026-12-21T11:42:39.253943+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 62.12"
+  },
+  {
+    "run": "fixed-on-2",
+    "event": "start",
+    "utc": "2026-12-21T11:42:39.397538+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 62.12"
+  },
+  {
+    "run": "fixed-on-2",
+    "event": "end",
+    "utc": "2026-12-21T11:43:31.973923+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.53"
+  },
+  {
+    "run": "fixed-off-2",
+    "event": "start",
+    "utc": "2026-12-21T11:43:32.093085+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.53"
+  },
+  {
+    "run": "fixed-off-2",
+    "event": "end",
+    "utc": "2026-12-21T11:44:26.068470+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.28"
+  },
+  {
+    "run": "fixed-off-3",
+    "event": "start",
+    "utc": "2026-12-21T11:44:26.198471+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.28"
+  },
+  {
+    "run": "fixed-off-3",
+    "event": "end",
+    "utc": "2026-12-21T11:45:19.557829+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.22"
+  },
+  {
+    "run": "fixed-on-3",
+    "event": "start",
+    "utc": "2026-12-21T11:45:19.671887+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.22"
+  },
+  {
+    "run": "fixed-on-3",
+    "event": "end",
+    "utc": "2026-12-21T11:46:13.197814+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.41"
+  },
+  {
+    "run": "pages",
+    "event": "start",
+    "utc": "2026-12-21T11:46:13.326065+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.16"
+  },
+  {
+    "run": "pages",
+    "event": "end",
+    "utc": "2026-12-21T11:47:17.967945+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 58.06"
+  },
+  {
+    "run": "checks",
+    "event": "start",
+    "utc": "2026-12-21T11:47:18.099110+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 58.06"
+  },
+  {
+    "run": "checks",
+    "event": "end",
+    "utc": "2026-12-21T11:48:31.703578+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 58.72"
+  },
+  {
+    "run": "period64",
+    "event": "start",
+    "utc": "2026-12-21T11:48:31.839418+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 58.72"
+  },
+  {
+    "run": "period64",
+    "event": "end",
+    "utc": "2026-12-21T11:50:11.432119+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.59"
+  },
+  {
+    "run": "new-pages",
+    "event": "start",
+    "utc": "2026-12-21T11:50:11.552381+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.59"
+  },
+  {
+    "run": "new-pages",
+    "event": "end",
+    "utc": "2026-12-21T11:52:45.849185+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 60.16"
+  },
+  {
+    "run": "new-checks",
+    "event": "start",
+    "utc": "2026-12-21T11:52:45.962625+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 60.16"
+  },
+  {
+    "run": "new-checks",
+    "event": "end",
+    "utc": "2026-12-21T11:55:34.122453+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.59"
+  },
+  {
+    "run": "new-period64",
+    "event": "start",
+    "utc": "2026-12-21T11:55:34.292116+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 61.59"
+  },
+  {
+    "run": "new-period64",
+    "event": "end",
+    "utc": "2026-12-21T11:58:31.712869+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 62.81"
+  },
+  {
+    "run": "live",
+    "event": "start",
+    "utc": "2026-12-21T11:58:31.847693+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 62.81"
+  },
+  {
+    "run": "live",
+    "event": "end",
+    "utc": "2026-12-21T12:01:49.492620+00:00",
+    "gpu": "NVIDIA GeForce RTX 3060, 170.00 W, P0, 7501 MHz, 1 MiB, 62.44"
+  }
+]

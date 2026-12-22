@@ -1,0 +1,154 @@
+{
+  "38b": {
+    "long_list1": [
+      "JDO-6188",
+      "VOR-2119",
+      "QFY-4507",
+      "PQJ-6003",
+      "ORX-7318",
+      "DUO-9136",
+      "XNY-1366",
+      "FOS-6785",
+      "LAK-6537",
+      "Y SW-6875",
+      "PBX-2099",
+      "KSL-6325"
+    ],
+    "long_list2": [
+      "GBV-3041",
+      "MDX-2169",
+      "QCM-7686",
+      "GGB-5556",
+      "WJQ-9095",
+      "JZX-8231",
+      "WFQ-4149",
+      "WDX-9587",
+      "FQN-6258",
+      "RYX-5681",
+      "TDL-1202",
+      "YHA-3559"
+    ],
+    "credential_and_count": [
+      "NJC-5210",
+      "48"
+    ],
+    "credentials_reverse": [
+      "LGC-2708",
+      "UEQ-5093"
+    ],
+    "indirect_depot": [
+      "BME-6832"
+    ],
+    "sum_two_counts": [
+      "65"
+    ],
+    "three_depots": [
+      "NQG-2313",
+      "STF-5750",
+      "YNT-9792"
+    ],
+    "two_part_counts": [
+      "38",
+      "85"
+    ],
+    "reason-credential_and_count": [
+      "NJC-5210",
+      "48"
+    ],
+    "reason-credentials_reverse": [
+      "XZX-4348",
+      "UEQ-5093"
+    ],
+    "reason-indirect_depot": [
+      "QQE-5344"
+    ],
+    "reason-sum_two_counts": [
+      "123"
+    ],
+    "reason-three_depots": [
+      "NQG-2313",
+      "STF-5750",
+      "YNT-9792"
+    ],
+    "reason-two_part_counts": [
+      "38",
+      "36"
+    ]
+  },
+  "38c": {
+    "credential_and_count": [
+      "NJC-5210",
+      "48"
+    ],
+    "credentials_reverse": [
+      "LGC-2708",
+      "UEQ-5093"
+    ],
+    "indirect_depot": [
+      "BME-6832"
+    ],
+    "long_list1": [
+      "JDO-6188",
+      "VOR-2119",
+      "PSN-4560",
+      "PQJ-6003",
+      "ORX-7318",
+      "DUO-9136",
+      "XNY-1366",
+      "FOS-6785",
+      "LAK-6537",
+      "YSW-6875",
+      "PBX-2099",
+      "KSL-6325"
+    ],
+    "long_list2": [
+      "GBV-3041",
+      "MDX-2169",
+      "RIO-9168",
+      "GGB-5556",
+      "WJQ-9095",
+      "JZX-8231",
+      "WFQ-4149",
+      "WDX-9587",
+      "FQN-6258",
+      "RYX-5681",
+      "TDL-1202",
+      "JAU-5148"
+    ],
+    "reason-credential_and_count": [
+      "MXK-3032",
+      "48"
+    ],
+    "reason-credentials_reverse": [
+      "XZX-4348",
+      "AMK-4859"
+    ],
+    "reason-indirect_depot": [
+      "CKF-8770"
+    ],
+    "reason-sum_two_counts": [
+      "119"
+    ],
+    "reason-three_depots": [
+      "NQG-2313",
+      "STF-5750",
+      "YNT-9792"
+    ],
+    "reason-two_part_counts": [
+      "38",
+      "71"
+    ],
+    "sum_two_counts": [
+      "65"
+    ],
+    "three_depots": [
+      "NQG-2313",
+      "STF-5750",
+      "YNT-9792"
+    ],
+    "two_part_counts": [
+      "38",
+      "85"
+    ]
+  }
+}

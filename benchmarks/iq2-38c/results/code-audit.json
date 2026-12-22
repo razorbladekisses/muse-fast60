@@ -1,0 +1,726 @@
+{
+  "38b": {
+    "source-audit-absent": {
+      "tokens": 88218,
+      "prompt_hash": "29eb7c41901683d1cfcb2bd474fb5309898fd48b0a2b8b516aba06155c005e15",
+      "output_hash": "df5de3781fc25156bb16c7d316e1678dd761c4bbc507f544b17eeb5b9ec2bab3",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 154,
+        "prompt_ms": 1384.172,
+        "prompt_per_token_ms": 8.988129870129871,
+        "prompt_per_second": 111.25784945801533,
+        "predicted_n": 3,
+        "predicted_ms": 83.291,
+        "predicted_per_token_ms": 41.6455,
+        "predicted_per_second": 24.012198196683915,
+        "draft_n": 7,
+        "draft_n_accepted": 1
+      },
+      "rate": 24.0122,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 776.019
+        },
+        "wall_ms": 776.81
+      },
+      "limit": 128,
+      "expected": "NOT_FOUND",
+      "response": "NOT_FOUND",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-aliases": {
+      "tokens": 88213,
+      "prompt_hash": "9d6d5bba6edc9ae0b876d5cd1327a10bcf1b111809c401ea321d750f1585a979",
+      "output_hash": "3ba5361047db71433c272e74b9e555e4707f99ec524551d71335b1dd4ae9a8b8",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 149,
+        "prompt_ms": 1566.851,
+        "prompt_per_token_ms": 10.515778523489933,
+        "prompt_per_second": 95.09519411864943,
+        "predicted_n": 6,
+        "predicted_ms": 164.457,
+        "predicted_per_token_ms": 32.8914,
+        "predicted_per_second": 30.403084088849972,
+        "draft_n": 14,
+        "draft_n_accepted": 3
+      },
+      "rate": 30.4031,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 848.955
+        },
+        "wall_ms": 859.1
+      },
+      "limit": 128,
+      "expected": "max_completion_tokens max_tokens",
+      "response": "max_completion_tokens max_tokens",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-breaker": {
+      "tokens": 88240,
+      "prompt_hash": "921a6777dc90363666667164e5719cee69c6c156a479516451db22711f96be5f",
+      "output_hash": "95cd247e87a4d5b9866108fb073ef4b809d192873916f99bd11d0b7b2aa3a41a",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 176,
+        "prompt_ms": 1349.126,
+        "prompt_per_token_ms": 7.665488636363636,
+        "prompt_per_second": 130.4548277922151,
+        "predicted_n": 197,
+        "predicted_ms": 3236.973,
+        "predicted_per_token_ms": 16.515168367346938,
+        "predicted_per_second": 60.55039692947702,
+        "draft_n": 297,
+        "draft_n_accepted": 157
+      },
+      "rate": 60.5504,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 838.623
+        },
+        "wall_ms": 839.54
+      },
+      "limit": 2048,
+      "expected": "1 gamma",
+      "response": "1 gamma",
+      "correct": true,
+      "exact": true,
+      "reasoning": true
+    },
+    "source-audit-buffers": {
+      "tokens": 88241,
+      "prompt_hash": "bf4a990863cd0d7ed2fe7874d1727e57821f29f024c9157491a420922e273889",
+      "output_hash": "039a8dcb75882b044febbfc168e05d2e0a8bbf6607541862d6024bed23c29cb2",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 177,
+        "prompt_ms": 1436.124,
+        "prompt_per_token_ms": 8.113694915254237,
+        "prompt_per_second": 123.24841030440268,
+        "predicted_n": 211,
+        "predicted_ms": 3260.05,
+        "predicted_per_token_ms": 15.52404761904762,
+        "predicted_per_second": 64.41618993573718,
+        "draft_n": 346,
+        "draft_n_accepted": 172
+      },
+      "rate": 64.4162,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 801.568
+        },
+        "wall_ms": 802.38
+      },
+      "limit": 2048,
+      "expected": "97 17 64",
+      "response": "97 17 64",
+      "correct": true,
+      "exact": true,
+      "reasoning": true
+    },
+    "source-audit-cache": {
+      "tokens": 88233,
+      "prompt_hash": "2fa55fe3cc047cdc5cffacdcaf3cfbf1ed96e8081e619c4c7e8eeaaa2da818e6",
+      "output_hash": "aaffabab2df9d857ec5d209c79d4404706abd66451141bfe18d1b8c5a96720cc",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 169,
+        "prompt_ms": 1427.527,
+        "prompt_per_token_ms": 8.446905325443787,
+        "prompt_per_second": 118.38655240846582,
+        "predicted_n": 7,
+        "predicted_ms": 166.293,
+        "predicted_per_token_ms": 27.715500000000002,
+        "predicted_per_second": 36.08089336291967,
+        "draft_n": 14,
+        "draft_n_accepted": 4
+      },
+      "rate": 36.0809,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 852.924
+        },
+        "wall_ms": 876.48
+      },
+      "limit": 128,
+      "expected": "8192 cache_ram_explicit",
+      "response": "8192 cache_ram_explicit",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-env": {
+      "tokens": 88247,
+      "prompt_hash": "11e682ce8fe5925781db47f1fa17ac4b4ff89ec6a857b784823ff4b43e42dd85",
+      "output_hash": "7f6dd810da9987e5bdf895b658867ed92843060932fb3c6227edad7b0852949e",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 183,
+        "prompt_ms": 1431.965,
+        "prompt_per_token_ms": 7.8249453551912564,
+        "prompt_per_second": 127.7964196052278,
+        "predicted_n": 42,
+        "predicted_ms": 735.767,
+        "predicted_per_token_ms": 17.945536585365854,
+        "predicted_per_second": 55.72416267649949,
+        "draft_n": 63,
+        "draft_n_accepted": 32
+      },
+      "rate": 55.7242,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 777.49
+        },
+        "wall_ms": 778.43
+      },
+      "limit": 128,
+      "expected": "LLAMA_ARG_CTX_SIZE LLAMA_ARG_BATCH LLAMA_ARG_UBATCH LLAMA_ARG_SPEC_DRAFT_N_UBATCH LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT LLAMA_ARG_CACHE_RAM",
+      "response": "LLAMA_ARG_CTX_SIZE LLAMA_ARG_BATCH LLAMA_ARG_UBATCH LLAMA_ARG_SPEC_DRAFT_N_UBATCH LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT LLAMA_ARG_CACHE_RAM",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-heartbeat": {
+      "tokens": 88224,
+      "prompt_hash": "efbb077cf7efd11572df7268973b0e84c336e4b5a1f3bcecadac88e0f48cc4e3",
+      "output_hash": "bef3467cb184ae628d24c07f599945ad6621c4c590d3f86b6f9ed7cd22796724",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 160,
+        "prompt_ms": 1315.516,
+        "prompt_per_token_ms": 8.221975,
+        "prompt_per_second": 121.62527859790379,
+        "predicted_n": 4,
+        "predicted_ms": 83.451,
+        "predicted_per_token_ms": 27.816999999999997,
+        "predicted_per_second": 35.949239673580905,
+        "draft_n": 7,
+        "draft_n_accepted": 2
+      },
+      "rate": 35.9492,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 789.332
+        },
+        "wall_ms": 790.21
+      },
+      "limit": 128,
+      "expected": "30 -1",
+      "response": "30 -1",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-manifest": {
+      "tokens": 88260,
+      "prompt_hash": "d0b1e888a37ac183209f016c88a1b1a1b7b6e97fec5c1bd5bd192f9776d020b9",
+      "output_hash": "2f627a66fcadfe8b33b2e43839b1f3494edcfc946e73364487d6ea6173921e8f",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 196,
+        "prompt_ms": 1489.708,
+        "prompt_per_token_ms": 7.600551020408163,
+        "prompt_per_second": 131.56940823302284,
+        "predicted_n": 25,
+        "predicted_ms": 573.353,
+        "predicted_per_token_ms": 23.88970833333333,
+        "predicted_per_second": 41.85902925422907,
+        "draft_n": 49,
+        "draft_n_accepted": 17
+      },
+      "rate": 41.859,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 771.428
+        },
+        "wall_ms": 772.22
+      },
+      "limit": 128,
+      "expected": "0 2048 512 1 -1 0 30 0 32 8192 8192",
+      "response": "0 2048 512 1 -1 0 30 0 32 8192 8192",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-reduction": {
+      "tokens": 88232,
+      "prompt_hash": "e3f6bd55fa1fc254dbee4ff3788fbaa9225f3959e3bfaebd738dcf6b667a169f",
+      "output_hash": "f6258663557d234c43f826de8ee5dc2a203d23228a92ea61d40f511f2f28f990",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 168,
+        "prompt_ms": 1345.381,
+        "prompt_per_token_ms": 8.00822023809524,
+        "prompt_per_second": 124.87169062146708,
+        "predicted_n": 126,
+        "predicted_ms": 2058.719,
+        "predicted_per_token_ms": 16.469752,
+        "predicted_per_second": 60.717368421819586,
+        "draft_n": 175,
+        "draft_n_accepted": 100
+      },
+      "rate": 60.7174,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 785.94
+        },
+        "wall_ms": 786.85
+      },
+      "limit": 2048,
+      "expected": "4096 UINT32_MAX",
+      "response": "4096 UINT32_MAX",
+      "correct": true,
+      "exact": true,
+      "reasoning": true
+    },
+    "source-audit-sampler": {
+      "tokens": 88244,
+      "prompt_hash": "0f83ea9c937d16447107655e41a418517ff5082b0bb83ddd52bdeb0c7454cb4d",
+      "output_hash": "dcf42b4014805cb713e9e4ac4b25e4dc19efcc132858722df1f55553231f45fb",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 180,
+        "prompt_ms": 1449.995,
+        "prompt_per_token_ms": 8.055527777777778,
+        "prompt_per_second": 124.13835909779,
+        "predicted_n": 200,
+        "predicted_ms": 2622.604,
+        "predicted_per_token_ms": 13.17891457286432,
+        "predicted_per_second": 75.87878307209171,
+        "draft_n": 420,
+        "draft_n_accepted": 171
+      },
+      "rate": 75.8788,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 818.66
+        },
+        "wall_ms": 819.74
+      },
+      "limit": 2048,
+      "expected": "llama_sampler_init_dist llama_sampler_init_greedy",
+      "response": "llama_sampler_init_dist llama_sampler_init_greedy",
+      "correct": true,
+      "exact": true,
+      "reasoning": true
+    }
+  },
+  "38c": {
+    "source-audit-absent": {
+      "tokens": 88218,
+      "prompt_hash": "29eb7c41901683d1cfcb2bd474fb5309898fd48b0a2b8b516aba06155c005e15",
+      "output_hash": "df5de3781fc25156bb16c7d316e1678dd761c4bbc507f544b17eeb5b9ec2bab3",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 154,
+        "prompt_ms": 1521.389,
+        "prompt_per_token_ms": 9.87914935064935,
+        "prompt_per_second": 101.2232900329896,
+        "predicted_n": 3,
+        "predicted_ms": 82.875,
+        "predicted_per_token_ms": 41.4375,
+        "predicted_per_second": 24.132730015082956,
+        "draft_n": 7,
+        "draft_n_accepted": 1
+      },
+      "rate": 24.1327,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 771.148
+        },
+        "wall_ms": 772.0
+      },
+      "limit": 128,
+      "expected": "NOT_FOUND",
+      "response": "NOT_FOUND",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-aliases": {
+      "tokens": 88213,
+      "prompt_hash": "9d6d5bba6edc9ae0b876d5cd1327a10bcf1b111809c401ea321d750f1585a979",
+      "output_hash": "3ba5361047db71433c272e74b9e555e4707f99ec524551d71335b1dd4ae9a8b8",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 149,
+        "prompt_ms": 1737.23,
+        "prompt_per_token_ms": 11.659261744966443,
+        "prompt_per_second": 85.76872377290285,
+        "predicted_n": 6,
+        "predicted_ms": 176.113,
+        "predicted_per_token_ms": 35.2226,
+        "predicted_per_second": 28.39086268475354,
+        "draft_n": 14,
+        "draft_n_accepted": 3
+      },
+      "rate": 28.3909,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 763.545
+        },
+        "wall_ms": 789.21
+      },
+      "limit": 128,
+      "expected": "max_completion_tokens max_tokens",
+      "response": "max_completion_tokens max_tokens",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-breaker": {
+      "tokens": 88240,
+      "prompt_hash": "921a6777dc90363666667164e5719cee69c6c156a479516451db22711f96be5f",
+      "output_hash": "b5129461a4f451a4288529ed738413fb5097c5260917e3a69ce227efeff7c570",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 176,
+        "prompt_ms": 1475.635,
+        "prompt_per_token_ms": 8.384289772727273,
+        "prompt_per_second": 119.27068685684469,
+        "predicted_n": 197,
+        "predicted_ms": 2666.334,
+        "predicted_per_token_ms": 13.603744897959183,
+        "predicted_per_second": 73.50917026899106,
+        "draft_n": 401,
+        "draft_n_accepted": 157
+      },
+      "rate": 73.5092,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 779.719
+        },
+        "wall_ms": 796.47
+      },
+      "limit": 2048,
+      "expected": "1 gamma",
+      "response": "1 gamma",
+      "correct": true,
+      "exact": true,
+      "reasoning": true
+    },
+    "source-audit-buffers": {
+      "tokens": 88241,
+      "prompt_hash": "bf4a990863cd0d7ed2fe7874d1727e57821f29f024c9157491a420922e273889",
+      "output_hash": "c13ac5c60985fa00fa1d10cd42de4727dad739a98fb9992203ad91d99428008d",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 177,
+        "prompt_ms": 1575.054,
+        "prompt_per_token_ms": 8.898610169491526,
+        "prompt_per_second": 112.3770994518283,
+        "predicted_n": 227,
+        "predicted_ms": 2385.424,
+        "predicted_per_token_ms": 10.554973451327433,
+        "predicted_per_second": 94.7420668191483,
+        "draft_n": 432,
+        "draft_n_accepted": 194
+      },
+      "rate": 94.7421,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 765.411
+        },
+        "wall_ms": 766.24
+      },
+      "limit": 2048,
+      "expected": "97 17 64",
+      "response": "97 17 64",
+      "correct": true,
+      "exact": true,
+      "reasoning": true
+    },
+    "source-audit-cache": {
+      "tokens": 88233,
+      "prompt_hash": "2fa55fe3cc047cdc5cffacdcaf3cfbf1ed96e8081e619c4c7e8eeaaa2da818e6",
+      "output_hash": "aaffabab2df9d857ec5d209c79d4404706abd66451141bfe18d1b8c5a96720cc",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 169,
+        "prompt_ms": 1552.368,
+        "prompt_per_token_ms": 9.18560946745562,
+        "prompt_per_second": 108.86593900415366,
+        "predicted_n": 7,
+        "predicted_ms": 165.592,
+        "predicted_per_token_ms": 27.59866666666667,
+        "predicted_per_second": 36.233634475095414,
+        "draft_n": 14,
+        "draft_n_accepted": 4
+      },
+      "rate": 36.2336,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 771.701
+        },
+        "wall_ms": 772.57
+      },
+      "limit": 128,
+      "expected": "8192 cache_ram_explicit",
+      "response": "8192 cache_ram_explicit",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-env": {
+      "tokens": 88247,
+      "prompt_hash": "11e682ce8fe5925781db47f1fa17ac4b4ff89ec6a857b784823ff4b43e42dd85",
+      "output_hash": "7f6dd810da9987e5bdf895b658867ed92843060932fb3c6227edad7b0852949e",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 183,
+        "prompt_ms": 1564.353,
+        "prompt_per_token_ms": 8.548377049180328,
+        "prompt_per_second": 116.98126957278824,
+        "predicted_n": 42,
+        "predicted_ms": 598.252,
+        "predicted_per_token_ms": 14.59151219512195,
+        "predicted_per_second": 68.53299278564886,
+        "draft_n": 63,
+        "draft_n_accepted": 32
+      },
+      "rate": 68.533,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 768.335
+        },
+        "wall_ms": 769.17
+      },
+      "limit": 128,
+      "expected": "LLAMA_ARG_CTX_SIZE LLAMA_ARG_BATCH LLAMA_ARG_UBATCH LLAMA_ARG_SPEC_DRAFT_N_UBATCH LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT LLAMA_ARG_CACHE_RAM",
+      "response": "LLAMA_ARG_CTX_SIZE LLAMA_ARG_BATCH LLAMA_ARG_UBATCH LLAMA_ARG_SPEC_DRAFT_N_UBATCH LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT LLAMA_ARG_CACHE_RAM",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-heartbeat": {
+      "tokens": 88224,
+      "prompt_hash": "efbb077cf7efd11572df7268973b0e84c336e4b5a1f3bcecadac88e0f48cc4e3",
+      "output_hash": "bef3467cb184ae628d24c07f599945ad6621c4c590d3f86b6f9ed7cd22796724",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 160,
+        "prompt_ms": 1442.044,
+        "prompt_per_token_ms": 9.012775000000001,
+        "prompt_per_second": 110.95361861357904,
+        "predicted_n": 4,
+        "predicted_ms": 84.388,
+        "predicted_per_token_ms": 28.129333333333335,
+        "predicted_per_second": 35.55007821017206,
+        "draft_n": 7,
+        "draft_n_accepted": 2
+      },
+      "rate": 35.5501,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 773.151
+        },
+        "wall_ms": 774.01
+      },
+      "limit": 128,
+      "expected": "30 -1",
+      "response": "30 -1",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-manifest": {
+      "tokens": 88260,
+      "prompt_hash": "d0b1e888a37ac183209f016c88a1b1a1b7b6e97fec5c1bd5bd192f9776d020b9",
+      "output_hash": "2f627a66fcadfe8b33b2e43839b1f3494edcfc946e73364487d6ea6173921e8f",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 196,
+        "prompt_ms": 1610.622,
+        "prompt_per_token_ms": 8.21745918367347,
+        "prompt_per_second": 121.69211646183896,
+        "predicted_n": 25,
+        "predicted_ms": 482.4,
+        "predicted_per_token_ms": 20.099999999999998,
+        "predicted_per_second": 49.75124378109453,
+        "draft_n": 49,
+        "draft_n_accepted": 17
+      },
+      "rate": 49.7512,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 764.732
+        },
+        "wall_ms": 765.73
+      },
+      "limit": 128,
+      "expected": "0 2048 512 1 -1 0 30 0 32 8192 8192",
+      "response": "0 2048 512 1 -1 0 30 0 32 8192 8192",
+      "correct": true,
+      "exact": true,
+      "reasoning": false
+    },
+    "source-audit-reduction": {
+      "tokens": 88232,
+      "prompt_hash": "e3f6bd55fa1fc254dbee4ff3788fbaa9225f3959e3bfaebd738dcf6b667a169f",
+      "output_hash": "b3ab75adb8b6f30ca6a2ef966aeed7e2df7fedc0227947006e02f41d7330c47a",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 168,
+        "prompt_ms": 1479.091,
+        "prompt_per_token_ms": 8.804113095238094,
+        "prompt_per_second": 113.58327513317302,
+        "predicted_n": 126,
+        "predicted_ms": 1546.412,
+        "predicted_per_token_ms": 12.371296000000001,
+        "predicted_per_second": 80.83227496941306,
+        "draft_n": 251,
+        "draft_n_accepted": 104
+      },
+      "rate": 80.8323,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 777.245
+        },
+        "wall_ms": 799.35
+      },
+      "limit": 2048,
+      "expected": "4096 UINT32_MAX",
+      "response": "4096 UINT32_MAX",
+      "correct": true,
+      "exact": true,
+      "reasoning": true
+    },
+    "source-audit-sampler": {
+      "tokens": 88244,
+      "prompt_hash": "0f83ea9c937d16447107655e41a418517ff5082b0bb83ddd52bdeb0c7454cb4d",
+      "output_hash": "d47e6a6f20e962f068f33945b752efa25bd8f849e788fc30e7c6212f8130e06c",
+      "stop": "eos",
+      "timings": {
+        "cache_n": 88064,
+        "prompt_n": 180,
+        "prompt_ms": 1571.469,
+        "prompt_per_token_ms": 8.730383333333334,
+        "prompt_per_second": 114.5425076791206,
+        "predicted_n": 190,
+        "predicted_ms": 2049.019,
+        "predicted_per_token_ms": 10.841370370370369,
+        "predicted_per_second": 92.239261812604,
+        "draft_n": 488,
+        "draft_n_accepted": 165
+      },
+      "rate": 92.2393,
+      "restore": {
+        "id_slot": 0,
+        "filename": "source-88064.bin",
+        "n_restored": 88064,
+        "n_read": 528503568,
+        "timings": {
+          "restore_ms": 775.915
+        },
+        "wall_ms": 789.48
+      },
+      "limit": 2048,
+      "expected": "llama_sampler_init_dist llama_sampler_init_greedy",
+      "response": "llama_sampler_init_dist llama_sampler_init_greedy",
+      "correct": true,
+      "exact": true,
+      "reasoning": true
+    }
+  }
+}

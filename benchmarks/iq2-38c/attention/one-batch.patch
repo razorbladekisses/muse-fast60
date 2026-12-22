@@ -1,0 +1,25 @@
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -923,6 +923,22 @@
+         if (!dense_attention::enabled()) return;
+     }
+     current = controller.next(settings(), request, remaining, generated, batch);
++    // A one-batch counterfactual at an observed verifier boundary. Leave
++    // controller history alone so the normal periodic refresh stays in place.
++    if (const char * path = std::getenv("MUSE_ATTN_ONCE")) {
++        static thread_local int at = 0;
++        if (request && remaining == 128) {
++            FILE * f = std::fopen(path, "rt");
++            GGML_ASSERT(f && std::fscanf(f, "%d", &at) == 1 && at >= 0 && at <= 2048);
++            std::fclose(f);
++        }
++        if (at && current.sparse() && current.generated == at) {
++            GGML_LOG_INFO("ATTN_ONCE %llu %d %d\n", (unsigned long long)request, at, batch);
++            current.rows = 0;
++            current.refresh = true;
++            at = 0;
++        }
++    }
+     if (settings().trace && (current.refresh || current.observe || current.sparse())) {
+         GGML_LOG_INFO("Dense attention phase request=%llu remaining=%lld generated=%lld batch=%d observe=%d refresh=%d rows=%d\n",
+                 (unsigned long long)request, (long long)remaining, (long long)generated, batch,
