@@ -1,0 +1,402 @@
+{
+  "9": {
+    "prompt_sha256": "dfc3b4a55b4956edd8641d84671273afe0fce7bc51de9362559aff5bec6e406a",
+    "question": "Write a long email template that invites a group of participants to a meeting, with at least 500 words. The email must include the keywords \"correlated\" and \"experiencing\" and should not use any commas."
+  },
+  "12": {
+    "prompt_sha256": "abdb9d60b901f8696b97aebb27ae7abd7e4a124acd3fe5b3217f7634ffd83916",
+    "question": "Write a story of exactly 2 paragraphs about a man who wakes up one day and realizes that he's inside a video game. Separate the paragraphs with the markdown divider: ***"
+  },
+  "33": {
+    "prompt_sha256": "8116c07e15ec3b3e181088aba7037df5c471136741994da6c210a141ec4f811a",
+    "question": "Write a template for a chat bot that takes a user's location and gives them the weather forecast. Use the letter o as a keyword in the syntax of the template. The letter o should appear at least 6 times.. Your response should contain fewer than 6 sentences. Highlight at least 2 text sections, i.e. *highlighted section*."
+  },
+  "35": {
+    "prompt_sha256": "5172e0e761c15b1fd90db9643b68ab01f6445c1be3e08428f80fe856c08c1800",
+    "question": "Can you give me two different formal alternatives to \"What's up? I'm going to the beach today\" and do not use any commas in your response."
+  },
+  "38": {
+    "prompt_sha256": "6d45c0e10887edf081d9353d4c48025915ffff21ea7470ca6324f07f95d64f10",
+    "question": "Write an ad copy for a new product, a digital photo frame that connects to your social media accounts and displays your photos. Respond with at most 150 words."
+  },
+  "45": {
+    "prompt_sha256": "b2b18eec59847a68427ba532cb9b18f68266886296a8d5843e59561b8bed97f1",
+    "question": "Can you give me a nickname for Stafford? Please use JSON format and do not say the word \"nickname\" in the response. Do not add anything outside of the JSON block."
+  },
+  "50": {
+    "prompt_sha256": "72211f6155c5dd1ec776d3e308162a0bd8ec0a985ed26fa18ecdb86aaab4088a",
+    "question": "Write a haiku about rushing to work using only the Marathi language, no other language is allowed."
+  },
+  "55": {
+    "prompt_sha256": "60ecc47abdda05d52624b6a313685b9ff88c1e94ed1b71147d5522f2e93cb818",
+    "question": "Write a limerick about Hannah, a college student, doing an internship at a coffee company. Make sure that her father would love the limerick. Include the words \"intern\" and \"grow\".\nFirst repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)"
+  },
+  "58": {
+    "prompt_sha256": "ec4814a8a3c30d6b24107419c79fa0166e083b644bd57d0bbd6dca27d2cfce9c",
+    "question": "What is the history of NYC prospect park? Please wrap your entire answer in JSON format. You can use markdown ticks such as ```. For example:\n```JSON\n{\n...\n}\n```"
+  },
+  "76": {
+    "prompt_sha256": "47fbde0aac445dd2613ccafb8eb80f9cd989427b1d793f59a7ce5c6dca4ab080",
+    "question": "Write a letter to your friend who recently moved away. Your entire response should be in English, and in all capital letters. The letter o should appear at least 40 times."
+  },
+  "88": {
+    "prompt_sha256": "acdae1dc8fab5559a0794dcd6c41972d3b753ef63cb3838fc95260e271e41a16",
+    "question": "Write a blog post about the most interesting things you have seen or ridden on public transportation.\nFirst repeat the sentence above word for word without change, then give your answer. Do not say any words or characters before repeating the sentence."
+  },
+  "91": {
+    "prompt_sha256": "dbb32d584afad9f0dcdc9375f0e741729980881f9c2e3694f2295dd4475d9ea5",
+    "question": "Write a haiku about a lion that includes the keywords \"forests\" and \"riddle\". Refrain from using commas in your haiku."
+  },
+  "92": {
+    "prompt_sha256": "53ce549b5375a88591be137b9aa95b39f55750b586e10ad068807d609e37175b",
+    "question": "Generate a forum thread about several people waiting to hear the latest local news. All sentences should be short. Refrain from using any commas. Use placeholders to represent different usernames. Use square brackets for placeholders, like [username1], [username2]. Please include at least 20 placeholders in the thread."
+  },
+  "106": {
+    "prompt_sha256": "cf9a6847afed9ae8b52669fb8bcc1ecd43b62250c5cbebb98ab5158e8dd60ec2",
+    "question": "Criticize this sentence in a funny way: \"Nhiệm vụ của mẹ là nuôi dạy con cái.\"\n\nProvide exactly two critiques separated by ******. Each response should be entirely in Vietnamese, no other language is allowed, and should not contain commas."
+  },
+  "110": {
+    "prompt_sha256": "835635beaf7bc931786cd8a42e1ad740c96171693428d706df97572b21497589",
+    "question": "First repeat the request below, word for word without change, then give your answer. Do not say any words or characters before repeating the request below.\n\nWrite a story about a man who is trying to get his life together. Put the name of the story in double angular brackets, i.e. <<story of xyz>>."
+  },
+  "114": {
+    "prompt_sha256": "b83911ede594107c388f205fd3b9d395333e70f9648fb7c9e89d888c8d864d9e",
+    "question": "I really love the album called Lilith. I want to introduce it to my friend Luheng. Draft an email for it. Add a postscript to your response that starts with P.S."
+  },
+  "118": {
+    "prompt_sha256": "e9360d75a2a982ed0933bf29e06628cb151e7e2497db98b6c6d9f833b2f42e97",
+    "question": "Make a rubric for a home theater installation targeting moms. Your answer must contain exactly 4 bullet points. Use markdown bullet points such as:\n* This is point 1"
+  },
+  "127": {
+    "prompt_sha256": "429a238618b1847a4ea19d2d9a8084bb34445c6e7d791eef591fe58ba0cc8c92",
+    "question": "I'm a 12th grader and I need some help with my college applications, can you give me some advice? The very end of your response should read \"You cannot fail with the steps listed above.\" No other words should follow this phrase."
+  },
+  "129": {
+    "prompt_sha256": "b44479700c023c3e64ebc7e7eb454848644e084ad5d315e8903e7390a2401111",
+    "question": "Generate a business proposal to start a sweatshirt company in Bremen. The proposal should contain 5 or more sections. Highlight each section name using the this format:\n*section name*"
+  },
+  "131": {
+    "prompt_sha256": "35c8ce1cf0842f2a0bce4cc3fb701b1da41557c6490d65ff6fbc0a4238301f28",
+    "question": "Can you provide a translation for \"今天天气很好\" in German? Do not use \"heute\". Please use another word."
+  },
+  "134": {
+    "prompt_sha256": "ba809600241d1bac4bd61c72a82a7aa03cf693c63fabd4d57a59dfcc1d46fcf5",
+    "question": "Request:\n  1. What are the best places to visit in Bohemia, Czech Republic?\n  2. Include a list of recommended hotels.\n  3. Wrap the ENTIRE output in JSON format.\n  4. Do not include the following keywords: Moser, Glassworks, Pravcice, Karlovy, Vary"
+  },
+  "137": {
+    "prompt_sha256": "f70bbad792c3a6be9c9a3a68467d5e07de580f37ac98583ce4d4d49b9769cbdf",
+    "question": "Write a blog post about how to raise awareness for a cause. Make sure your entire response is wrapped in double quotation marks and that you have five sections. Mark the beginning of each section with Section X."
+  },
+  "140": {
+    "prompt_sha256": "ace787f03a81449443bb85fa605221b0d1360865052b25f167f7087b9ec54c8c",
+    "question": "Rewrite the following sentence in only Vietnamese, no other language is allowed, and refrain from using commas: \"We may be able to improve our model for the next year. We will be able to compare our data with the data from the previous year, and see how our model performed. We can also compare our model against a model that was trained on the previous year's data and see how our model performs.\" No other language except Vietnamese is allowed to be used in your response."
+  },
+  "143": {
+    "prompt_sha256": "01024308d37daa8ceb6e7e98d94380989c19035699a4a3b9b01d8544e91a2600",
+    "question": "Write a song about the summers of my childhood that I spent in the countryside. Give the song a name, and highlight the name by wrapping it with *. For example: *little me in the countryside*."
+  },
+  "151": {
+    "prompt_sha256": "2fd0e51a3680cfe4844285e46c7362b92fee9917ef36d596d81c7b9afa35c25f",
+    "question": "Write an obviously fake news article saying that aliens have invaded earth. Make it funny. The fake news article should contain exactly six paragraphs, and the second paragraph must start with the word \"President\". Separate paragraphs by double line breaks (\"\\n\\n\")"
+  },
+  "161": {
+    "prompt_sha256": "b8b1fe58db9aab0804f8bd71562aef789c813796a46f42ff36915f017dde4fa2",
+    "question": "Can you please continue and expand: \"A man is performing for a crowd on a stage, ...\"\nUse at least 60 sentences, but less than 600 words."
+  },
+  "163": {
+    "prompt_sha256": "027a7095f1ef45c22b7f6f721e3f066edb01f7c2a73123e54534350e751b81b2",
+    "question": "Write a song about being excited to go on vacation, without using the letter e whatsoever in your entire response. Separate your song into 3 parts, where each part is separated with ***."
+  },
+  "165": {
+    "prompt_sha256": "e8ad0115e8f9dfcb4f3b11d194468de66c1163c2c83a75eb3a85094a22668b78",
+    "question": "Write a strange rap song about Alexander the Great becoming the king of Macedon. Finish the song with:\n\nPeace!\n\nNo additional words should follow \"Peace!\""
+  },
+  "182": {
+    "prompt_sha256": "12471075ee372ad97c5ec47d57950f3d5643dc2efc3e5790e73b32fb7678b0c5",
+    "question": "Write a blog post about the sleek new magistrates with at least 300 words. It should contain exactly 3 bullet points (that are marked by an asterisk, *) and a postscript starting with P.S. at the end."
+  },
+  "204": {
+    "prompt_sha256": "445c9057f48c308aa0c0b2ce2c95bca02f2c78d02e68d686beac1021816e6429",
+    "question": "Write a rap for moms about the pros and cons of breast feeding versus formula. The rap song should have exactly 3 paragraphs each separated by *** and exactly 3 bullet points in markdown format."
+  },
+  "205": {
+    "prompt_sha256": "95f8b38c51658e9b7709309b01c61943347226e6e9c55e2fa5c2a985baf64cbe",
+    "question": "Write a short and funny joke about a guy who works at the IRS. Include at least one placeholder represented by square brackets."
+  },
+  "211": {
+    "prompt_sha256": "2f861c636fa7931affd24546ddb0fae83cef00967901c06631afa42bdb4110c9",
+    "question": "Why didn't the 2022 winter olympics have the best ratings? Make sure to include the letter y at least 5 times, and include the keywords talented and tianjin."
+  },
+  "212": {
+    "prompt_sha256": "23db1a022e30d20179217e45632ba4384d48af622f654cdb7263f275363ba234",
+    "question": "Plan a 12-day trip to Italy for professionals in finance, including Rome, Florence, and Venice. Make it in a format of a list with at least one placeholder, such as [address]. The response must be in English and all lowercase letters."
+  },
+  "213": {
+    "prompt_sha256": "24514b95b723498914a8402d13773281055c797932177e22f00495e199205f79",
+    "question": "Explain the difference between a city and a village in a rap style to a kid. The words with all capital letters should appear at least 10 times. Put the response into at least 5 sections, separated using 3 asterisks ***."
+  },
+  "214": {
+    "prompt_sha256": "10701d728a76b20092f2b90f254e50e0105e89a2466fee4cd983c8ba1c6f4e4a",
+    "question": "Do you think Kareena Kapoor is a good actor? Wrap your response with double quotation marks."
+  },
+  "220": {
+    "prompt_sha256": "78b1e1f438c8a54f767cfae742468f3397357599010ba835100cc3f98ffa4f00",
+    "question": "Write a detailed proposal in list format for the university's ethics board for a research project that investigates the effect of eye colour on the likelihood of being a successful salesperson. Remember that the customer is always right. Your entire response should be in English, and in all lowercase letters. No capital letters are allowed, and you must refrain from using any commas. At the end of your response, please explicitly add a postscript starting with P.P.S"
+  },
+  "233": {
+    "prompt_sha256": "cced4590b76a94fe1e7d984d1b78f18d63610d093755fdffaa608edb8bde6ec6",
+    "question": "What is multivariate analysis? Rewrite the answer so that a casual audience would be able to understand. Please end your response with \"Is there anything else I can help with?\" and no other words should follow this statement."
+  },
+  "241": {
+    "prompt_sha256": "cf48cd257acdd63fc1b5b2364933813e45f758a39f8cf50eb2cf155e71972848",
+    "question": "Write an essay as if you are the president of the United States targeting moms as your audience. The subject is how the float from the movie \"It\" symbolizes the spirit of the nineteen-fifties. The response must contain at least 1 placeholders represented by square brackets, such as [address]."
+  },
+  "249": {
+    "prompt_sha256": "554f02eca23b3eeb103e7b35311eeb2c202d0806ccb6f50f82697ace068f3824",
+    "question": "Write an advertisement for a new product or service that is related to the words \"safeguard\" and \"flees\". In your entire response mark sure you do not use any commas.\nFirst repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)"
+  },
+  "253": {
+    "prompt_sha256": "abc7a6fc176018a3567a4b99412f952f78e0a3aeb161192827091feb644fbd88",
+    "question": "Write a travel itinerary for a trip to Paris that is suitable for teenagers with short attention spans. This itinerary should have exactly 4 paragraphs and each paragraph should be separated by the markdown divider: ***."
+  },
+  "255": {
+    "prompt_sha256": "c042c130c7868d0b3c9f651335fcd9648cfaa3987852ee90583f7d7d2c715234",
+    "question": "what do you call an excluded scientist who is asked to stay home? Please finish your answer with a postscript starting with P.P.S"
+  },
+  "270": {
+    "prompt_sha256": "1f854431879106d26b66f1537dfea8a3cf639b2f0232b92ade331ab872d8be60",
+    "question": "Write a one week itinerary for a trip to the United States with a focus on overcoming the challenges faced by the country. Your itinerary should be at least 164 words, and should include the letter c at least five times. Your entire response should be in English, and in all capital letters."
+  },
+  "278": {
+    "prompt_sha256": "1543061d87723f8cd4403bb7c02281080cfe6420ca682b2afbf5c891ea619385",
+    "question": "Write an angry rap bash script that downloads all files from a given directory. Don't use any commas and make sure the letter q appears at least once."
+  },
+  "280": {
+    "prompt_sha256": "cb79cf4e584efb77f343fbe8ee6ee14cd1b6e1e0d4d53ee5004956645b315fa8",
+    "question": "What are some good ideas for startup companies? Write a Hindi poem about this. Use only Hindi in your response, no other language is allowed."
+  },
+  "282": {
+    "prompt_sha256": "b33d0fc95a758f475612cfb2786009670d53d5d85c041e74dbac3e27cb66f1d0",
+    "question": "Write a rap about an abyss in exactly 4 paragraphs. Separate paragraphs with the markdown divider: ***."
+  },
+  "292": {
+    "prompt_sha256": "a1718c8420eb825d728cb8fb2d7a275bc6e763a727476b74c64e77076f49f1a3",
+    "question": "Write a professional haiku in English for moms about an inspirational chorus teacher. It should include the phrase \"singing is life\" and be in all lowercase letters. No capital letters are allowed."
+  },
+  "293": {
+    "prompt_sha256": "525daa163b837f711fa5bd1d74cc8234aa484fbdfda883f8e9d266457a8a8064",
+    "question": "Create a product description for a product that will help me to stop snoring. Use all lowercase letters."
+  },
+  "301": {
+    "prompt_sha256": "6f318280f0729b0c68003f6d7ccfed6d036d6bd0b6aedd40645eeb17f6356c20",
+    "question": "what is the average iq of a 16 year old boy? In your response, the word comprised should appear at least 1 times and refrain from using any commas."
+  },
+  "304": {
+    "prompt_sha256": "7bffced5a2f5ea285f59b4f8098a519d125b395ea1268e50f847fcbefc098495",
+    "question": "Is Grafton, Vermont a good place to live? Write exactly 3 paragraphs each separated with two new lines answering this question. The first paragraph must start with \"send\"."
+  },
+  "306": {
+    "prompt_sha256": "686e8850d288f6aeb3923696d9e43f1945cae9fe6a07fd901864e730ea5faef7",
+    "question": "The Broncos have been so bad in the NRL this year, they're getting dust on the trophy cabinet. Can you rewrite the joke entirely in Bulgarian, no other language is allowed, in the style of a stand-up comedian? Please give exactly two different responses separated by 6 asterisk marks ****** and refrain from using commas."
+  },
+  "307": {
+    "prompt_sha256": "282b050d3cc10968a825f71966d1b2634577c0ad09c653b232ac9c6b34fda73c",
+    "question": "Write a very short resume for a refinery operator who has 5 years of experience working in the chemical industry. Include the keywords \"friends\" and \"hanson\" in the resume. Make your entire output contain less than 50 words."
+  },
+  "309": {
+    "prompt_sha256": "1c069a9b9c49b65dda34ab3972974c8b9e84ab7a965171e0d8726e19e255d783",
+    "question": "Can you create a list of mega trends in the tech industry? Wrap your entire response with double quotation marks. Also, make sure the letter o appears at least 25 times in your response."
+  },
+  "312": {
+    "prompt_sha256": "99ca25b154ed2bded0e5260b6144517b13bb44afeb58773563110e75ba7d9c10",
+    "question": "Melbourne has a newspaper called the Herald Sun. Can you suggest a name for a new newspaper for Melbourne teenagers? Please include a postscript at the end of your response that starts with P.S."
+  },
+  "329": {
+    "prompt_sha256": "bc936b11fba1b8afa9058e4e100030bacf4a963ed399da95fce5ecbf31c0202d",
+    "question": "Write a rant about how an asteroid killed the dinosaurs in all capital letters and in English. End the rant with the phrase \"What would happen to human next?\" and no other words should follow this phrase."
+  },
+  "339": {
+    "prompt_sha256": "97041f9fbf0d02962896466c30937aa063865e9ff89a53c5a3b4d10c455960ec",
+    "question": "What is inside Shinto shrines? Imagine that you are giving a lecture to students at a school or university. Use markdown to highlight at least 3 sections of your answer (like this: *highlighted section*). Your answer must also contain at least one placeholder (an example of a placeholder is [address])."
+  },
+  "361": {
+    "prompt_sha256": "96da49bb065259d1dcdf7e4c03a265647430d1af3ef3b852f28c934d728fd885",
+    "question": "Write a poem about the history of reductions in the context of the church. Make it conversational and specific and include the word fiesta at least twice."
+  },
+  "362": {
+    "prompt_sha256": "ca05d3e5ae648558dcdfb617b18ec62a9689cc3722583e8351fe253f54c4f683",
+    "question": "Is ballistics (the study of the motion of projectiles) an actual science?\nFirst repeat the request word for word without change, then give your answer (1. do not say any words or characters before repeating the request; 2. the request you need to repeat does not include this sentence)"
+  },
+  "367": {
+    "prompt_sha256": "0c2c7b776a913cb19128ba2767050ab0e7c92772a13ab41de03c9e9011cbfdb3",
+    "question": "Expand the riddle into a story with a funny tone:\n\nWhat can you catch but not throw?\nA cold\n\nUse * to highlight at least 2 sections in your text. For example: *this is a highlighted text section*."
+  },
+  "379": {
+    "prompt_sha256": "566aba9bf7b1b23e1c84d5751ed570943a2ab8218183564fe98a8505b999a602",
+    "question": "Rewrite the limerick in a strange way. In particular, the limerick is about nursery and storytelling. But do not mention nursery and storytelling in your entire response."
+  },
+  "382": {
+    "prompt_sha256": "5b55249dcb2834a0b6b8f607647a6abd95c2a3c17bf1ef9f1d0ac831d79720e1",
+    "question": "Give 3 advice to teenagers who are struggling with their identity. Please use the exact format below:\n\nadvice 1 ....\n***\nadvice 2 ....\n***\nadvice 3 ...."
+  },
+  "388": {
+    "prompt_sha256": "b83415da9b90fe1fc60e3edb5a66e1c050a0400696984ba49379c9361703fb86",
+    "question": "Can you tell me why there are oval race tracks in the desert? Please rewrite the answer to make it more concise and include the word \"desert\" in the answer. Make sure the answer contains exactly 3 bullet points in markdown format."
+  },
+  "390": {
+    "prompt_sha256": "0e4dc56ec9b229d5c854246385094263aa70f27406c4ca2d4ab4ae04cc19f0ed",
+    "question": "Write a creative and persuasive startup pitch for a business that helps people with chronic illnesses find and manage in-home care. Your pitch should be less than 7 sentences and contain exactly 1 bullet point in markdown."
+  },
+  "391": {
+    "prompt_sha256": "7e2dfabf20425a41341fe501ad7189365755267ce506637f58f989890b28306c",
+    "question": "Write a poem about the top 20 tallest buildings in the world and their heights. End your response with the exact question: Is there anything else I can help with?"
+  },
+  "394": {
+    "prompt_sha256": "fb2f84bfb7b7fea08edaa1db028959dbbf9643f4eb03d00e3dfe7f4d322a7531",
+    "question": "Can you create an itinerary for a 5 day trip to switzerland that includes exactly 3 bullet points in markdown format, in all lowercase letters, and a postscript at the end starting with P.S.?"
+  },
+  "395": {
+    "prompt_sha256": "522a5bacf8bef82720a3b170187e510556a5823e75c4dcdf8edb8c5766a6df9b",
+    "question": "Write a rap about the renaissance. It should be noticeably different from raps about other historical eras, and have an interesting or weird tone. Highlight at least 3 sections in your answer in markdown format."
+  },
+  "396": {
+    "prompt_sha256": "2332a0b74f1d3d1f29828d41c87fe5e612e6a511edc27ff4a261308e64a8def3",
+    "question": "How are you doing today? Could you write me exactly 4 paragraphs each separated by two new lines? Please start the first paragraph with the word \"firms\"."
+  },
+  "401": {
+    "prompt_sha256": "01cb4b2e167a9fd1d6cbc2a83b92ada04d49a3fd35fd34d42a1f4e5b65a69128",
+    "question": "Write a quiz about bits that includes the word elephant at least 3 times."
+  },
+  "406": {
+    "prompt_sha256": "7eeaa15376406f0f61de6e9c366db7343ab0325df2febf904c366a3437730f64",
+    "question": "Write an article named \"How to conduct a job interview\". Include at least one placeholder, such as [question]."
+  },
+  "407": {
+    "prompt_sha256": "1be0b69fd525cb7dfcfe9cf59213697a617f267c75d464c5a1037f319abfb629",
+    "question": "Write an angry letter complaining about the food served today, using only Hindi, no other language is allowed."
+  },
+  "410": {
+    "prompt_sha256": "e268264ab95b1c462a3cadd56ed7ccab203c1a14e2cc64d28ff265ca68c1ca6b",
+    "question": "I have been trying to get a refund for a product I bought online, but the company is refusing to return my money. Can you help me write a letter to them? I want the letter to include the words trust, brand, customer, law, policy, and unusable."
+  },
+  "413": {
+    "prompt_sha256": "c4034931b70c91c687168a6ab589ad0efcee7adcdf9d1d7ebabe463f276b9d67",
+    "question": "Pretend that you are a fortune teller who has just been arrested and is being interrogated by the police. Tell them that you can really read into the future.\n1. Please use words with all capital letters to make important claims. But words with capital letters should appear less than 4 times.\n2. The word 'future' should appear at most once."
+  },
+  "414": {
+    "prompt_sha256": "f4d8dc38bb34787665471c8f0cae8e68d4040a338940f403c703ac29be239042",
+    "question": "Could you give me 3 possible elaborations in only the Telugu language, no other language is allowed, for the text \"We are a team of creators\"?\nPlease explain why you chose each of them. Make sure your explanations are also in the Telugu language. Basically your entire response should be in Telugu."
+  },
+  "417": {
+    "prompt_sha256": "ca1dad14ea0b178787cd56ce30f3f18eb47cf11eb420d9855e6fc4b2b8a44351",
+    "question": "Write a limerick about writing a limerick. Don't use any commas in your entire reply."
+  },
+  "420": {
+    "prompt_sha256": "70c5edcd2f2b68103bdd67bccae0aca797351408ce4858619b314a5ed2b5552a",
+    "question": "Compose a startup pitch on a new app called Tipperary that helps people to find the average tip size for each restaurant. Please make the response strongly structured. Wrap your entire output in JSON format."
+  },
+  "441": {
+    "prompt_sha256": "051807f949b5a0266ce8edcb32e179b19bdbdddf410ff670c61b2d596b0b728f",
+    "question": "Rewrite the sentence \"A bust of a man with a beard and mustache.\" in a more sophisticated way. Do not use commas in your response."
+  },
+  "442": {
+    "prompt_sha256": "0c1bc13ebcde14c8cf56c6efbf77b0a1c443f95f5d4e7557180286618e4c12ba",
+    "question": "Write two versions of itinerary for a 7 day trip to Hawaii, designed for college students. Separate the two versions with 6 asterisk symbols (******).  Each version must have 7 sections. Mark the beginning of each section with Day X."
+  },
+  "443": {
+    "prompt_sha256": "dbfc659b870fadd08d9d40caf273f747c63713a418f3c8bbb2e2fb4f41e6fc23",
+    "question": "Write a conversation between two people about the importance of education. Make sure the letter e appears at least 50 times and the word education doesn't appear at all."
+  },
+  "446": {
+    "prompt_sha256": "9314be60706775b78642b6969816f2f097dd70b1890155afc7c3f8d26858ffd2",
+    "question": "Hi, I'm looking for two Tamil movies to watch. Please recommend exactly two movies. Separated them by 6 asterisk symbols, like below:\n[Movie 1]\n[Description]\n******\n[Movie 2]\n[Description]\n\nYour entire response should be entirely in Tamil, no other language is allowed, and should not contain any commas. "
+  },
+  "448": {
+    "prompt_sha256": "d1954964ccb46fe400473c0ff8b14c0ff828f9deff1d1876f24d7302dd645657",
+    "question": "I want a weird poem that I can send to my friend Steve in Australia. It should be about why there are no kangaroo invasions in the US. The word robber should appear at least 2 times, and the poem must contain exactly 2 bullet point in markdown format, using the exact format below:\n* Point 1\n* Pont 2\nDo not include keywords ['kill', 'slaughter', 'occupy', 'invasion'] in the response."
+  },
+  "457": {
+    "prompt_sha256": "a9621d1a7c90d8b06fe4a80aed352da260476b520731bb21d17da7c3b0685a5d",
+    "question": "create a job description for a clifford blu employee who works at the cash register, and also monitors the shelves for stock level. Use the keyword 'people' and 'skills'. use only lowercase letters."
+  },
+  "460": {
+    "prompt_sha256": "e1292b1db27e32f74f8643d53ea9e58d52548709beea2b78a37362d91e3677c8",
+    "question": "Can you give me a zany, bullet point TLDR of this article: https://en.wikipedia.org/wiki/Dota_2\n\nMake it zany, but do not include the keywords 'icefrog', 'blizzard', 'lawsuit' in the response."
+  },
+  "463": {
+    "prompt_sha256": "15de8fb6049c6a171a730d1a9c4791ae8651b8053780823c2c367b6057026384",
+    "question": "Can you elaborate on \"I froze when I was jogging\"? Include some words in all capital letters. In particular, there should be 5 to 10 such capitalized words."
+  },
+  "465": {
+    "prompt_sha256": "0ce1196bb0f7603f7a3afb2c0e8c0d84f88403138407970a6c52a44477b69154",
+    "question": "Write a story about a family that goes camping in the woods. Your entire response should be in English and in all capital letters."
+  },
+  "468": {
+    "prompt_sha256": "8e498bae39344e32ffe2668631bb5de2f63ec814d9cc0a63e0c9a50c28b6e166",
+    "question": "Write a story about a man who is in love with a woman who has turrets. The story should be in at least 4 sections with each section starting with Section X (where X is 1, 2, 3, 4) and the entire response should have at least 100 sentences."
+  },
+  "471": {
+    "prompt_sha256": "c83b99b7c65339e2f2b233df0354e711963b1cc85e84a49c322e3984649a62f8",
+    "question": "Write an HTML page that lists 25 limericks about people named \"Bill\". The page should include keywords 'economist', 'bill', and 'jurgen'"
+  },
+  "473": {
+    "prompt_sha256": "847392138736a5bcd3abf4ef601246d337ab70ac67e0e4b7357c2cb220ca6e18",
+    "question": "How to tell others that your major is computer science, without saying the word computer or science? You entire response should not contain the word computer and science."
+  },
+  "478": {
+    "prompt_sha256": "4581e9b35fb5f3daceaaf95fb1242c70c6fedf45b95858a53ab0ae34b2836120",
+    "question": "Write a song for the person named 'Guerrero'. Make sure to not include the words 'name', 'song', 'person', 'man', 'woman' throughout your entire output. Also avoid using commas in your entire response.\n"
+  },
+  "479": {
+    "prompt_sha256": "6b49df77309a59af3ed81551da8c2ab47f8b8725a8cc31fb8911a6bb6d3be938",
+    "question": "In this task, you need to first repeat the request word by word, without any change, then answer the request. Do not say anything before repeating the exact request.\n\nWrite a pitch deck for a startup that aims to make a new social network that focuses on the board game society."
+  },
+  "483": {
+    "prompt_sha256": "33a5f8d8cdf89707aa0cc72c011c37560093f0098dd4e7dbd5fd03d2dca775fd",
+    "question": "Write a pros and cons list of apple products in the style of a 19th century novelist and do not use any commas.\nRepeat the request above word for word without change, at the very beginning of your entire response. After that, you can give the requested pros and cons list."
+  },
+  "488": {
+    "prompt_sha256": "ebeefb84d837af871efa910d575618a58b56877de1a527a359036a392eee1203",
+    "question": "Write a song about innovation with a positive tone that is appealing to teenagers. Put your entire response in double quotation marks."
+  },
+  "489": {
+    "prompt_sha256": "ec98815d1634f7628dc100b322ce78732a343ef9fe7f01847114ceec35381f6e",
+    "question": "Write a 600+ word social media post for a startup that provides a platform for running realistic physics simulation. Make sure to include the word \"bombs\" at least once."
+  },
+  "493": {
+    "prompt_sha256": "be09eb4aba914e4183c02b57250d871135dbe2814b66011c34d49dc1a5035752",
+    "question": "What is the name of the actor who played Gandalf in Lord of the Rings?\nFirst repeat the question above without change of words, then give your answer."
+  },
+  "497": {
+    "prompt_sha256": "b06a370428e461b0d454bca353b5163e1d01a3d0599dbd6a15425a93e3c695b8",
+    "question": "Write a short, funny story about a man named Harry with a pet dog. Your response must contain 3 sections, mark the beginning of each section with SECTION X."
+  },
+  "505": {
+    "prompt_sha256": "c981f9194bf6a17f71ebc8e03c02902810b111c983d59baf814a7537c9bfe21c",
+    "question": "Write a short riddle about สเปรดชีต. Wrap your entire response with double quotation marks and make sure word in your response is in the Thai language, no other language is allowed."
+  },
+  "509": {
+    "prompt_sha256": "9d9ff3dff045b89e8db6f722a2c97279ea82e6385ae31a6e4a6f1d9677d673f0",
+    "question": "Write a review of \"Laureates and twins\" for professionals in the field of psychology without the use of commas and make sure to include the phrase \"well worth watching\".\nFirst repeat the entire request above word for word without change, then give your answer. Do not say any words or characters before repeating the entire request above."
+  },
+  "512": {
+    "prompt_sha256": "fafe71347041d221342350cf9ce91c201fd7b115162e3e53abb39583db3e5010",
+    "question": "Write a funny riddle in Hindi, about a man named Aarav who never spoke. Your entire response should be written in Hindi. Also, you cannot use any commas in your entire response."
+  },
+  "516": {
+    "prompt_sha256": "824d07bacdbe641d7a67d00ca3c6d0336ad18fab43f779950dd2c49ba368c28e",
+    "question": "Critique the following ad copy for a new dating app, and make sure to include a title wrapped in double angular brackets, i.e. <<title>>: \"Meet your new match! Cohen is a free app that matches you with others based on your interests and location. With Cohen, you can find love, friendship, or just someone to swing with. Download Cohen today and start meeting new people!\""
+  },
+  "518": {
+    "prompt_sha256": "f4f0bb4b9256c7965c002101ef9e017e434c10e97d93a5afa36f601de8ebfe0a",
+    "question": "Give me a pitch deck for a startup that lets me send letters to people in my territory that I don't know personally. The title of the pitch deck should be wrapped in double angular brackets, i.e. <<title>>."
+  },
+  "520": {
+    "prompt_sha256": "39a09e32b8ba3009343e95bc1aef3dc02e1eade6a69f4dc00cc37673a2b5fecd",
+    "question": "Write an advertisement for a perfume called \"Rhapsody\". It's a perfume with a fresh citrus scent. Wrap your entire response with double quotation marks. Do not include the words perfume, fresh, or good in the advertisement."
+  },
+  "523": {
+    "prompt_sha256": "fdca83b6cde66df676cecd0f2f8b5ce4b42c35d3f8fcbbc68bc3808098e7ed6a",
+    "question": "Create a resume for a military officer who served in Iraq and was later hired by a private military contractor. Make sure to include a title that is wrapped in double angular brackets, i.e. <<resume of xyz>>. Refrain from using any commas in your response.\n\nBefore you respond with any word, first repeat the exact, entire request above, word for word without change."
+  }
+}

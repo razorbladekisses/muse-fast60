@@ -1,0 +1,18 @@
+{
+  "model": "muse-glimmer-1.5-30b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Implement a complete Java 8 enterprise HR EmployeeDTO class.\n\n\n\nRequirements:\n\n- 15 private fields representing employee information\n- A no-argument constructor and an all-arguments constructor\n- All 30 explicit getters and setters\n- Input validation for applicable fields\n- Complete equals(), hashCode() and toString() implementations\n- A main method demonstrating usage and validation tests\n\nUse only the Java standard library. No Lombok, abbreviations, placeholders, omitted methods or incomplete implementations.\n\n\n\nReturn only the complete runnable Java source code."
+    }
+  ],
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 8192,
+  "cache_prompt": false,
+  "reasoning_effort": "off",
+  "reasoning_budget_tokens": 0,
+  "chat_template_kwargs": {
+    "enable_thinking": false
+  }
+}

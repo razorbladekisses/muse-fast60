@@ -1,0 +1,13 @@
+profile,seed,task,kind,outcome,total,passed,failures,errors,skipped,answer_sha256
+38d,42,lru,unittest,pass,7,7,0,0,0,a6bb03d1dd1cc5d71f1cb942629ddf10be1c2c81e4677565f40a27895f728b67
+38d,42,toposort,unittest,fail,15,5,0,10,0,acded5c7d37baa7de967506637ba33d2d4e009eeb638a74440359844255e7478
+38d,43,lru,assertions,fail,,,,,,5d6fb46175e3cafa3c3458974d05fe695f2e22e73c6f9eda1141a810d06e87f0
+38d,43,toposort,unittest,fail,16,15,1,0,0,f60c581a9b4a28d74a06bf1fe5aafe00c0528d5386614b8df76ad12efe06a638
+38d,44,lru,unittest,pass,9,9,0,0,0,a62e535a42f2bdff2d18e8caab226d317b1a549fea1a7eeeb56267c9a2d8cadc
+38d,44,toposort,unittest,fail,18,17,1,0,0,cca7aea9a5aa83554c142b62d841837d51cc0f9d9243342a6326d832c1ef8848
+38e,42,lru,unittest,pass,8,8,0,0,0,785c30e896419d75e4212181b745e0934018a7ab1d8373f6b495c6e82ff280e5
+38e,42,toposort,unittest,fail,21,6,0,15,0,94e012422db7230e91b003abdcf7ccc455e0b65b478ac9206557802a207b9fd1
+38e,43,lru,assertions,fail,,,,,,a2dd10f667a0a588aef399627140223120b7d65b62c3e4107a5b2f6cd66c8ce4
+38e,43,toposort,unittest,pass,17,17,0,0,0,c1818ca16e8ecb4b6f24e94ea0c66422226aa6d87dde5ef3c1d144f33e9dd1d6
+38e,44,lru,unittest,pass,8,8,0,0,0,205f04bbc624bd312d67b8236a17eb16ec3adf8b032f668c4bb88d8f5e106db0
+38e,44,toposort,unittest,pass,24,24,0,0,0,3f4ce70057e7257f459de47a66e3e437841fa9698d0df5c252b61567a6a8a735

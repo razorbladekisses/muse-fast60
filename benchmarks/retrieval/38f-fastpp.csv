@@ -1,0 +1,144 @@
+context,task,cached_tokens,new_tokens,prompt_ms,prefill_tps,generated,decode_ms,decode_tps,draft_tokens,accepted,stop,correct,text_sha256,prefix_sha256,question,expected,method
+262k,lookup,253952,69,1472.656,46.85411935985051,28,669.247,40.343849131934846,49,20,eos,3,6987cc6c488b343c121c92cebdc6594eccd4cbd450751b4da05c1e45ceab3d5c,39f9f4438308852d9a62690fe15ba309f7662d20e096136aec3406e0b10c33c1,"For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.
+gguf_get_val_i16
+common_speculative_impl_ngram_cache
+ggml_backend_cuda_graph_optimize",ggml/include/gguf.h | common/speculative.cpp | ggml/src/ggml-cuda/ggml-cuda.cu,
+512k,lookup,516096,61,2279.083,26.76515072070653,29,1061.074,26.388357456690105,56,20,eos,3,ecb99277b4c2bf38c290a22b64b22f98fa270afba349b1200fd0df6c4960359b,d6708db5263b38ac0648dd318ff3bd9a13adab552a3516bfbd9e8f1e6876f69d,"For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.
+prefill_iq2_threads
+normal_commits
+derive_turn_text",ggml/src/ggml-cuda/iq-run.cuh | tools/server/muse-draft.h | tools/server/server-realtime.cpp,
+1m,lookup,1040384,64,3996.361,16.014569254379172,30,1606.75,18.048856387116853,63,20,eos,2,0bda08231e869a38dc77a69112f35e9be8bcf10dca7589618690dc1f785070c0,17735a2aedc5861c8e73bbcf8d69f3c7004877ba06ea1853d3fb56ece38bcede,"For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.
+prefill_iq2_threads
+common_grammar
+llama_adapter_loras_ptr",ggml/src/ggml-cuda/iq-run.cuh | common/common.h | src/llama-adapter.h,
+0,lookup,0,1545,,,180,1263.345,141.6873458952226,213,160,eos,3,,,"ggml/src/ggml-cuda/ggml-cuda.cu
+l_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *)backend->context;
+
+    CUDA_CHECK(cudaEventRecord((cudaEvent_t)event->context, cuda_ctx->stream()));
+}
+
+static void ggml_backend_cuda_event_wait(ggml_backend_t backend, ggml_backend_event_t event) {
+    ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *)backend->context;
+
+    if (ggml_backend_is_cuda(backend)) {
+        CUDA_CHECK(cudaStreamWaitEvent(cuda_ctx->stream(), (cudaEvent_t)event->context, 0));
+    } else {
+#if 0
+        // untested
+        auto wait_fn = [](void * user_data) {
+            ggml_backend_event_t event = (ggml_backend_event_t)user_data;
+            ggml_backend_event_synchronize(event);
+        };
+
+        CUDA_CHECK(cudaLaunchHostFunc(cuda_ctx->stream(), wait_fn, event));
+#endif
+        GGML_ABORT(""fatal error"");
+    }
+}
+
+static void ggml_backend_cuda_graph_optimize(ggml_backend_t backend, ggml_cgraph * cgraph, ggml_backend_graph_optimize_params * params) {
+    ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *) backend->context;
+
+    if (!ggml_cuda_fusion_disabled()) {
+        // add alloc deps for performance positive fusions. This may increase the overall compute buffer size.
+        // TODO: consolidate fusion paths in graph_optimize and graph_compute
+        ggml_cuda_fusion_add_alloc_deps(cuda_ctx, cgraph, params);
+    }
+
+#ifdef USE_CUDA_GRAPH
+    const void * graph_key = ggml_cuda_graph_get_key(cgraph);
+    const bool use_cuda_graph = ggml_cuda_graph_set_enabled(cuda_ctx, graph_key);
+#else
+    const bool use_cuda_graph = false;
+    GGML_UNUSED(cuda_ctx);
+    GGML_UNUSED(cgraph);
+#endif
+
+    static bool enable_graph_optimization = [] {
+        c
+
+common/speculative.cpp
+oid accept(llama_seq_id seq_id, uint16_t n_accepted, bool is_other) override {
+        if (is_other) {
+            return;
+        }
+
+        auto & sinfo = sinfos[seq_id];
+
+        // compute acceptance fraction if we have a recorded draft length
+        if (sinfo.n_draft_last > 0) {
+            const double f_acc = (double)n_accepted / (double)sinfo.n_draft_last;
+            if (f_acc < 0.25) {
+                sinfo.n_low++;
+                if (sinfo.n_low >= 5) {
+                    if (verbose) {
+                        SPC_TRC(""low acceptance streak (%d) - resetting ngram_mod\n"", sinfo.n_low);
+                    }
+
+                    mod.reset();
+                    sinfo.n_low = 0;
+                    sinfo.i_last = 0;
+                }
+            } else {
+                sinfo.n_low = 0;
+            }
+        }
+    }
+};
+
+struct common_speculative_impl_ngram_cache : public common_speculative_impl {
+    common_params_speculative_ngram_cache params;
+
+    uint16_t n_draft;
+
+    struct seq_info {
+        size_t cache_size = 0; // number of tokens in n-gram cache
+
+        common_ngram_cache ngram_cache_context;
+        common_ngram_cache ngram_cache_dynamic;
+        common_ngram_cache ngram_cache_static;
+    };
+
+    std::vector<seq_info> sinfos;
+
+    common_speculative_impl_ngram_cache(
+            const common_params_speculative & params,
+            uint32_t n_seq,
+            uint16_t n_draft)
+        : common_speculative_impl(COMMON_SPECULATIVE_TYPE_NGRAM_CACHE, n_seq, n_draft)
+        , params(params.ngram_cache)
+        , n_draft(n_draft)
+    {
+        const auto & ngram = params.ngram_cache;
+
+        SPC_TRC(""%s"", ""adding speculative implementation 'ngram-cache
+
+ggml/include/gguf.h
+
+
+    GGML_API int64_t      gguf_get_n_kv(const struct gguf_context * ctx);
+    GGML_API int64_t      gguf_find_key(const struct gguf_context * ctx, const char * key); // returns -1 if key is not found
+    GGML_API const char * gguf_get_key (const struct gguf_context * ctx, int64_t key_id);
+
+    GGML_API enum gguf_type gguf_get_kv_type (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API enum gguf_type gguf_get_arr_type(const struct gguf_context * ctx, int64_t key_id);
+
+    // will abort if the wrong type is used for the key
+    GGML_API uint8_t      gguf_get_val_u8  (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API int8_t       gguf_get_val_i8  (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API uint16_t     gguf_get_val_u16 (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API int16_t      gguf_get_val_i16 (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API uint32_t     gguf_get_val_u32 (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API int32_t      gguf_get_val_i32 (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API float        gguf_get_val_f32 (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API uint64_t     gguf_get_val_u64 (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API int64_t      gguf_get_val_i64 (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API double       gguf_get_val_f64 (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API bool         gguf_get_val_bool(const struct gguf_context * ctx, int64_t key_id);
+    GGML_API const char * gguf_get_val_str (const struct gguf_context * ctx, int64_t key_id);
+    GGML_API const void * gguf
+
+For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.
+gguf_get_val_i16
+common_speculative_impl_ngram_cache
+ggml_backend_cuda_graph_optimize",ggml/include/gguf.h | common/speculative.cpp | ggml/src/ggml-cuda/ggml-cuda.cu,"inline source excerpts, no cached prefix"

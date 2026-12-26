@@ -1,0 +1,9 @@
+{
+  "dataset": "WikiText-2",
+  "chunks": 32,
+  "context": 512,
+  "batch": 64,
+  "microbatch": 64,
+  "scored_per_chunk": 255,
+  "sha256": "696cca6b65a171b0a358a4be6732cdfdf2dd6164a32e20fd70e3c13fc4dfae83"
+}

@@ -1,0 +1,4 @@
+profile,cached_tokens,prompt_tokens,output_tokens,decode_ms,decode_tps,draft_acceptance_pct,finish,source_sha256
+38c,0,260,3127,25800.103,121.16,86.75,stop,5bc36705fd3af4597828abd81d176d53eee4e7d825cf41751d9ea00e6ab65587
+38c-fastpp,0,260,2966,24275.326,122.14,86.33,stop,a18c190f971c619ee2d903a56c2e58784880d95c22a0b6fa76237d2afd411ffd
+38f,0,260,2970,17728.117,167.47,76.67,stop,ec80362b266330bd297655ca5ac7993aed7228edb928fcb238ab61a40e7231ae

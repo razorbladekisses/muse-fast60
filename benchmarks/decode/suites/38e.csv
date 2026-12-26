@@ -1,0 +1,7 @@
+seed,task,kind,outcome,total,passed,failures,errors,skipped,answer_sha256
+42,lru,unittest,pass,8,8,0,0,0,785c30e896419d75e4212181b745e0934018a7ab1d8373f6b495c6e82ff280e5
+42,toposort,unittest,fail,21,6,0,15,0,94e012422db7230e91b003abdcf7ccc455e0b65b478ac9206557802a207b9fd1
+43,lru,assertions,fail,,,,,,a2dd10f667a0a588aef399627140223120b7d65b62c3e4107a5b2f6cd66c8ce4
+43,toposort,unittest,pass,17,17,0,0,0,c1818ca16e8ecb4b6f24e94ea0c66422226aa6d87dde5ef3c1d144f33e9dd1d6
+44,lru,unittest,pass,8,8,0,0,0,205f04bbc624bd312d67b8236a17eb16ec3adf8b032f668c4bb88d8f5e106db0
+44,toposort,unittest,pass,24,24,0,0,0,3f4ce70057e7257f459de47a66e3e437841fa9698d0df5c252b61567a6a8a735

@@ -1,0 +1,10 @@
+difficulty,case,result,context,prefill,tools,coding,prose
+Easy,Options weekly expiration,Pass,"23,866",523.7,111.9,106.4,63.2
+Easy,Mobile navigation,Pass,"91,331",414.4,99.6,85.8,51.4
+Easy,Portal deep links,Pass,"53,119",486.7,101.5,79.5,57.8
+Medium,Calendar export,Pass,"91,674",382.6,103.6,109.9,48.9
+Medium,Test shutdown,Pass,"122,387",348.0,91.4,92.8,53.5
+Medium,Position freshness,Partial (2/3),"133,199",356.0,94.1,101.1,49.4
+Hard,Listener reconnect,Partial (2/4),"119,849",352.2,98.1,98.4,46.9
+Hard,Concurrent sibling fills,Partial (2/3),"188,620",340.9,94.2,79.2,47.0
+Hard,Late-fill flatten,Partial (2/3),"220,720",352.9,86.5,82.3,47.7

@@ -1,0 +1,7 @@
+prompt,spec_tokens,plain_tokens,same_position,positions,first_difference,proposed,accepted,accepted_matching,prefix_matching,mismatch_positions,accepted_mismatches
+1,96,96,96,96,,98,81,81,96,,
+2,96,96,96,96,,93,81,81,96,,
+3,96,96,24,96,24,281,53,52,93,24 35 64,64
+4,96,96,40,96,41,254,58,57,95,41,41
+5,96,96,2,96,3,220,62,62,93,3 55 63,
+6,96,96,11,96,10,215,62,62,94,10 17,

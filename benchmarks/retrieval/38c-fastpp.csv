@@ -1,0 +1,5 @@
+context,task,cached_tokens,new_tokens,prompt_ms,prefill_tps,generated,decode_ms,decode_tps,draft_tokens,accepted,stop,correct,text_sha256,prefix_sha256,question,expected
+262k,lookup,253952,69,1624.949,42.46287114241739,28,676.102,39.93480273686515,49,20,eos,3,6987cc6c488b343c121c92cebdc6594eccd4cbd450751b4da05c1e45ceab3d5c,39f9f4438308852d9a62690fe15ba309f7662d20e096136aec3406e0b10c33c1,"For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.
+gguf_get_val_i16
+common_speculative_impl_ngram_cache
+ggml_backend_cuda_graph_optimize",ggml/include/gguf.h | common/speculative.cpp | ggml/src/ggml-cuda/ggml-cuda.cu

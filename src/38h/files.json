@@ -1,0 +1,42 @@
+{
+  "base": "eca3ab5ce3e2ea177d9a783b6f03eaa5f12578dc9d13bf8064bf0b013b7be003",
+  "patch": "cd06126d18bc3ac64b841de4c720665075d217da7876f110f0e0719908122711",
+  "before": {
+    "ggml/src/ggml-cuda/fattn.cu": "461d8f5ab697934417a8423aedbd6a78b166b788c734c15fca24bb070dba93b3",
+    "ggml/src/ggml-cuda/fattn.cuh": "ad947b5fdaa9e4c998b9e6758161d1ae2646f3943d6c63e34dfd7333340691dc",
+    "ggml/src/ggml-cuda/ggml-cuda.cu": "db7745f695bcf7489e5d099c262afa45c395ac2c6fa7875dd4eb38ca5add6934",
+    "ggml/src/ggml-cuda/muse-38g-page-policy.h": "bae34b8e089131fcece375480abfc02db534c55bb7c135d0e2f41307972b0017",
+    "ggml/src/ggml-cuda/muse-38g-pages.cuh": "1bf27042c23e69364276108498f339b539c81f67ed3f3ea46706d64141307522",
+    "ggml/src/ggml-cuda/muse-38h-evidence.h": null,
+    "ggml/src/ggml-cuda/muse-38h-probe.cuh": null,
+    "ggml/src/ggml-cuda/muse-38h-salience.h": null,
+    "ggml/src/ggml-cuda/muse-lc.cuh": "be0759577c02168c92b31afd6b0a67ee93e1397259ac8629f68f77a2eb43f1a8",
+    "ggml/src/ggml-cuda/muse-select.cuh": "7c20a1ca02f4ad30a06a5c54e02ed7e6262e53e8c3ef3b83571d2f8f336c65f8",
+    "ggml/src/muse-38h-probe.h": null,
+    "src/llama-context.cpp": "e5eb3d34ad478e2771bc81523ccccffe7efd78795217405e959d8f3ef837325b",
+    "src/llama-context.h": "d9662031cd268ab49c91ef1c28eac1ecb64ed2b2f773777e02d41dc0b148e53e",
+    "src/muse-38h-history.h": null,
+    "src/muse-38h-reader.h": null,
+    "tools/server/muse-38h-edit.h": null,
+    "tools/server/server-context.cpp": "c1fce2bcc82ebd4c4307cf32c259ee523c5ad89afc32f94da2ae87aa829dbfd4"
+  },
+  "after": {
+    "ggml/src/ggml-cuda/fattn.cu": "1d1febb3aef71fed981d3f4238349b1b60039cddd7e1ec2606194821abe4e857",
+    "ggml/src/ggml-cuda/fattn.cuh": "fd0c6e337e1f872e47d577d2f25902709407aa64dcd5d0b48660bf3d8bcfdc9b",
+    "ggml/src/ggml-cuda/ggml-cuda.cu": "e6ab14b20a07c4863540ac30e4297f3d1cbc654ecbd8ac6aa777b3bdf8d28792",
+    "ggml/src/ggml-cuda/muse-38g-page-policy.h": "a1edbf84e717e47a8c5d9c33cac302e2602839381ee9ca84f7dec478308b556e",
+    "ggml/src/ggml-cuda/muse-38g-pages.cuh": "7fbd4352a4c50ff4aafd232aa7418d81d06d8c672970d6999f62fb2fd48af8df",
+    "ggml/src/ggml-cuda/muse-38h-evidence.h": "ae3876f2949ac678aa9a56d94a675c6c24b2511efeb36f6a0472444369c9d7ed",
+    "ggml/src/ggml-cuda/muse-38h-probe.cuh": "f623f6d87dc5a42f026fd02504d58d8bd8030a3e3a58b1b36d5f661b51bcbf9f",
+    "ggml/src/ggml-cuda/muse-38h-salience.h": "2fc11ca6a367b253970fe6a1f9f43bc00be359573e74b9223190b46a90f24080",
+    "ggml/src/ggml-cuda/muse-lc.cuh": "5e6dd74fa694f4a0a6fd1f978413fbc85c9935001782bd77421cacb407e8fa04",
+    "ggml/src/ggml-cuda/muse-select.cuh": "51cd9c80b7f0cc143d43ad7fac591528b6e8a16759de04c40afb2e5289f5bf59",
+    "ggml/src/muse-38h-probe.h": "657236ef1ed08a6ba0eeac1893a1bc6d9bb75494dec2c57361e628749396feb9",
+    "src/llama-context.cpp": "de978ca4d4da8282692a53f94ffaea44a9cfad0cfc9e0670b67be9bac65eea93",
+    "src/llama-context.h": "a9d25d4cbd869ad49bae12b34cd415ca3c10b495179b23360dc3b5a85b047ef9",
+    "src/muse-38h-history.h": "9c566f2231fe6f93e36b1fcfeae0199faf8f48b40d3081f18aa926d8c1f1962f",
+    "src/muse-38h-reader.h": "4d530c4699d302f7b96106079feca849bec72d3445f3c6bf63e8adeb21b6d579",
+    "tools/server/muse-38h-edit.h": "15c299cc5820899a0dbdab49df80e8c9ed4d1180ddb9ac27fb0b72d6a78a5dcd",
+    "tools/server/server-context.cpp": "e63dbd6f8a791810fe468e47bde6735492ea114fa42d16824687ac14819b2bcd"
+  }
+}

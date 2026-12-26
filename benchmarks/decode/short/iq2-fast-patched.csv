@@ -1,0 +1,13 @@
+family,profile,engine,case,output_sha256,cache_n,prompt_n,prompt_ms,predicted_n,predicted_ms,draft_n,draft_n_accepted
+iq2,fast,patched,prose0,088321eb0277639a05ed2131eedaf378df63fccecea3d655b1d234ca6936aac8,0,176,340.407,256,5011.137,654,159
+iq2,fast,patched,python0,8411b7d15a639a3e3f32b23421029601c79ced103e4ff56da4a62fc319f283d8,0,175,335.81,256,3804.368,498,182
+iq2,fast,patched,prefill160-0,b1dcacb8cf80ca79f3e0ed17bd70be5e7a5dca2955f9ca6af968f4e545fef16a,0,2240,3763.9,8,164.068,9,4
+iq2,fast,patched,prefill400-0,b1dcacb8cf80ca79f3e0ed17bd70be5e7a5dca2955f9ca6af968f4e545fef16a,0,5360,8954.082,8,167.075,9,4
+iq2,fast,patched,prose1,2c89ea0b78872fdd57f08ae26883bd2eeafdf40f98b3be8880a5d1ade0aefecf,0,178,356.786,256,5120.34,665,157
+iq2,fast,patched,python1,76ff94dfeef0f9df323f6a9ee577f65e58588924c7e7e648ae3ab68d2a328c47,0,177,340.004,256,3500.123,468,188
+iq2,fast,patched,prefill160-1,b1dcacb8cf80ca79f3e0ed17bd70be5e7a5dca2955f9ca6af968f4e545fef16a,0,2240,3771.753,8,163.913,9,4
+iq2,fast,patched,prefill400-1,b1dcacb8cf80ca79f3e0ed17bd70be5e7a5dca2955f9ca6af968f4e545fef16a,0,5360,8965.155,8,164.709,9,4
+iq2,fast,patched,prose2,5c844eaaf10d905b866aa799442e3a32677dcfe5622f4567987ba4dabfacdfb6,0,176,351.704,256,5153.476,674,156
+iq2,fast,patched,python2,266e2891217c165f2eec6e999f360b88a832ca4bad34105e5f213d6b30231e16,0,177,339.5,256,4086.491,533,177
+iq2,fast,patched,prefill160-2,b1dcacb8cf80ca79f3e0ed17bd70be5e7a5dca2955f9ca6af968f4e545fef16a,0,2240,3779.37,8,108.231,6,5
+iq2,fast,patched,prefill400-2,b1dcacb8cf80ca79f3e0ed17bd70be5e7a5dca2955f9ca6af968f4e545fef16a,0,5360,8994.451,8,165.734,9,4

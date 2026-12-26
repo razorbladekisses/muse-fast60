@@ -1,0 +1,13 @@
+context,task,cached_tokens,new_tokens,prompt_ms,prefill_tps,generated,decode_ms,decode_tps,draft_tokens,accepted,stop,correct,text_sha256,prefix_sha256,question,expected
+262k,lookup,253952,69,1561.848,44.17843477726385,28,693.261,38.94637084734321,49,20,eos,3,6987cc6c488b343c121c92cebdc6594eccd4cbd450751b4da05c1e45ceab3d5c,39f9f4438308852d9a62690fe15ba309f7662d20e096136aec3406e0b10c33c1,"For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.
+gguf_get_val_i16
+common_speculative_impl_ngram_cache
+ggml_backend_cuda_graph_optimize",ggml/include/gguf.h | common/speculative.cpp | ggml/src/ggml-cuda/ggml-cuda.cu
+512k,lookup,516096,61,2420.917,25.197063757245708,29,1178.066,23.76776852909769,56,20,eos,3,ecb99277b4c2bf38c290a22b64b22f98fa270afba349b1200fd0df6c4960359b,d6708db5263b38ac0648dd318ff3bd9a13adab552a3516bfbd9e8f1e6876f69d,"For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.
+prefill_iq2_threads
+normal_commits
+derive_turn_text",ggml/src/ggml-cuda/iq-run.cuh | tools/server/muse-draft.h | tools/server/server-realtime.cpp
+1m,lookup,1040384,64,4135.073,15.477356747994532,30,1659.548,17.474637672426468,63,20,eos,2,0bda08231e869a38dc77a69112f35e9be8bcf10dca7589618690dc1f785070c0,17735a2aedc5861c8e73bbcf8d69f3c7004877ba06ea1853d3fb56ece38bcede,"For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.
+prefill_iq2_threads
+common_grammar
+llama_adapter_loras_ptr",ggml/src/ggml-cuda/iq-run.cuh | common/common.h | src/llama-adapter.h

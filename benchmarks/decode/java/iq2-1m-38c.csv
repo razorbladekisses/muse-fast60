@@ -1,0 +1,2 @@
+cached_tokens,prompt_tokens,output_tokens,decode_ms,decode_tps,draft_acceptance_pct,finish,source_sha256,question
+0,260,3127,25800.103,121.16,86.75,stop,5bc36705fd3af4597828abd81d176d53eee4e7d825cf41751d9ea00e6ab65587,See java-dto-request.json

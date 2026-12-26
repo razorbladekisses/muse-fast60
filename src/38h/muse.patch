@@ -1,0 +1,1706 @@
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index 5b38a616bfb8e64226f0acb1ee4a27320e941150..446ab3376c0916e6cc86d1db39e509337887d1eb 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -924,6 +924,12 @@ void dense_attention_phase(uint64_t request, int64_t remaining, int64_t generate
+ #endif
+ }
+ 
++void dense_attention_scores_38h(uint64_t request, const float * scores, int pages) {
++#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++    if (muse38h::surprise()) muse38h::page_hints.update(request, scores, pages);
++#endif
++}
++
+ // Override just this verifier call after phase setup, before graph dispatch.
+ // Both mapped and resident global attention consult the same thread-local
+ // step. Leave the normal refresh clock and question evidence intact.
+diff --git a/ggml/src/ggml-cuda/fattn.cuh b/ggml/src/ggml-cuda/fattn.cuh
+index 5e64c3d0bb4e6a7d444564384f3defaa1ebb2f9e..bc5509b6a5e0bd22a19e78cb7c26935146c24bc1 100644
+--- a/ggml/src/ggml-cuda/fattn.cuh
++++ b/ggml/src/ggml-cuda/fattn.cuh
+@@ -6,6 +6,7 @@ bool ggml_cuda_flash_attn_ext_supported(int device, const ggml_tensor * dst);
+ 
+ size_t ggml_cuda_flash_attn_ext_get_alloc_size(int device, const ggml_tensor * dst);
+ 
++void dense_attention_scores_38h(uint64_t request, const float * scores, int pages);
+ void dense_attention_phase(uint64_t request, int64_t remaining, int64_t generated, int32_t batch);
+ bool dense_attention_refresh(uint64_t request, int64_t generated, bool full, const int32_t * offsets, int count);
+ void dense_attention_release(const void * start, size_t size);
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 061e8d95e5b22aa3b582cd68af01eaa29026327b..3bba029b5e0a76485d42bea24d95c9c33cb37db0 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -4016,6 +4016,15 @@ static bool muse_lc_live_graph(const ggml_cgraph * graph) {
+         const auto * op = graph->nodes[i];
+         if (op->op != GGML_OP_FLASH_ATTN_EXT) continue;
+         const auto * k = op->src[1];
++        // A captured selector would replay the old request's page IDs.
++        static const bool dynamic_pages = [] {
++            auto on = [](const char * key) {
++                const char * v = std::getenv(key);
++                return v && !strcmp(v, "1");
++            };
++            return on("MUSE_38H") && (on("MUSE_38H_RETAIN") || on("MUSE_38H_SURPRISE"));
++        }();
++        if (dynamic_pages && k && k->ne[1] > dense_attention::settings().threshold) return true;
+         if (enabled && k && k->ne[0] == 128 && k->ne[1] > 65536 && k->ne[2] == 2) return true;
+         if (portable && k && k->ne[1] > dense_attention::settings().threshold && op->src[0]->ne[1] <= 8) return true;
+     }
+@@ -5402,6 +5411,7 @@ static ggml_backend_feature * ggml_backend_cuda_get_features(ggml_backend_reg_t
+ #include "muse-compact.cuh"
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+ #include "muse-branch-copy.cuh"
++#include "muse-38h-probe.cuh"
+ static bool ggml_cuda_muse_tree_visibility(ggml_backend_dev_t dev) {
+     if (!dev || !dev->context || !muse38g::enabled("MUSE_38G_MASKFREE")) return false;
+     const int index = static_cast<ggml_backend_cuda_device_context *>(dev->context)->device;
+@@ -5415,6 +5425,8 @@ static void * ggml_backend_cuda_reg_get_proc_address(ggml_backend_reg_t reg, con
+     if (!strcmp(name,"muse_tree_visibility_v1")) return (void *)ggml_cuda_muse_tree_visibility;
+     if (!strcmp(name,"muse_38g_hidraft_set_request")) return (void *)muse_38g_hidraft_set_request;
+     if (!strcmp(name,"muse_38g_hidraft_evidence")) return (void *)muse_38g_hidraft_evidence;
++    if (!strcmp(name,"muse_38h_probe_submit_v1")) return (void *)muse38h::probe::submit;
++    if (!strcmp(name,"dense_attention_scores_38h_v1")) return (void *)dense_attention_scores_38h;
+     if (!strcmp(name,"dense_attention_phase_v1")) return (void *)dense_attention_phase;
+     if (!strcmp(name,"dense_attention_refresh_v1")) return (void *)dense_attention_refresh;
+     if (!strcmp(name,"muse_lc_dirty_v2")) return (void *)muse_lc_invalidate;
+diff --git a/ggml/src/ggml-cuda/muse-38g-page-policy.h b/ggml/src/ggml-cuda/muse-38g-page-policy.h
+index 5bb56d8045ad09694be96b4c3550ad3694617dec..69c93faa48a2fbbdb663bae4673dff9f9dd1056f 100644
+--- a/ggml/src/ggml-cuda/muse-38g-page-policy.h
++++ b/ggml/src/ggml-cuda/muse-38g-page-policy.h
+@@ -94,7 +94,57 @@ MUSE_PAGE_HD inline void plan_set(int set, int sets, const int * ids, int first,
+     }
+ }
+ 
++// Admit question-supported pages before opportunistic admissions. The
++// selection owns protection, so priorities from earlier requests cannot
++// linger. No active read can be evicted by the same launch.
++MUSE_PAGE_HD inline void plan_evidence_set(int set, int sets, const int * ids, int first, int end,
++        int prefix_end, int recent_begin, int recent_end, dirty_range dirty, const unsigned * priority,
++        int * tags, int * hand, page_move * moves) {
++    int victims[ways];
++    int n_victims = 0;
++    const int offset = set*ways;
++    const int finger = hand[set];
++    for (int i = 0; i < ways; ++i) {
++        const int way = (finger+i)%ways;
++        const int slot = offset+way;
++        int key = tags[slot];
++        if (key >= dirty.begin && key < dirty.end) key = tags[slot] = -1;
++        const int at = key >= 0 && eligible(key, prefix_end, recent_begin, recent_end)
++                ? find_page(ids, first, end, key) : -1;
++        if (at >= 0) moves[at].hit = slot;
++        else victims[n_victims++] = way;
++    }
++
++    int used = 0;
++    for (int stage = 0; stage < 2 && used < n_victims; ++stage) {
++        for (int at = first; at < end && used < n_victims; ++at) {
++            const int key = ids[at];
++            if (key < 0 || key >= max_pages) break;
++            const bool protected_page = priority[key/32] & (1u << (key%32));
++            // Check ownership before reading the per-page move. The other
++            // sets run concurrently and may still be marking their hits.
++            if (hash_page(unsigned(key)) % unsigned(sets) != unsigned(set) ||
++                    protected_page != (stage == 0) || moves[at].hit >= 0 ||
++                    !eligible(key, prefix_end, recent_begin, recent_end)) continue;
++            const int way = victims[used++];
++            moves[at].fill = offset+way;
++            tags[offset+way] = key;
++            hand[set] = (way+1)%ways;
++        }
++    }
++}
++
+ #ifdef __CUDACC__
++static __global__ void plan_evidence_pages(int sets, const int * ids, int start, int stop, int prefix_end,
++        int recent_begin, int recent_end, dirty_range dirty, const unsigned * priority,
++        int * tags, int * hand, page_move * moves) {
++    const int set = threadIdx.x;
++    if (set < sets) {
++        plan_evidence_set(set, sets, ids, start, stop, prefix_end, recent_begin, recent_end,
++            dirty, priority, tags, hand, moves);
++    }
++}
++
+ static __global__ void plan_pages(int sets, const int * ids, int start, int stop, int prefix_end,
+         int recent_begin, int recent_end, dirty_range dirty, int * tags, int * hand, page_move * moves) {
+     const int set = threadIdx.x;
+diff --git a/ggml/src/ggml-cuda/muse-38g-pages.cuh b/ggml/src/ggml-cuda/muse-38g-pages.cuh
+index 68ebe18296f5354926e63d50c6ba2460347a441b..6079374d1056595e73f2efdee6a0188dd57aac70 100644
+--- a/ggml/src/ggml-cuda/muse-38g-pages.cuh
++++ b/ggml/src/ggml-cuda/muse-38g-pages.cuh
+@@ -55,7 +55,7 @@ static std::unordered_map<const void *, bank> banks;
+ static std::unordered_map<const void *, evidence_ring> rings;
+ 
+ static bool pages_enabled() {
+-    static const bool enabled = muse38g::enabled("MUSE_38G_PAGES");
++    static const bool enabled = muse38g::enabled("MUSE_38G_PAGES") || muse38h::retain();
+     return enabled;
+ }
+ 
+@@ -106,7 +106,8 @@ static void create_bank(bank & b, int device, int slots, int pitch, cudaStream_t
+     CUDA_CHECK(cudaEventRecord(b.done, stream));
+     static bool announced = false;
+     if (!announced) {
+-        GGML_LOG_INFO("Muse 38g historical GPU page cache active, %d rows per global layer\n", slots*page_rows);
++        GGML_LOG_INFO("Muse %s historical GPU page cache active, %d rows per global layer\n",
++                muse38h::retain() ? "38h" : "38g", slots*page_rows);
+         announced = true;
+     }
+ }
+@@ -114,8 +115,8 @@ static void create_bank(bank & b, int device, int slots, int pitch, cudaStream_t
+ template<class Gather>
+ static bool with_bank(ggml_backend_cuda_context & ctx, const ggml_tensor * k, const ggml_tensor * v,
+         muse_lc_recent_range hot_k, muse_lc_recent_range hot_v, const int * ids, int start, int stop,
+-        Gather && gather) {
+-    if (!pages_enabled() || muse_lc_reference || start >= stop || !k->view_src || !v->view_src ||
++        Gather && gather, const unsigned * retention = nullptr, bool * validate_hit = nullptr) {
++    if (!pages_enabled() || (muse38h::retain() && !retention) || muse_lc_reference || start >= stop || !k->view_src || !v->view_src ||
+             k->view_src->data != k->data || v->view_src->data != v->data ||
+             k->ne[1] <= 65536 || k->nb[1] != v->nb[1] ||
+             (k->type != GGML_TYPE_Q4_0 && k->type != GGML_TYPE_Q8_0)) return false;
+@@ -128,7 +129,11 @@ static bool with_bank(ggml_backend_cuda_context & ctx, const ggml_tensor * k, co
+     const std::lock_guard<std::mutex> lock(pages_mutex);
+     auto & b = banks[k->data];
+     if (b.device < 0) {
+-        const int budget = muse38g::integer("MUSE_38G_PAGE_ROWS", 8192, 256, 65536)/page_rows;
++        // The 38h bank replaces the 38c frozen bank and uses the same
++        // maximum of 64 pages per layer on the default profile.
++        const int budget = muse38h::retain()
++                ? muse38g::integer("MUSE_38H_RETAIN_ROWS", 16384, 1024, 16384)/page_rows
++                : muse38g::integer("MUSE_38G_PAGE_ROWS", 8192, 256, 65536)/page_rows;
+         const int slots = budget/ways*ways;
+         create_bank(b, ctx.device, slots, pitch, stream);
+         b.values = v->data;
+@@ -139,13 +144,18 @@ static bool with_bank(ggml_backend_cuda_context & ctx, const ggml_tensor * k, co
+     ggml_cuda_pool_alloc<page_move> plan(ctx.pool(), stop);
+     CUDA_CHECK(cudaMemsetAsync(plan.get()+start, -1, size_t(stop-start)*sizeof(page_move), stream));
+     const int sets = b.slots/ways;
+-    plan_pages<<<1, (sets+31)/32*32, 0, stream>>>(
+-        sets, ids, start, stop, prefix_end, recent_begin, recent_end, b.dirty, b.tags, b.hand, plan.get());
++    if (retention) {
++        plan_evidence_pages<<<1, (sets+31)/32*32, 0, stream>>>(sets, ids, start, stop,
++            prefix_end, recent_begin, recent_end, b.dirty, retention, b.tags, b.hand, plan.get());
++    } else {
++        plan_pages<<<1, (sets+31)/32*32, 0, stream>>>(sets, ids, start, stop,
++            prefix_end, recent_begin, recent_end, b.dirty, b.tags, b.hand, plan.get());
++    }
+     CUDA_CHECK(cudaGetLastError());
+     b.dirty = {};
+     gather(plan.get(), bank_view{b.data, b.slots});
+     CUDA_CHECK(cudaEventRecord(b.done, stream));
+-    static const bool validate = muse38g::enabled("MUSE_38G_PAGE_VALIDATE");
++    static const bool validate = muse38g::enabled("MUSE_38G_PAGE_VALIDATE") || muse38h::validate();
+     static bool hit_verified = false;
+     if (validate && !hit_verified) {
+         std::vector<page_move> selected(stop-start);
+@@ -154,7 +164,8 @@ static bool with_bank(ggml_backend_cuda_context & ctx, const ggml_tensor * k, co
+         CUDA_CHECK(cudaStreamSynchronize(stream));
+         const auto hits = std::count_if(selected.begin(), selected.end(), [](page_move move) { return move.hit >= 0; });
+         if (hits) {
+-            GGML_LOG_INFO("Muse 38g historical GPU page cache validation found %d hits\n", int(hits));
++            GGML_LOG_INFO("Muse historical GPU page cache validation found %d hits\n", int(hits));
++            if (validate_hit) *validate_hit = true;
+             hit_verified = true;
+         }
+     }
+diff --git a/ggml/src/ggml-cuda/muse-38h-evidence.h b/ggml/src/ggml-cuda/muse-38h-evidence.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..9fac126e63dd725f9614f1f73ac063ecec36c6e7
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38h-evidence.h
+@@ -0,0 +1,82 @@
++#pragma once
++
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++namespace muse38h {
++
++constexpr int salience_pages = 4096;
++constexpr int surprise_limit = 16;
++
++// Passed by value in the launch. This keeps ranking metadata independent of
++// the lifetime of the server's host score buffer.
++struct surprise_pages {
++    int count = 0;
++    int ids[surprise_limit] = {};
++};
++
++inline bool flag(const char * name) {
++    const char * value = std::getenv(name);
++    return value && std::strcmp(value, "1") == 0;
++}
++
++inline bool validate() {
++    static const bool enabled = flag("MUSE_38H") && flag("MUSE_38H_VALIDATE");
++    return enabled;
++}
++
++inline bool retain() {
++    static const bool enabled = flag("MUSE_38H") && flag("MUSE_38H_RETAIN");
++    return enabled;
++}
++
++inline bool surprise() {
++    static const bool enabled = flag("MUSE_38H") && flag("MUSE_38H_SURPRISE");
++    return enabled;
++}
++
++struct document_salience {
++    struct entry {
++        float score;
++        int page;
++    };
++    uint64_t request = 0;
++    std::array<entry, salience_pages> ranked;
++    int count = 0;
++
++    void update(uint64_t id, const float * scores, int pages) {
++        request = id;
++        count = 0;
++        if (!id || !scores || pages <= 0 || pages > salience_pages) return;
++        for (int i = 0; i < pages; ++i) {
++            float score = scores[i];
++            if (std::isfinite(score) && score > 0.0f) {
++                ranked[count++] = { std::min(score, 1.0f), i };
++            }
++        }
++        std::sort(ranked.begin(), ranked.begin() + count, [](const entry & a, const entry & b) {
++            return a.score != b.score ? a.score > b.score : a.page < b.page;
++        });
++    }
++
++    surprise_pages select(uint64_t id, int begin, int end, int historical, int reserved) const {
++        surprise_pages selected;
++        if (!id || id != request || begin < 0 || begin >= end || end > salience_pages) return selected;
++        // Preserve the evidence reservation and leave the rest for the
++        // current query. The surprise quota takes at most 1/8 of history.
++        const int budget = std::min({surprise_limit, historical/8, historical - reserved - 1});
++        for (int i = 0; i < count && selected.count < budget; ++i) {
++            int page = ranked[i].page;
++            if (begin <= page && page < end) selected.ids[selected.count++] = page;
++        }
++        return selected;
++    }
++};
++
++inline thread_local document_salience page_hints;
++
++} // namespace muse38h
+diff --git a/ggml/src/ggml-cuda/muse-38h-probe.cuh b/ggml/src/ggml-cuda/muse-38h-probe.cuh
+new file mode 100644
+index 0000000000000000000000000000000000000000..70222ec3d32cd3f2570253e86539a4f1654fa2ca
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38h-probe.cuh
+@@ -0,0 +1,229 @@
++#pragma once
++
++#include "../muse-38h-probe.h"
++
++#include <new>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++
++namespace muse38h::probe {
++constexpr int queue_depth = 16;
++constexpr int tiles = 96;
++constexpr int threads = 256;
++
++static __global__ void reduce_vocab(const float * logits, int n_vocab, partial * scratch) {
++    const float * row = logits + size_t(blockIdx.y)*n_vocab;
++    partial sum = empty();
++    for (int i = int(blockIdx.x)*threads + int(threadIdx.x); i < n_vocab; i += tiles*threads) {
++        add(sum, row[i]);
++    }
++
++    __shared__ partial sums[threads];
++    sums[threadIdx.x] = sum;
++    for (int offset = threads/2; offset > 0; offset /= 2) {
++        __syncthreads();
++        if (threadIdx.x < offset) sums[threadIdx.x] = merge(sums[threadIdx.x], sums[threadIdx.x + offset]);
++    }
++    if (threadIdx.x == 0) {
++        scratch[blockIdx.y*tiles + blockIdx.x] = sums[0];
++    }
++}
++
++struct descriptors {
++    input rows[maximum_samples];
++};
++
++static __global__ void finish_vocab(const float * logits, int n_vocab, descriptors ids,
++        const partial * scratch, result * out) {
++    constexpr int width = 128;
++    const int row = int(blockIdx.x);
++    __shared__ partial sums[width];
++    sums[threadIdx.x] = threadIdx.x < tiles ? scratch[row*tiles + threadIdx.x] : empty();
++    for (int offset = width/2; offset > 0; offset /= 2) {
++        __syncthreads();
++        if (threadIdx.x < offset) sums[threadIdx.x] = merge(sums[threadIdx.x], sums[threadIdx.x + offset]);
++    }
++    if (threadIdx.x == 0) {
++        const partial all = sums[0];
++        const input sample = ids.rows[row];
++        const bool valid = sample.position >= 0 && sample.token >= 0 && sample.token < n_vocab;
++        const float actual = valid ? logits[size_t(row)*n_vocab + sample.token] : NAN;
++        out[row] = normalize(sample, all, actual);
++    }
++}
++
++struct queued {
++    cudaEvent_t finished = nullptr;
++    int count = 0;
++    int read = 0;
++};
++
++struct storage {
++    int device = -1;
++    cudaStream_t stream = nullptr;
++    partial * scratch = nullptr;
++    result * device_result = nullptr;
++    result * host_result = nullptr;
++    queued entries[queue_depth];
++    int head = 0;
++    int live = 0;
++};
++
++struct device_scope {
++    int previous = -1;
++    int current;
++    explicit device_scope(int device) : current(device) {
++        CUDA_CHECK(cudaGetDevice(&previous));
++        if (previous != current) ggml_cuda_set_device(current);
++    }
++    ~device_scope() {
++        if (previous != current) ggml_cuda_set_device(previous);
++    }
++};
++
++static void destroy(state & handle) {
++    auto * object = static_cast<storage *>(handle.impl);
++    if (!object) return;
++    const device_scope device(object->device);
++    // The last event orders every earlier copy on this stream. In the empty
++    // queue all events have already been observed by reap().
++    if (object->live > 0) {
++        const int tail = (object->head + object->live - 1)%queue_depth;
++        CUDA_CHECK(cudaEventSynchronize(object->entries[tail].finished));
++    }
++    for (auto & entry : object->entries) {
++        if (entry.finished) CUDA_CHECK(cudaEventDestroy(entry.finished));
++    }
++    if (object->scratch) CUDA_CHECK(cudaFree(object->scratch));
++    if (object->device_result) CUDA_CHECK(cudaFree(object->device_result));
++    if (object->host_result) CUDA_CHECK(cudaFreeHost(object->host_result));
++    delete object;
++    handle = {};
++}
++
++static int reap(state & handle, result * out, int capacity, bool drain) {
++    auto * object = static_cast<storage *>(handle.impl);
++    if (!object || !out || capacity <= 0 || object->live == 0) return 0;
++    const device_scope device(object->device);
++    int written = 0;
++    while (written < capacity && object->live > 0) {
++        auto & entry = object->entries[object->head];
++        const auto status = drain ? cudaEventSynchronize(entry.finished) : cudaEventQuery(entry.finished);
++        if (status == cudaErrorNotReady) break;
++        CUDA_CHECK(status);
++        const result * rows = object->host_result + object->head*maximum_samples;
++        while (written < capacity && entry.read < entry.count) {
++            out[written++] = rows[entry.read++];
++        }
++        if (entry.read == entry.count) {
++            object->head = (object->head + 1)%queue_depth;
++            --object->live;
++        }
++    }
++    return written;
++}
++
++static bool prepare(state & handle, int device, cudaStream_t stream) {
++    if (handle.failed) return false;
++    if (handle.impl) {
++        const auto & object = *static_cast<storage *>(handle.impl);
++        return object.device == device && object.stream == stream;
++    }
++    auto * object = new (std::nothrow) storage;
++    if (!object) {
++        handle.failed = true;
++        return false;
++    }
++    object->device = device;
++    object->stream = stream;
++    handle.impl = object;
++    cudaError_t status = cudaMalloc(&object->scratch, maximum_samples*tiles*sizeof(partial));
++    if (status == cudaSuccess) status = cudaMalloc(&object->device_result, maximum_samples*sizeof(result));
++    if (status == cudaSuccess) status = cudaMallocHost(&object->host_result, queue_depth*maximum_samples*sizeof(result));
++    for (auto & entry : object->entries) {
++        if (status != cudaSuccess) break;
++        status = cudaEventCreateWithFlags(&entry.finished, cudaEventDisableTiming);
++    }
++    if (status != cudaSuccess) {
++        if (status != cudaErrorMemoryAllocation) CUDA_CHECK(status);
++        (void) cudaGetLastError();
++        destroy(handle);
++        handle.failed = true;
++        return false;
++    }
++    handle.reap = reap;
++    handle.destroy = destroy;
++    return true;
++}
++
++static bool submit(state & handle, ggml_backend * backend, const ggml_tensor * logits,
++        const input * samples, int count) {
++    handle.full = false;
++    if (handle.failed || !backend || !ggml_backend_is_cuda(backend) || !logits || !logits->data || !samples ||
++            count < 1 || count > maximum_samples || logits->type != GGML_TYPE_F32 ||
++            logits->ne[0] < 2 || logits->ne[0] > (1 << 20) || logits->ne[1] != count ||
++            logits->ne[2] != 1 || logits->ne[3] != 1 || !ggml_is_contiguous(logits)) return false;
++
++    auto & ctx = *static_cast<ggml_backend_cuda_context *>(backend->context);
++    const auto buf = logits->view_src ? logits->view_src->buffer : logits->buffer;
++    if (!buf || buf->buft != ggml_backend_cuda_buffer_type(ctx.device)) return false;
++    const device_scope device(ctx.device);
++    const auto stream = ctx.stream();
++    if (!prepare(handle, ctx.device, stream)) return false;
++    auto & object = *static_cast<storage *>(handle.impl);
++    if (object.live == queue_depth) {
++        handle.full = true;
++        return false;
++    }
++
++    descriptors ids{};
++    for (int i = 0; i < count; ++i) ids.rows[i] = samples[i];
++    const auto * data = static_cast<const float *>(logits->data);
++    const int n_vocab = int(logits->ne[0]);
++    reduce_vocab<<<dim3(tiles, count), threads, 0, stream>>>(data, n_vocab, object.scratch);
++    finish_vocab<<<count, 128, 0, stream>>>(data, n_vocab, ids, object.scratch, object.device_result);
++    CUDA_CHECK(cudaGetLastError());
++
++    // Opt-in correctness diagnostic. No dense readback or host sync on
++    // the normal path. Check a live row against a separate FP64 reference.
++    static const bool validate = [] {
++        const auto * flag = std::getenv("MUSE_38H_VALIDATE");
++        return flag && !std::strcmp(flag, "1");
++    }();
++    static thread_local bool checked = false;
++    if (validate && !checked) {
++        std::vector<float> row(n_vocab);
++        result got{};
++        CUDA_CHECK(cudaMemcpyAsync(row.data(), data, row.size()*sizeof(float), cudaMemcpyDeviceToHost, stream));
++        CUDA_CHECK(cudaMemcpyAsync(&got, object.device_result, sizeof(result), cudaMemcpyDeviceToHost, stream));
++        CUDA_CHECK(cudaStreamSynchronize(stream));
++        double best = -INFINITY, runner = -INFINITY;
++        for (double x : row) {
++            if (x > best) {
++                runner = best;
++                best = x;
++            } else if (x > runner) runner = x;
++        }
++        double sum = 0;
++        for (double x : row) sum += std::exp(x - best);
++        const double norm = std::log(sum);
++        GGML_ASSERT(samples[0].token >= 0 && samples[0].token < n_vocab);
++        GGML_ASSERT(got.sample.token == samples[0].token && got.sample.position == samples[0].position);
++        GGML_ASSERT(std::abs(got.actual_logp - (row[samples[0].token] - best - norm)) < 1e-3);
++        GGML_ASSERT(std::abs(got.best_logp + norm) < 1e-3);
++        GGML_ASSERT(std::abs(got.second_logp - (runner - best - norm)) < 1e-3);
++        GGML_LOG_INFO("Muse 38h sampled log probabilities verified against FP64\n");
++        checked = true;
++    }
++    const int slot = (object.head + object.live)%queue_depth;
++    auto & entry = object.entries[slot];
++    CUDA_CHECK(cudaMemcpyAsync(object.host_result + slot*maximum_samples,
++                object.device_result, count*sizeof(result), cudaMemcpyDeviceToHost, stream));
++    CUDA_CHECK(cudaEventRecord(entry.finished, stream));
++    entry.count = count;
++    entry.read = 0;
++    ++object.live;
++    return true;
++}
++} // namespace muse38h::probe
+diff --git a/ggml/src/ggml-cuda/muse-38h-salience.h b/ggml/src/ggml-cuda/muse-38h-salience.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a08455fbfd163a8db7a2e0d0f41f4ebe7eade864
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38h-salience.h
+@@ -0,0 +1,126 @@
++#pragma once
++
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstdint>
++#include <limits>
++
++namespace muse38h::salience {
++
++// Natural log probabilities from one raw target-model distribution. The
++// caller aligns each distribution with the next committed input token.
++struct observation {
++    float actual_logp = std::numeric_limits<float>::quiet_NaN();
++    float best_logp = std::numeric_limits<float>::quiet_NaN();
++    float second_logp = std::numeric_limits<float>::quiet_NaN();
++};
++
++class detector {
++public:
++    void reset() {
++        *this = {};
++    }
++
++    // Returns a page-ranking signal in [0, 1]. Missing probabilities and
++    // duplicate or backward positions leave the detector unchanged.
++    float observe(int64_t position, int32_t token, const observation & obs) {
++        constexpr float tolerance = 0.001f;
++        if (position <= last_position || token < 0 ||
++                !std::isfinite(obs.actual_logp) || !std::isfinite(obs.best_logp) ||
++                !std::isfinite(obs.second_logp) || obs.best_logp > 0.0f ||
++                obs.actual_logp > obs.best_logp + tolerance ||
++                obs.second_logp > obs.best_logp) {
++            return 0.0f;
++        }
++        const float best = std::exp(obs.best_logp);
++        const float second = std::exp(obs.second_logp);
++        const float top_mass = best + second;
++        const bool outside_top_two = obs.actual_logp < obs.second_logp - tolerance;
++        if (top_mass > 1.0f + tolerance ||
++                (outside_top_two && top_mass + std::exp(obs.actual_logp) > 1.0f + tolerance) ||
++                (obs.actual_logp > obs.second_logp + tolerance &&
++                 obs.actual_logp < obs.best_logp - tolerance)) {
++            return 0.0f;
++        }
++
++        // Distant restored samples cannot serve as a local baseline. The
++        // token distance also makes interleaved observation strides safe.
++        if (last_position >= 0 && position - last_position > 4096) {
++            reset();
++        }
++        const float distance = last_position < 0 ? 1.0f :
++                float((std::min)(position - last_position, int64_t{128}));
++        last_position = position;
++
++        const float surprisal = std::clamp(-obs.actual_logp, 0.0f, 24.0f);
++        const float confidence = ramp(best, 0.015f, 0.20f);
++        const float excess = confidence * (std::max)(local.excess(surprisal), document.excess(surprisal));
++
++        // Consider a fork only when the observed token is among the two
++        // leading choices (or tied). Both choices must have meaningful mass.
++        const float fork = outside_top_two ? 0.0f :
++                ramp(top_mass, 0.25f, 0.8f) * ramp(second, 0.05f, 0.50f);
++        // A confident prediction contradicted by the input is informative
++        // even when the two largest probabilities are far apart.
++        const float violation = ramp(best, 0.55f, 0.96f) *
++                ramp(obs.best_logp - obs.actual_logp, 2.0f, 10.0f);
++        const float score = (std::max)({excess, fork, violation});
++
++        // Diffuse distributions provide little evidence for calibrating the
++        // baseline. Bound the impact of even a confident outlier.
++        const float weight = distance * (0.125f + 0.875f * confidence);
++        local.update(surprisal, weight, 128.0f);
++        document.update(surprisal, weight, 2048.0f);
++
++        // Suppress dense repeats using a small, fixed-size cache. A collision
++        // replaces its entry and can only remove a repetition penalty.
++        const uint32_t bucket = (uint32_t(token) * 2654435761u) >> 25;
++        repetition & hit = repetitions[bucket];
++        if (hit.token == token && position - hit.position <= 1024) {
++            hit.count = (std::min)(hit.count + 1, 8);
++        } else {
++            hit = {position, token, 0};
++        }
++        hit.position = position;
++        return score / (1.0f + 0.5f * float(hit.count));
++    }
++
++private:
++    static float ramp(float value, float low, float high) {
++        return std::clamp((value - low) / (high - low), 0.0f, 1.0f);
++    }
++
++    struct baseline {
++        // Modest prior keeps the opening tokens observable without treating
++        // the first token as representative of the whole document.
++        float center = 4.0f;
++        float deviation = 1.5f;
++
++        float excess(float value) const {
++            const float scale = (std::max)(0.75f, deviation);
++            return ramp(value - center, 1.25f * scale, 1.25f * scale + 5.0f);
++        }
++
++        void update(float value, float weight, float horizon) {
++            const float alpha = weight / (horizon + weight);
++            const float bound = (std::max)(2.0f, 3.0f * deviation);
++            const float error = std::clamp(value - center, -bound, bound);
++            center += alpha * error;
++            deviation += alpha * (std::abs(error) - deviation);
++        }
++    };
++
++    struct repetition {
++        int64_t position = -1;
++        int32_t token = -1;
++        int count = 0;
++    };
++
++    int64_t last_position = -1;
++    baseline local;
++    baseline document;
++    std::array<repetition, 128> repetitions{};
++};
++
++} // namespace muse38h::salience
+diff --git a/ggml/src/ggml-cuda/muse-lc.cuh b/ggml/src/ggml-cuda/muse-lc.cuh
+index 9c3a3dea17b0ea716f6a60b30822f649095cd3d8..7ce1c5265bceace6922aaa24be3d0135e996b23f 100644
+--- a/ggml/src/ggml-cuda/muse-lc.cuh
++++ b/ggml/src/ggml-cuda/muse-lc.cuh
+@@ -88,7 +88,8 @@ static __global__ void gather(const char * k, const char * v, char * out,
+ 
+ static bool gather_historical(ggml_backend_cuda_context & ctx, const ggml_tensor * k, const ggml_tensor * v,
+         char * packed, muse_lc_recent_range hot_k, muse_lc_recent_range hot_v, const int * ids,
+-        int start, int stop, int rows, int pitch, dense_attention::bank stored) {
++        int start, int stop, int rows, int pitch, dense_attention::bank stored, const unsigned * retention,
++        bool * validate_hit) {
+     return muse_lc_pages::with_bank(ctx, k, v, hot_k, hot_v, ids, start, stop,
+             [&](const muse_lc_pages::page_move * plan, muse_lc_pages::bank_view cached) {
+             const auto stream = ctx.stream();
+@@ -103,7 +104,7 @@ static bool gather_historical(ggml_backend_cuda_context & ctx, const ggml_tensor
+                     hot_k, hot_v, ids, start, rows, pitch, {}, plan, cached);
+             }
+             CUDA_CHECK(cudaGetLastError());
+-            });
++            }, retention, validate_hit);
+ }
+ 
+ static __global__ void gather_mask(const half * src, half * dst, const int * ids, int stride) {
+@@ -165,6 +166,10 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     auto * packed_mask = reinterpret_cast<half *>(packed + 2*size_t(rows)*pitch);
+     GGML_ASSERT(2*size_t(rows)*(pitch + nq) <= extra(dst));
+     ggml_cuda_pool_alloc<int> chosen(ctx.pool(), keep/page);
++    ggml_cuda_pool_alloc<unsigned> priority(ctx.pool());
++    auto * retention = question.mass && muse38h::retain() ? priority.alloc(muse_select::max_pages/32) : nullptr;
++    const auto surprise_request = !muse_lc_reference && muse38h::surprise() ?
++            dense_attention::current.request : uint64_t(0);
+     const auto main = ctx.stream();
+     const auto hot_k = muse_lc_recent_view(src_k);
+     const auto hot_v = muse_lc_recent_view(src_v);
+@@ -190,7 +195,7 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     }
+     const int protect = question.mass ? (keep - recent - sinks)/page*dense_attention::settings().reserve/100 : 0;
+     if (!muse_lc_select(ctx, dst, page, keep/page, recent/page, sinks/page, chosen.get(),
+-                question.mass, question.pages, protect)) {
++                question.mass, question.pages, protect, -1, 1.0f, surprise_request, retention)) {
+         if (pipe.copy) CUDA_CHECK(cudaStreamWaitEvent(main, pipe.ready, 0));
+         return false;
+     }
+@@ -211,7 +216,9 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     const auto * kdata = static_cast<const char *>(src_k->data);
+     const auto * vdata = static_cast<const char *>(src_v->data);
+     const dim3 blocks((stop - start)*(pitch/16), 2);
+-    if (!gather_historical(ctx, src_k, src_v, packed, hot_k, hot_v, ids, start, stop, rows, pitch, question.stored)) {
++    bool validate_hit = false;
++    if (!gather_historical(ctx, src_k, src_v, packed, hot_k, hot_v, ids, start, stop, rows, pitch,
++                          question.stored, retention, &validate_hit)) {
+         if (question.stored.kv) {
+             gather<true><<<blocks, page, 0, main>>>(
+                 kdata, vdata, packed, hot_k, hot_v, ids, start, rows, pitch, question.stored);
+@@ -225,13 +232,15 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     CUDA_CHECK(cudaGetLastError());
+     if (pipe.copy) CUDA_CHECK(cudaStreamWaitEvent(main, pipe.ready, 0));
+ 
+-    if (question.mass && !question.stored.kv && !cpu) {
++    if (question.mass && !question.stored.kv && !cpu && !muse38h::retain()) {
+         dense_attention::populate(ctx, dst, rows, recent, packed, ids);
+     }
+-    if (validation() && !muse_lc_reference) {
++    if ((validation() || muse38h::validate()) && !muse_lc_reference) {
+         static thread_local bool checked[6] = {};
+-        const int bucket = (question.stored.kv ? 3 : 0) + (nq > 8 ? 0 : nq == 8 ? 1 : 2);
+-        if (!checked[bucket]) {
++        const int bucket = ((question.stored.kv || retention) ? 3 : 0) + (nq > 8 ? 0 : nq == 8 ? 1 : 2);
++        // The first gather at a width can be a cold miss. Recheck the
++        // actual bytes when the first cache hit arrives at the same width.
++        if (!checked[bucket] || validate_hit) {
+             std::vector<int> index(keep/page);
+             std::vector<char> copy(size_t(2)*rows*pitch);
+             std::vector<uint16_t> mask(size_t(nq)*rows);
+diff --git a/ggml/src/ggml-cuda/muse-select.cuh b/ggml/src/ggml-cuda/muse-select.cuh
+index e1c82bbf5010a1531a5a081cd980c0645a969ecd..59c7a3527b87e6932aab7f957182b3e1b5ea65eb 100644
+--- a/ggml/src/ggml-cuda/muse-select.cuh
++++ b/ggml/src/ggml-cuda/muse-select.cuh
+@@ -2,6 +2,7 @@
+ 
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+ 
++#include "muse-38h-evidence.h"
+ #include <cub/block/block_radix_sort.cuh>
+ #include <cub/block/block_reduce.cuh>
+ #include <cub/block/block_scan.cuh>
+@@ -294,7 +295,8 @@ template<int items, bool use_evidence = false, bool adaptive_heads = false>
+ static __global__ void select_sorted(const uint64_t * scores, int32_t * out, int n_pages, int take,
+         const uint64_t * novelty, int reserve, const unsigned * inherited, unsigned * exported,
+         const float * evidence = nullptr, int evidence_stop = 0, int sinks = 0,
+-        float target_mass = 1.0f, float qk_scale = 1.0f, float logit_softcap = 0.0f) {
++        float target_mass = 1.0f, float qk_scale = 1.0f, float logit_softcap = 0.0f,
++        muse38h::surprise_pages surprise = {}, unsigned * retention = nullptr) {
+     constexpr int threads = 256;
+     using sort_t = cub::BlockRadixSort<uint64_t, threads, items>;
+     using scan_t = cub::BlockScan<int, threads>;
+@@ -337,17 +339,27 @@ static __global__ void select_sorted(const uint64_t * scores, int32_t * out, int
+                 atomicOr(&flags[page/32], 1u << (page%32));
+             }
+         }
++    }
++    if (use_evidence || novelty) __syncthreads();
++    if (surprise.count) {
++        if (exported && threadIdx.x < threads*items/32) exported[threadIdx.x] = flags[threadIdx.x];
++        __syncthreads();
++        if (threadIdx.x < surprise.count) {
++            const int page = surprise.ids[threadIdx.x];
++            atomicOr(&flags[page/32], 1u << (page%32));
++        }
+         __syncthreads();
+     }
+ #pragma unroll
+     for (int i = 0; i < items; ++i) {
+         const int page = threadIdx.x*items + i;
+-        const bool pinned = reserve && (flags[page/32] & (1u << (page%32)));
++        const bool pinned = (reserve || surprise.count) && (flags[page/32] & (1u << (page%32)));
+         keys[i] = pinned ? (uint64_t(0xffffffffu) << 32) | uint32_t(page) : (page < n_pages ? scores[page] : 0);
+     }
+     __syncthreads();
+     if (threadIdx.x < threads*items/32) {
+-        if (exported) exported[threadIdx.x] = flags[threadIdx.x];
++        if (exported && !surprise.count) exported[threadIdx.x] = flags[threadIdx.x];
++        if (retention) retention[threadIdx.x] = flags[threadIdx.x];
+         flags[threadIdx.x] = 0;
+     }
+     __syncthreads();
+@@ -434,7 +446,8 @@ static void muse_lc_select_free(const void * start, size_t size) {
+ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+         int page_rows, int take, int recent, int sinks, int32_t * out,
+         const float * evidence = nullptr, int evidence_pages = 0, int evidence_reserve = 0,
+-        int kv_group = -1, float target_mass = 1.0f) {
++        int kv_group = -1, float target_mass = 1.0f, uint64_t surprise_request = 0,
++        unsigned * retention = nullptr) {
+     using namespace muse_select;
+     const auto * q = dst->src[0];
+     const auto * k = dst->src[1];
+@@ -528,6 +541,16 @@ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+     const int protected_pages = evidence && evidence_stop > sinks ?
+             std::clamp(evidence_reserve, 0, std::max(0, take - sinks - recent - 1)) : 0;
+     const int reserve = protected_pages ? protected_pages : std::min(unusual, (take - sinks - recent)/2);
++    const auto surprise = surprise_request && page_rows == 256 ?
++            muse38h::page_hints.select(surprise_request, sinks, pages - recent, take - sinks - recent, reserve) :
++            muse38h::surprise_pages{};
++    if (surprise.count) {
++        static const bool noted = [=] {
++            GGML_LOG_INFO("Muse 38h surprise-guided selection active, %d pages in the existing budget\n", surprise.count);
++            return true;
++        }();
++        GGML_UNUSED(noted);
++    }
+     static const bool share = std::getenv("MUSE_LC_SHARE") && std::atoi(std::getenv("MUSE_LC_SHARE")) == 1;
+     const unsigned * inherited = nullptr;
+     unsigned * exported = nullptr;
+@@ -591,7 +614,7 @@ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+         const auto choose = [&](auto block_items, auto use_evidence) {
+             select_sorted<decltype(block_items)::value, decltype(use_evidence)::value, true><<<1, 256, 0, stream>>>(
+                     scores.get(), out, pages, take, novelty, reserve, inherited, exported, evidence, evidence_stop, sinks,
+-                    target_mass, qk_scale, logit_softcap);
++                    target_mass, qk_scale, logit_softcap, surprise, retention);
+         };
+         const auto dispatch = [&](auto use_evidence) {
+             if (pages <= 1024) choose(std::integral_constant<int, 4>{}, use_evidence);
+@@ -603,13 +626,16 @@ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+     } else if (protected_pages) {
+         if (pages <= 1024) {
+             select_sorted<4, true><<<1, 256, 0, stream>>>(
+-                    scores.get(), out, pages, take, nullptr, reserve, nullptr, nullptr, evidence, evidence_stop, sinks);
++                    scores.get(), out, pages, take, nullptr, reserve, nullptr, nullptr, evidence, evidence_stop, sinks,
++                    1.0f, 1.0f, 0.0f, surprise, retention);
+         } else if (pages <= 2048) {
+             select_sorted<8, true><<<1, 256, 0, stream>>>(
+-                    scores.get(), out, pages, take, nullptr, reserve, nullptr, nullptr, evidence, evidence_stop, sinks);
++                    scores.get(), out, pages, take, nullptr, reserve, nullptr, nullptr, evidence, evidence_stop, sinks,
++                    1.0f, 1.0f, 0.0f, surprise, retention);
+         } else {
+             select_sorted<16, true><<<1, 256, 0, stream>>>(
+-                    scores.get(), out, pages, take, nullptr, reserve, nullptr, nullptr, evidence, evidence_stop, sinks);
++                    scores.get(), out, pages, take, nullptr, reserve, nullptr, nullptr, evidence, evidence_stop, sinks,
++                    1.0f, 1.0f, 0.0f, surprise, retention);
+         }
+         static const bool noted_evidence = [=] {
+             GGML_LOG_INFO("Muse LC question evidence active, reserving up to %d of %d pages\n",
+@@ -618,13 +644,34 @@ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+         }();
+         GGML_UNUSED(noted_evidence);
+     } else if (pages <= 1024) {
+-        select_sorted<4><<<1, 256, 0, stream>>>(scores.get(), out, pages, take, novelty, reserve, inherited, exported);
++        select_sorted<4><<<1, 256, 0, stream>>>(scores.get(), out, pages, take, novelty, reserve, inherited, exported,
++                nullptr, 0, 0, 1.0f, 1.0f, 0.0f, surprise, retention);
+     } else if (pages <= 2048) {
+-        select_sorted<8><<<1, 256, 0, stream>>>(scores.get(), out, pages, take, novelty, reserve, inherited, exported);
++        select_sorted<8><<<1, 256, 0, stream>>>(scores.get(), out, pages, take, novelty, reserve, inherited, exported,
++                nullptr, 0, 0, 1.0f, 1.0f, 0.0f, surprise, retention);
+     } else {
+-        select_sorted<16><<<1, 256, 0, stream>>>(scores.get(), out, pages, take, novelty, reserve, inherited, exported);
++        select_sorted<16><<<1, 256, 0, stream>>>(scores.get(), out, pages, take, novelty, reserve, inherited, exported,
++                nullptr, 0, 0, 1.0f, 1.0f, 0.0f, surprise, retention);
+     }
+     CUDA_CHECK(cudaGetLastError());
++    if (surprise.count && muse38h::validate()) {
++        // Check both prefill and evidence-guided decode, including the
++        // interaction between the two reservations in the GPU radix sort.
++        static thread_local bool checked[2] = {};
++        const int mode = evidence != nullptr;
++        if (!checked[mode]) {
++            std::vector<int32_t> ids(take);
++            CUDA_CHECK(cudaMemcpyAsync(ids.data(), out, ids.size()*sizeof(int32_t), cudaMemcpyDeviceToHost, stream));
++            CUDA_CHECK(cudaStreamSynchronize(stream));
++            GGML_ASSERT(std::is_sorted(ids.begin(), ids.end()));
++            for (int i = 0; i < surprise.count; ++i) {
++                GGML_ASSERT(std::binary_search(ids.begin(), ids.end(), surprise.ids[i]));
++            }
++            GGML_LOG_INFO("Muse 38h verified %d surprise pages during %s\n",
++                    surprise.count, mode ? "decode" : "prefill");
++            checked[mode] = true;
++        }
++    }
+     if (inherited) CUDA_CHECK(cudaEventRecord(primary->done, stream));
+     CUDA_CHECK(cudaEventRecord(entry->done, stream));
+ 
+diff --git a/ggml/src/muse-38h-probe.h b/ggml/src/muse-38h-probe.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2928c40e7a3fdac3d9faa56ba2c01e9f08ca8fea
+--- /dev/null
++++ b/ggml/src/muse-38h-probe.h
+@@ -0,0 +1,100 @@
++#pragma once
++
++#include <cfloat>
++#include <cmath>
++#include <cstdint>
++
++struct ggml_backend;
++struct ggml_tensor;
++
++namespace muse38h::probe {
++inline constexpr int maximum_samples = 8;
++
++struct input {
++    int32_t position;
++    int32_t token;
++};
++
++struct result {
++    input sample;
++    float actual_logp;
++    float best_logp;
++    float second_logp;
++};
++
++// Used by the CUDA kernels and standalone CPU correctness tests.
++#if defined(__CUDACC__)
++#define MUSE_38H_HOST_DEVICE __host__ __device__
++#else
++#define MUSE_38H_HOST_DEVICE
++#endif
++
++struct partial {
++    float best;
++    float second;
++    float sum;
++    bool invalid;
++};
++
++MUSE_38H_HOST_DEVICE inline partial empty() {
++    return { -INFINITY, -INFINITY, 0.f, false };
++}
++
++// sum is stored relative to the largest logit in this partial reduction.
++// Keeping two maxima with multiplicity preserves exact ties for the fork score.
++MUSE_38H_HOST_DEVICE inline partial merge(partial a, partial b) {
++    const bool invalid = a.invalid || b.invalid;
++    if (a.best < b.best) {
++        const partial swap = a;
++        a = b;
++        b = swap;
++    }
++    a.invalid = invalid;
++    if (b.sum != 0.f) {
++        a.sum = fmaf(b.sum, expf(b.best - a.best), a.sum);
++        a.second = fmaxf(a.second, b.best);
++    }
++    return a;
++}
++
++MUSE_38H_HOST_DEVICE inline void add(partial & a, float x) {
++    if (!(x >= -FLT_MAX && x <= FLT_MAX)) {
++        a.invalid = true;
++        return;
++    }
++    if (x > a.best) {
++        a.sum = fmaf(a.sum, expf(a.best - x), 1.f);
++        a.second = a.best;
++        a.best = x;
++    } else {
++        a.sum += expf(x - a.best);
++        a.second = fmaxf(a.second, x);
++    }
++}
++
++MUSE_38H_HOST_DEVICE inline result normalize(input sample, const partial & all, float actual) {
++    if (all.invalid || all.sum <= 0.f || !(actual >= -FLT_MAX && actual <= FLT_MAX)) {
++        return { sample, NAN, NAN, NAN };
++    }
++    const float log_sum = logf(all.sum);
++    return { sample, (actual - all.best) - log_sum, -log_sum, (all.second - all.best) - log_sum };
++}
++
++#undef MUSE_38H_HOST_DEVICE
++
++struct state;
++
++// A submission takes its own copy of the sample descriptors. The backend
++// borrows the logit tensor until its stream reaches the reduction.
++using submit_fn = bool (*)(state &, ggml_backend *, const ggml_tensor *, const input *, int);
++using reap_fn = int (*)(state &, result *, int capacity, bool drain);
++using destroy_fn = void (*)(state &);
++
++struct state {
++    void * impl = nullptr;
++    reap_fn reap = nullptr;
++    destroy_fn destroy = nullptr;
++    bool failed = false;
++    bool full = false;
++};
++} // namespace muse38h::probe
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index a75acee004c803c624cb1da87372bbbf5e6e3132..e381e1c24e95641933dbcfc429f3988b29d386d9 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -2,6 +2,7 @@
+ #include "muse-38g.h"
+ #include "muse-38g-prefill.h"
+ #include "llama-context.h"
++#include "muse-38h-reader.h"
+ #include "muse-branch-map.h"
+ #include "../ggml/src/ggml-cuda/muse-next/verify/interface.h"
+ #include "llama-kv-cache-iswa.h"
+@@ -638,6 +639,7 @@ llama_context::llama_context(
+ llama_context::~llama_context() {
+     // wait for any pending asynchronous copies into the output buffers before they are freed
+     synchronize();
++    prompt_reader.reset();
+     if (muse_rows.destroy) muse_rows.destroy(muse_rows);
+ 
+     // the MoE cache reads its counters from the devices
+@@ -2626,7 +2628,19 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+ 
+         ggml_status status;
+ 
++        // Internal probes run after the public output count and the prompt
++        // microbatch width are fixed. Only the last layer's output selection
++        // changes. The draft still consumes the same unmasked layer inputs.
++        muse38h::reader::selection probes(
++            !n_outputs_all && !has_samplers && !embd_all && !has_embd_row && !has_state_row &&
++            !ubatch.is_mixed() && ubatch.n_seqs_unq == 1 && ubatch.n_pos == 1 ? prompt_reader.get() : nullptr,
++            n_outputs, ubatch.output, ubatch.pos, ubatch.token, int(ubatch.n_tokens));
+         const auto * res = process_ubatch(ubatch, ctx_type_to_graph_type(cparams.ctx_type), mctx.get(), status);
++        probes.restore();
++        if (res && probes.count) {
++            auto * raw = res->get_logits();
++            probes.enqueue(raw ? ggml_backend_sched_get_tensor_backend(sched.get(), raw) : nullptr, raw);
++        }
+ 
+         if (!res) {
+             // the last ubatch failed or was aborted -> remove all positions of that ubatch from the memory module
+@@ -5528,6 +5542,62 @@ void llama_opt_epoch(
+         callback_eval);
+ }
+ 
++// Use the regular target graph. The server calls this entry point only for
++// a single long, unshifted, text-only prompt, never for a speculative tree.
++int32_t llama_context::prefill_38h(const llama_batch_ext & batch, uint64_t request,
++                                  const int32_t * prompt, int total, int remaining) {
++    static const bool active = muse38h::option("MUSE_38H");
++    static const bool salience = active && muse38h::option("MUSE_38H_SALIENCE");
++    static const bool surprise = active && muse38h::option("MUSE_38H_SURPRISE");
++    static const auto cuda = ggml_backend_reg_by_name("CUDA");
++    static const auto publish = surprise && cuda ? reinterpret_cast<muse38h::scores_fn>(
++            ggml_backend_reg_get_proc_address(cuda, "dense_attention_scores_38h_v1")) : nullptr;
++    static const auto submit = salience && cuda ? reinterpret_cast<muse38h::probe::submit_fn>(
++            ggml_backend_reg_get_proc_address(cuda, "muse_38h_probe_submit_v1")) : nullptr;
++    auto fallback = [&] {
++        if (publish) publish(request, nullptr, 0);
++        if (prompt_reader) prompt_reader->finish(false);
++        return decode(batch);
++    };
++    if ((!publish && !submit) || !request || !muse_38g_prefill(model, cparams) ||
++            !muse_gsq_fastpp() || cparams.embeddings || !sampling.samplers.empty() ||
++            !muse38h::matches_prompt(batch, prompt, total, remaining)) return fallback();
++    const int start = total - remaining;
++    const bool tail = remaining <= 128;
++    try {
++        if (!prompt_reader) prompt_reader.reset(new muse38h::reader(submit, publish));
++        const bool report = tail && (!prompt_reader->sealed || prompt_reader->new_request(request));
++        prompt_reader->begin(request, prompt, start, int(batch.tokens.size()), tail);
++        if (report) {
++            const auto & r = *prompt_reader;
++            LLAMA_LOG_INFO("Muse 38h evidence request=%llu prefix=%d fresh=%d sampled=%d dropped=%d\n",
++                    (unsigned long long) request, start, r.prefill, r.observed, r.dropped);
++            if (salience && r.prefill >= 512 && !r.observed) {
++                LLAMA_LOG_WARN("Muse 38h: no model scores from fresh prefill, check CUDA probe coverage\n");
++            }
++            if (muse38h::option("MUSE_38H_VALIDATE")) {
++                GGML_ASSERT(r.observed + r.dropped == r.scheduled);
++            }
++        }
++    } catch (const std::bad_alloc &) {
++        LLAMA_LOG_WARN("Muse 38h: cannot allocate optional history metadata\n");
++        return fallback();
++    }
++    try {
++        const int32_t rc = decode(batch);
++        prompt_reader->finish(rc == 0);
++        return rc;
++    } catch (...) {
++        prompt_reader->finish(false);
++        throw;
++    }
++}
++
++extern "C" LLAMA_API int32_t muse_38h_prefill(llama_context * ctx, llama_batch_ext * batch,
++        uint64_t request, const int32_t * prompt, int total, int remaining) {
++    return ctx->prefill_38h(*batch, request, prompt, total, remaining);
++}
++
+ int32_t llama_process(llama_context * ctx, llama_process_type type, llama_batch_ext * batch) {
+     switch (type) {
+         case LLAMA_PROCESS_TYPE_ENCODE: return ctx->encode(*batch);
+diff --git a/src/llama-context.h b/src/llama-context.h
+index 1e5f92b2ce33b80216644299641e3a9dcf00f97f..24b444e06ccf5f74d685997afee3a9d56340d8bc 100644
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -15,6 +15,9 @@
+ 
+ #include <array>
+ #include <map>
++#include <memory>
++
++namespace muse38h { class reader; }
+ #include <vector>
+ 
+ struct llama_model;
+@@ -51,6 +54,9 @@ struct llama_context {
+ 
+     ~llama_context();
+ 
++    int32_t prefill_38h(const llama_batch_ext & batch, uint64_t request,
++                        const int32_t * prompt, int total, int remaining);
++
+     // reserve a new backend scheduler (if needed)
+     // for example, when:
+     //   - changing loras
+@@ -355,6 +361,7 @@ private:
+ 
+     // decode output (2-dimensional array: [n_outputs][n_vocab])
+     buffer_view<float> logits = {nullptr, 0};
++    std::unique_ptr<muse38h::reader> prompt_reader;
+     muse_compact::state muse_rows;
+     struct {
+         const ggml_tensor * tensor = nullptr;
+diff --git a/src/muse-38h-history.h b/src/muse-38h-history.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a47536b738b891eeab97a984441713505384eb12
+--- /dev/null
++++ b/src/muse-38h-history.h
+@@ -0,0 +1,135 @@
++#pragma once
++
++#include "../ggml/src/muse-38h-probe.h"
++#include "../ggml/src/ggml-cuda/muse-38h-salience.h"
++
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <vector>
++
++namespace muse38h {
++
++// This is ranking metadata, never part of the serialized KV state. A restored
++// prefix can be scored from token IDs even if no output rows were saved.
++class history {
++public:
++    static constexpr int page_size = 256;
++    static constexpr int max_tokens = 1 << 20;
++    static constexpr int max_pages = max_tokens / page_size;
++    static constexpr int stride = 64;
++
++    int size() const { return int(ids.size()); }
++    int pages() const { return size()/page_size; }
++    const float * scores() const { return rank.data(); }
++
++    // The caller has drained the old request's GPU queue. Retain model
++    // evidence for complete, *identical* pages only. Never authorize KV reuse
++    // from these scores, and never carry question evidence across requests.
++    void rebase(const int32_t * prompt, int start) {
++        detector.reset();
++        if (!prompt || start < 0 || start > max_tokens) start = 0;
++        const int n = (std::min)(start, size());
++        int match = 0;
++        while (match < n && prompt[match] == ids[match]) ++match;
++        const int keep = match/page_size;
++        if (match > 0 && match == size()) {
++            // The new turn extends all previously seen input. Preserve the
++            // transition counts and ingest only the intervening tokens (e.g.
++            // a generated response). Never promote a partial page's scores.
++            if (match % page_size) {
++                first[keep] = second[keep] = rank[keep] = 0.f;
++            }
++            if (start > match) append(prompt + match, start - match);
++            return;
++        }
++        std::fill(first.begin() + keep, first.end(), 0.f);
++        std::fill(second.begin() + keep, second.end(), 0.f);
++        rank.fill(0.f);
++        novelty.fill(0.f);
++        seen.fill(0);
++        next.fill(0);
++        ids.clear();
++        if (start) append(prompt, start);
++    }
++
++    // A bounded count sketch estimates uncommon continuations in source that
++    // was restored from disk. It never changes token probabilities. Collisions
++    // only affect the approximate ranking. New rows also get model probes.
++    void append(const int32_t * tokens, int n) {
++        if (!tokens || n <= 0 || n > max_tokens - size()) return;
++        if (ids.capacity() < size_t(size() + n)) {
++            ids.reserve((std::min)(max_tokens, (std::max)(size() + n, 2*size())));
++        }
++        for (int i = 0; i < n; ++i) {
++            const int pos = size(), page = pos/page_size;
++            const uint32_t token = uint32_t(tokens[i]);
++            const uint32_t prev = pos ? uint32_t(ids.back()) : 0;
++            auto & a = seen[index(prev)];
++            auto & b = next[index(prev * 0x9e3779b9u ^ token)];
++            // Only score unexpected continuations of a familiar token.
++            // A common transition must not fill the quota on every page.
++            const float rare = b < 4 && a >= 8*(b + 1) ?
++                (std::min)(1.f, float(a)/32.f) / (1.f + b) : 0.f;
++            if (a < UINT16_MAX) ++a;
++            if (b < UINT16_MAX) ++b;
++            novelty[page] += rare;
++            ids.push_back(tokens[i]);
++            if ((pos+1) % page_size == 0) update(page);
++        }
++    }
++
++    void accept(const probe::result & r) {
++        const int pos = r.sample.position;
++        if (pos < 1 || pos >= size() || ids[pos] != r.sample.token) return;
++        const float value = detector.observe(pos, r.sample.token,
++            {r.actual_logp, r.best_logp, r.second_logp});
++        if (!(value > 0.f)) return;
++        const int page = pos/page_size;
++        if (value > first[page]) {
++            second[page] = first[page];
++            first[page] = value;
++        } else {
++            second[page] = (std::max)(second[page], value);
++        }
++        update(page);
++    }
++
++    // Stratify within absolute 64-token intervals so repeating layout does
++    // not always sample the same column. Row i predicts committed token i+1.
++    // No graph output row, padding or future speculative proposal is sampled.
++    int plan(const int32_t * positions, const int32_t * tokens, const int8_t * output,
++             int n, int * rows, probe::input * points) const {
++        if (!positions || !tokens || !output || n < 32 || n > 256 ||
++                positions[0] < 0 || positions[0] > size() - n) return 0;
++        int count = 0;
++        for (int i = 0; i < n; ++i) {
++            const int pos = positions[0] + i;
++            if (output[i] || positions[i] != pos || tokens[i] != ids[pos]) return 0;
++            if (!i || pos%stride != 1 + int(index(uint32_t(pos/stride)) % (stride - 1))) continue;
++            rows[count] = i - 1;
++            points[count++] = {pos, tokens[i]};
++        }
++        return count;
++    }
++
++private:
++    static unsigned index(uint32_t x) {
++        x ^= x >> 16;
++        x *= 0x7feb352du;
++        x ^= x >> 15;
++        return x & 65535u;
++    }
++    void update(int page) {
++        // A single very unexpected token can matter. Give corroboration a
++        // smaller weight and keep the lexical-only prior below strong probes.
++        const float prior = (std::min)(1.f, novelty[page]/32.f);
++        rank[page] = 0.65f*first[page] + 0.20f*second[page] + 0.15f*prior;
++    }
++    salience::detector detector;
++    std::array<uint16_t, 65536> seen{}, next{};
++    std::array<float, max_pages> first{}, second{}, novelty{}, rank{};
++    std::vector<int32_t> ids;
++};
++
++} // namespace muse38h
+diff --git a/src/muse-38h-reader.h b/src/muse-38h-reader.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6b358895fc4edcc5ff04d9df0954df04de00486
+--- /dev/null
++++ b/src/muse-38h-reader.h
+@@ -0,0 +1,159 @@
++#pragma once
++
++#include "muse-38h-history.h"
++#include <cstdlib>
++#include <cstring>
++
++namespace muse38h {
++using scores_fn = void (*)(uint64_t, const float *, int);
++
++inline bool option(const char * key) {
++    const char * value = std::getenv(key);
++    return value && std::strcmp(value, "1") == 0;
++}
++
++// The adapter only accepts the exact committed, contiguous input. In
++// particular, decline branch verification, embedded rows and shifted slots.
++template<typename Batch>
++bool matches_prompt(const Batch & batch, const int32_t * prompt, int total, int remaining) {
++    if (!prompt || total <= 0 || total > history::max_tokens || remaining > total || remaining <= 0 ||
++            batch.tokens.empty() || batch.tokens.size() > size_t(remaining) ||
++            batch.n_embd || !batch.span_types.empty()) return false;
++    const int start = total - remaining;
++    for (int i = 0; i < int(batch.tokens.size()); ++i) {
++        const auto & t = batch.tokens[i];
++        if (t.id < 0 || t.id != prompt[start+i] || t.pos[0] != start+i || t.seq_ids.size() != 1 ||
++                !t.seq_ids.count(0) || t.has_embd || t.has_state || t.embd_row >= 0 || t.state_row >= 0 ||
++                t.span || t.attn_scope) return false;
++    }
++    return true;
++}
++
++// Owned by one target context. No cached prompt information is static.
++// Calls arrive on the single-slot decode worker, between phase setup and
++// teardown. No draw, speculative branch or draft invocation arms this path.
++class reader {
++public:
++    reader(probe::submit_fn submit, scores_fn publish) : submit(submit), publish(publish) {}
++    reader(const reader &) = delete;
++    reader & operator=(const reader &) = delete;
++    ~reader() {
++        if (queue.destroy) queue.destroy(queue);
++    }
++
++    void begin(uint64_t id, const int32_t * prompt, int start, int count, bool tail) {
++        const bool discontinuity = id != request || start != source.size();
++        // Drain only on rollback/request change or before the question.
++        // In steady prefill, later batches may run ahead of the host scorer.
++        collect(discontinuity || tail);
++        if (discontinuity) {
++            request = id;
++            source.rebase(prompt, start);
++            observed = dropped = scheduled = prefill = 0;
++            sealed = false;
++        }
++        // A 16-entry device queue spans at most 4,096 prompt rows. Keep
++        // one more batch of slack; these newest pages are already included
++        // by the 8,192-row recent window. Ranking is then independent of
++        // host polling latency. At the question boundary publish every page.
++        constexpr int lag_pages = 18;
++        if (publish && !sealed) {
++            const int visible = tail ? source.pages() : (std::max)(0, source.pages() - lag_pages);
++            publish(id, source.scores(), visible);
++        }
++        sealed = tail;
++        source.append(prompt + start, count);
++        if (!tail) prefill += count;
++        armed = !tail && submit && !queue.failed;
++    }
++
++    void finish(bool ok) {
++        armed = false;
++        if (!ok) {
++            // A graph can fail after submitting earlier microbatches. Never
++            // promote partial evidence into a retry or a different request.
++            collect(true);
++            if (publish) publish(request, nullptr, 0);
++            request = 0;
++            source.rebase(nullptr, 0);
++        }
++    }
++
++    void collect(bool drain) {
++        if (!queue.reap) return;
++        probe::result rows[32];
++        for (;;) {
++            const int n = queue.reap(queue, rows, 32, drain);
++            for (int i = 0; i < n; ++i) {
++                source.accept(rows[i]);
++                ++observed;
++            }
++            if (n < 32) return;
++        }
++    }
++
++    // Only zero-output text microbatches are eligible. The caller has
++    // already chosen FastPP width and reserved the user output buffer.
++    // Temporarily mark internal rows in the graph's existing out_ids input.
++    // Restore both masks and counts before any public logits handling.
++    struct selection {
++        selection(reader * owner, uint32_t & outputs, int8_t * mask,
++                const int32_t * positions, const int32_t * tokens, int n)
++                : owner(owner), outputs(outputs), mask(mask) {
++            if (owner && owner->armed && !outputs) {
++                count = owner->source.plan(positions, tokens, mask, n, rows, points);
++                for (int i = 0; i < count; ++i) mask[rows[i]] = 1;
++                owner->scheduled += count;
++                outputs = uint32_t(count);
++            }
++        }
++        ~selection() { restore(); }
++        selection(const selection &) = delete;
++        selection & operator=(const selection &) = delete;
++
++        void restore() {
++            if (!count || !mask) return;
++            outputs = 0;
++            for (int i = 0; i < count; ++i) mask[rows[i]] = 0;
++            mask = nullptr;
++        }
++
++        void enqueue(ggml_backend * backend, ggml_tensor * logits) {
++            if (!count) return;
++            owner->collect(false);
++            if (!owner->submit(owner->queue, backend, logits, points, count)) {
++                // If all slots are still in flight, apply backpressure once
++                // instead of silently dropping an arbitrary observation.
++                if (owner->queue.full) {
++                    owner->collect(true);
++                    if (owner->submit(owner->queue, backend, logits, points, count)) return;
++                }
++                owner->dropped += count;
++                if (owner->queue.failed) owner->armed = false;
++            }
++        }
++
++        reader * owner;
++        uint32_t & outputs;
++        int8_t * mask;
++        int count = 0;
++        int rows[probe::maximum_samples];
++        probe::input points[probe::maximum_samples];
++    };
++
++    bool new_request(uint64_t id) const { return request != id; }
++    int observed = 0;
++    int dropped = 0;
++    int scheduled = 0;
++    int prefill = 0;
++    bool sealed = false;
++
++private:
++    history source;
++    uint64_t request = 0;
++    probe::state queue;
++    probe::submit_fn submit;
++    scores_fn publish;
++    bool armed = false;
++};
++} // namespace muse38h
+diff --git a/tools/server/muse-38h-edit.h b/tools/server/muse-38h-edit.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..3571dc60e1e6af6e05d52ae23147d07051d8fa91
+--- /dev/null
++++ b/tools/server/muse-38h-edit.h
+@@ -0,0 +1,62 @@
++#pragma once
++
++#include <algorithm>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++namespace muse38h_edit {
++
++inline bool enabled() {
++    static const bool on = [] {
++        const char * profile = std::getenv("MUSE_38H");
++        const char * edit = std::getenv("MUSE_38H_EDIT");
++        return profile && edit && std::strcmp(profile, "1") == 0 && std::strcmp(edit, "1") == 0;
++    }();
++    return on;
++}
++
++inline bool validate() {
++    const char * value = std::getenv("MUSE_38H_VALIDATE");
++    return value && std::strcmp(value, "1") == 0;
++}
++
++template<class IDs>
++inline int32_t exact_prefix(const IDs & cached, const IDs & prompt) {
++    const auto begin = cached.begin();
++    const auto first = std::mismatch(begin, cached.end(), prompt.begin(), prompt.end());
++    return int32_t(first.first - begin);
++}
++
++constexpr int64_t minimum_prompt = 16384;
++constexpr int64_t minimum_spacing = 8192;
++constexpr int64_t target_anchors = 8;
++constexpr uint64_t checkpoint_budget = 512ULL * 1024 * 1024;
++
++// Take snapshots at existing batch boundaries. Scale the interval with the
++// prompt length and honor configured checkpoint spacing.
++inline bool wants_anchor(int64_t total, int64_t start, int64_t count, int64_t last,
++        int64_t user_start, int64_t configured_spacing) {
++    if (total < minimum_prompt || count <= 0 || start < minimum_spacing ||
++            start >= total || start + count >= total) {
++        return false;
++    }
++    const int64_t floor = std::max(minimum_spacing, configured_spacing);
++    if (start - last < floor) {
++        return false;
++    }
++    const int64_t spacing = std::max(floor, (total + target_anchors - 1) / target_anchors);
++    return start - last >= spacing || (user_start >= start && user_start < start + count);
++}
++
++// The existing restore path replays the checkpoint's final token. Require
++// that token, its full causal SWA window, and all earlier checkpoint tokens
++// be compatible with the exact shared prefix.
++inline bool reusable(int64_t n_tokens, int64_t pos_min, int64_t pos_max,
++        int64_t exact_prefix, int64_t window) {
++    return window > 0 && n_tokens > 1 && n_tokens <= exact_prefix &&
++        pos_max == n_tokens - 1 && pos_min >= 0 &&
++        pos_min <= std::max<int64_t>(0, pos_max - window + 1);
++}
++
++} // namespace muse38h_edit
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index b8e291c64b2e87331728bf69f6ff99419bbf1979..cc507017e16c163a380fc91ec245779a19de095c 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1,6 +1,7 @@
+ #include "server-context.h"
+ #include "muse-branch-pick.h"
+ #include "muse-question.h"
++#include "muse-38h-edit.h"
+ #include "dense-refresh.h"
+ #include "muse-draft.h"
+ #include <atomic>
+@@ -30,6 +31,8 @@
+ #include "muse-38g-overlap.h"
+ #include "muse-38g-recovery.h"
+ #include "muse-hidraft.h"
++extern "C" LLAMA_API int32_t muse_38h_prefill(llama_context *, llama_batch_ext *, uint64_t,
++                                           const int32_t *, int, int);
+ #include "mtmd.h"
+ #include "mtmd-helper.h"
+ extern "C" LLAMA_API void muse_38e_set_selector(llama_context *, uint64_t, int, float, int);
+@@ -2753,8 +2756,18 @@ private:
+         return true;
+     }
+ 
++    bool muse_incremental_edit(const server_slot & slot, const server_tokens & input) const {
++        return muse38h_edit::enabled() && params_base.n_parallel == 1 && slots.size() == 1 &&
++            n_swa_reuse > 0 && llama_get_causal_attn(ctx_tgt) && ctx_dft && model_dft &&
++            llama_model_dflash_variant(model_dft) == LLAMA_DFLASH_VARIANT_DFLASH2 &&
++            slot.task->type == SERVER_TASK_TYPE_COMPLETION && slot.task->params.cache_prompt &&
++            !slot.task->is_stateless() && !input.has_mtmd && !slot.prompt.tokens.has_mtmd &&
++            slot.task->n_tokens_shared == 0 && slot.lora.empty();
++    }
++
+     // n_tokens_cur: the number of tokens added to the batch for the current slot
+-    void create_checkpoint(server_slot & slot, const int64_t n_tokens_cur, llama_pos pos_min, llama_pos pos_max) {
++    void create_checkpoint(server_slot & slot, const int64_t n_tokens_cur, llama_pos pos_min, llama_pos pos_max,
++            bool edit_anchor = false) {
+         const int id_task = slot.task->id;
+ 
+         // the checkpoints of the current task, of the last min-step tokens and the oldest one are kept
+@@ -2823,6 +2836,18 @@ private:
+         // stash the draft's speculative state with the checkpoint
+         common_speculative_get_state(spec.get(), slot.id, cur.data_spec);
+ 
++        if (edit_anchor) {
++            size_t bytes = cur.size();
++            for (const auto & other : slot.prompt.checkpoints) {
++                bytes += other->size();
++            }
++            if (bytes > muse38h_edit::checkpoint_budget) {
++                return;
++            }
++        }
++        if (edit_anchor && muse38h_edit::validate()) {
++            SLT_INF(slot, "Muse 38h edit checkpoint tokens=%" PRId64 " bytes=%zu\n", cur.n_tokens, cur.size());
++        }
+         slot.prompt.checkpoints.push_back(std::move(ckpt));
+ 
+         SLT_TRC(slot,
+@@ -4318,7 +4343,16 @@ private:
+ 
+                             if (slot.task->params.cache_prompt && !slot.task->is_stateless()) {
+                                 // reuse any previously computed tokens that are common with the new prompt
+-                                n_past = slot.prompt.tokens.get_common_prefix(input_tokens);
++                                // Check the actual token IDs before accepting an edit
++                                // checkpoint. Older paths can use the block-hash shortcut.
++                                const bool incremental_edit = muse_incremental_edit(slot, input_tokens);
++                                if (incremental_edit) {
++                                    const auto & old_ids = slot.prompt.tokens.get_tokens();
++                                    const auto & new_ids = input_tokens.get_tokens();
++                                    n_past = muse38h_edit::exact_prefix(old_ids, new_ids);
++                                } else {
++                                    n_past = slot.prompt.tokens.get_common_prefix(input_tokens);
++                                }
+ 
+                                 // the children start from the shared prefix, do not go past it
+                                 if (slot.task->n_tokens_shared > 0) {
+@@ -4339,7 +4373,7 @@ private:
+                                 const auto n_cache_reuse = slot.task->params.n_cache_reuse;
+ 
+                                 const bool can_cache_reuse =
+-                                    llama_memory_can_shift(llama_get_memory(ctx_tgt)) &&
++                                    !incremental_edit && llama_memory_can_shift(llama_get_memory(ctx_tgt)) &&
+                                     !slot.prompt.tokens.has_mtmd;
+ 
+                                 if (!can_cache_reuse && n_cache_reuse > 0) {
+@@ -4471,6 +4505,23 @@ private:
+                                     llama_memory_seq_pos_max(llama_get_memory(ctx_dft), slot.id) >= pos_next - 1;
+                                 const int32_t reuse_window = whole_prefix ? 0 : n_swa_reuse;
+                                 auto reuse = slot.prompt.get_reuse(n_past, has_new_tokens, reuse_window, pos_min);
++                                const bool incremental_edit = muse_incremental_edit(slot, input_tokens) && pos_next == n_past;
++                                if (incremental_edit && (reuse.ckpt || reuse.n_past == 0)) {
++                                    reuse = {};
++                                    // A partial checkpoint only restores SWA and draft state.
++                                    // Its entire range must fit inside the unchanged global KV prefix.
++                                    for (auto it = slot.prompt.checkpoints.rbegin(); it != slot.prompt.checkpoints.rend(); ++it) {
++                                        const auto & cur = **it;
++                                        if (!muse38h_edit::reusable(cur.n_tokens, cur.pos_min, cur.pos_max, n_past, n_swa_reuse) ||
++                                                cur.data_tgt.empty() || cur.data_dft.empty()) {
++                                            continue;
++                                        }
++                                        reuse.ckpt = *it;
++                                        reuse.n_past = cur.pos_max;
++                                        reuse.pos_next = cur.pos_max;
++                                        break;
++                                    }
++                                }
+ 
+                                 // A prompt edit or appended turn can start inside a microbatch.
+                                 // Replay its partial tile to use the same rounding path as a fresh
+@@ -4496,15 +4547,20 @@ private:
+                                     // restore the context checkpoint
+                                     if (!cur.load_tgt(ctx_tgt, slot.id, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY) ||
+                                         !cur.load_dft(ctx_dft, slot.id, LLAMA_STATE_SEQ_FLAGS_PARTIAL_ONLY)) {
+-                                        if (cur.id_task != -1) {
++                                        if (cur.id_task != -1 && !incremental_edit) {
+                                             GGML_ABORT("failed to restore context checkpoint\n");
+                                         }
+                                         // restored from a slot file, not guaranteed to load - fall back to full prompt re-processing
+-                                        SLT_WRN(slot, "%s", "failed to load context checkpoint restored from a slot file\n");
++                                        SLT_WRN(slot, "%s", "failed to load context checkpoint, reprocessing the prompt\n");
+                                         reuse = {};
+                                     } else {
+                                         // restore the draft's speculative state
+                                         common_speculative_set_state(spec.get(), slot.id, cur.data_spec);
++                                        if (incremental_edit && muse38h_edit::validate()) {
++                                            GGML_ASSERT(reuse.n_past < n_prefix && reuse.n_past == cur.pos_max);
++                                            SLT_INF(slot, "Muse 38h edit restored through %d of %d matching tokens\n",
++                                                int(reuse.n_past), int(n_prefix));
++                                        }
+ 
+                                         SLT_TRC(slot, "restored context checkpoint (pos_min = %d, pos_max = %d, n_tokens = %" PRId64 ", n_past = %d, size = %.3f MiB)\n", cur.pos_min, cur.pos_max, cur.n_tokens, reuse.n_past, (float) cur.size() / 1024 / 1024);
+                                     }
+@@ -4770,6 +4826,20 @@ private:
+                         slot.task->n_tokens() > 2*edit_tail && left <= edit_tail &&
+                         left > (int64_t) edit_tail - (int64_t) llama_n_batch(ctx_tgt) && n_tokens_cur > 0;
+                     const bool near_prompt_end = edit_checkpoint || slot.task->n_tokens() < slot.prompt.n_tokens() + n_ubatch;
++                    const auto & checkpoints = slot.prompt.checkpoints;
++                    const int64_t last_checkpoint = checkpoints.empty() ? 0 : checkpoints.back()->n_tokens;
++                    const bool wants_edit_anchor = do_checkpoint && natural_boundaries && !near_prompt_end &&
++                        muse_incremental_edit(slot, input_tokens) && checkpoints.size() < (size_t) params_base.n_ctx_checkpoints &&
++                        muse38h_edit::wants_anchor(slot.task->n_tokens(), n_tokens_start, n_tokens_cur,
++                            last_checkpoint, last_user_pos, params_base.checkpoint_min_step);
++                    bool edit_anchor = false;
++                    if (wants_edit_anchor) {
++                        size_t bytes = checkpoints.empty() ? 0 : checkpoints.back()->size();
++                        for (const auto & checkpoint : checkpoints) {
++                            bytes += checkpoint->size();
++                        }
++                        edit_anchor = bytes <= muse38h_edit::checkpoint_budget;
++                    }
+ 
+                     const bool is_user_start = spans.is_user_start(n_tokens_start);
+                     const bool is_last_user_message = n_tokens_start == last_user_pos;
+@@ -4795,7 +4865,7 @@ private:
+                     } else {
+                         // skip ordinary mid-prompt checkpoints, unless the batch starts a user
+                         // message or we are near the end of the prompt
+-                        if (!is_user_start && !near_prompt_end) {
++                        if (!is_user_start && !near_prompt_end && !edit_anchor) {
+                             do_checkpoint = false;
+                         }
+                     }
+@@ -4815,14 +4885,18 @@ private:
+                     // no need to create checkpoints that are too close together, unless it's the last user message
+                     do_checkpoint = do_checkpoint && (
+                             slot.prompt.checkpoints.empty() ||
+-                            is_last_user_message || near_prompt_end ||
++                            is_last_user_message || near_prompt_end || edit_anchor ||
+                             n_tokens_start > slot.prompt.checkpoints.back()->n_tokens + params_base.checkpoint_min_step);
+                     SLT_DBG(slot, "main/do_checkpoint = %s, pos_min = %d, pos_max = %d\n", do_checkpoint ? "yes" : "no", pos_min, pos_max);
+ 
+                     // note: we create the checkpoint before calling llama_decode(), so the current batch is not
+                     //       yet processed and therefore it is not part of the checkpoint.
++                    if (edit_anchor) {
++                        edit_anchor = muse38h_edit::reusable(n_tokens_start, pos_min, pos_max, n_tokens_start, n_swa_reuse);
++                        do_checkpoint = do_checkpoint && (edit_anchor || is_user_start);
++                    }
+                     if (do_checkpoint) {
+-                        create_checkpoint(slot, n_tokens_cur, pos_min, pos_max);
++                        create_checkpoint(slot, n_tokens_cur, pos_min, pos_max, edit_anchor);
+                     }
+                 }
+ 
+@@ -5130,7 +5204,22 @@ private:
+                 llama_synchronize(ctx_tgt);
+                 return;
+             }
+-            ret = llama_process(ctx_tgt, LLAMA_PROCESS_TYPE_DECODE, batch.view.get());
++            static const bool score_prompt = [] {
++                auto on = [](const char * name) {
++                    const char * value = std::getenv(name);
++                    return value && std::strcmp(value, "1") == 0;
++                };
++                return on("MUSE_38H") && (on("MUSE_38H_SALIENCE") || on("MUSE_38H_SURPRISE"));
++            }();
++            if (score_prompt && phase_request && prompt_remaining > 0 && slots[0].lora.empty() &&
++                    !slots[0].task->tokens.has_mtmd && !slots[0].task->n_tokens_shared &&
++                    !slots[0].spec_is_replay && !slots[0].task->params.n_cache_reuse) {
++                const auto & ids = slots[0].task->tokens.get_tokens();
++                ret = muse_38h_prefill(ctx_tgt, batch.view.get(), phase_request,
++                        ids.data(), int(ids.size()), int(prompt_remaining));
++            } else {
++                ret = llama_process(ctx_tgt, LLAMA_PROCESS_TYPE_DECODE, batch.view.get());
++            }
+             if (ret == 0 && has_output) {
+                 llama_synchronize(ctx_tgt);
+             }

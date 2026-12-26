@@ -1,0 +1,115 @@
+{
+  "scope": "Untimed synthetic CUDA graph validation with FP32 output bytes",
+  "device": "NVIDIA GeForce RTX 3060 12 GB",
+  "sm": 86,
+  "multiprocessors": 28,
+  "cublas_version": 130300,
+  "upstream": "88405c1af",
+  "target": "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf",
+  "target_sha256": "744d7b43e7b256047920671588dc3e6ad6fb23b99f5cc68e512cfc856c620762",
+  "archived_38d_ggml_cuda_sha256": "3fe972301ad8ca5586dcd939f476ac9b1284d6e9b8e74ccfa07deb4a347963e1",
+  "tested_38f_ggml_cuda_sha256": "4026c9b906fe184f316decba9c1d92bcf3b15bfa36e128f507b7e5a8f095e97b",
+  "inventory_sha256_lf": "ae4694400ebede7bfa04602cdc0c03311fb2e4553c98b94bb77f3858327c6fca",
+  "widths": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "prefill_widths": [64, 128],
+  "all": {
+    "description": "59 standalone combinations of format, dimensions and role",
+    "dispatches": 885,
+    "output_bytes": 399409920,
+    "sha256": "4d564168f4790734a14fc120d1af76211dddc88360f9b60e92582c777a9cadb8"
+  },
+  "layers": {
+    "description": "52 independent layer graphs plus the output head",
+    "dispatches": 4695,
+    "output_bytes": 597922560,
+    "sha256": "adaacb685b66c9b10df186b446acd8896f2d82fe4e900382b6e2a3ee8f653e31",
+    "routes": {
+      "packed-iq": 1545,
+      "packed-pair": 780,
+      "mixed-pair": 780,
+      "dense-mma": 931,
+      "few-mma": 449,
+      "packed-q4": 60,
+      "iq1m-dp4a": 70,
+      "iq1m-mma": 80
+    }
+  },
+  "prefill-all": {
+    "description": "59 standalone combinations at both prefill widths",
+    "dispatches": 118,
+    "output_bytes": 568049664,
+    "sha256": "9c7c33c72189c1b4186e4c466a7b754d3b685d796bed79c85f63d9d54eeae0da",
+    "routes": {
+      "prefill-iq": 36,
+      "prefill-iq1m": 6,
+      "prefill-mma": 70,
+      "prefill-q4": 6
+    }
+  },
+  "prefill-layers": {
+    "description": "52 independent prefill graphs plus the output head at 64 and 128 tokens",
+    "dispatches": 626,
+    "output_bytes": 850378752,
+    "sha256": "97274d72e5a7d836a1e9ef1b40791d50f2a94715acff10c4173c1b6701c9b5bc",
+    "routes": {
+      "prefill-pair": 208,
+      "prefill-iq": 206,
+      "prefill-mma": 184,
+      "prefill-iq1m": 20,
+      "prefill-q4": 8
+    }
+  },
+  "pairs": {
+    "description": "Both raw FFN outputs in reverse graph order for all 28 ordered weight format pairs",
+    "widths": [2, 3, 5, 8, 9, 16, 64, 128],
+    "dispatches": 448,
+    "output_bytes": 1051115520,
+    "sha256": "e9867077ce462ed955ed5be4a95e1e02d467925d900c562a05bedc3763927d7a",
+    "routes": {
+      "mixed-pair": 228,
+      "packed-pair": 108,
+      "prefill-pair": 112
+    }
+  },
+  "controls": {
+    "description": "Seven matrices at the width boundaries with IQ1_M, IQ3_XXS and Q2_K excluded",
+    "widths": [1, 8, 16, 17, 63, 64, 65, 127, 128, 129],
+    "dispatches": 12,
+    "exclusions": 16,
+    "output_bytes": 194912256,
+    "sha256": "9c0d3c0c172bab6479c633cb1962573f28e5290c6834cd73ebb27a340ac4d250",
+    "routes": {
+      "dense-mma": 2,
+      "few-mma": 4,
+      "prefill-mma": 6
+    }
+  },
+  "precision": {
+    "description": "IQ1_M with explicit FP32 at 9 and 64 tokens and BF16 at 16 and 128 tokens, alongside a Q3_K up projection",
+    "widths": [9, 16, 64, 128],
+    "dispatches": 4,
+    "fallbacks": 4,
+    "output_bytes": 34664448,
+    "sha256": "d86f8c6b9ff4505d0c5cafa5cf343d2c559858dccaf58ed75428df69ab99a3cb",
+    "routes": {
+      "few-mma": 2,
+      "prefill-mma": 2
+    }
+  }
+}

@@ -1,0 +1,4 @@
+task,cache,uncached,prompt_ms,tokens,decode_ms,drafted,accepted,prefill,decode,stop,check,input_sha256,response_sha256,chat_user_sha256
+pp4096,0,4096,8540.826,1,0.001,,,479.579,,limit,,05326591dc832de38064dbe43db8c30aa62612fef046ea04687493124974d0b6,,
+pp16384,0,16384,34947.861,1,0.001,,,468.813,,limit,,c565c9af88b37af61d6ff26aa745ffb3ceb9bf8f82627c040316a270dfcd9de8,,
+cold-73600,0,73600,177963.232,1,0.001,,,413.569,,limit,,bde93b46a0ffe5e1fb455155d71f496678366db01bef036fefb41c4b0516cc98,,

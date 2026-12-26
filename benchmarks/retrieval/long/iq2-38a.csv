@@ -1,0 +1,2 @@
+run,mode,width,binary,seed,similar,followup,prompt_tokens,positions,traced_selections,included_per_marker,direct,final,stop,expected,returned_codes,recovered,total,in_order,exact_format,cold_prefill_tps,prompt_s,decode_tps,generated,decode_s,prompt_hash,response_hash
+retry,base,262144,v4,1701,True,False,262144,26214 131072 235929,0,,False,True,eos,ZWZ-2525 ORB-7219 TGY-5603,ZWZ-2525 ORB-7219 TGY-5603,3,3,True,True,174.693,1500.602,23.949,108,4.468,191e923d05aa9a94f5eae9a0daa434b8dacec94eea4ee8d8ee265dc7c697921d,2eb6cd7f23927eaa962a56d9c19a0db0da4cffcbb8b1085ccf716bfe2e8dc9f3

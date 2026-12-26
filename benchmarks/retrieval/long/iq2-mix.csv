@@ -1,0 +1,2 @@
+run,mode,width,binary,seed,similar,followup,prompt_tokens,positions,traced_selections,included_per_marker,direct,final,stop,expected,returned_codes,recovered,total,in_order,exact_format,cold_prefill_tps,prompt_s,decode_tps,generated,decode_s,prompt_hash,response_hash
+distinct,mix,262144,v2,611,False,False,262144,26214 131072 235929,26,12 11 12,False,False,limit,HGC-2329 IVX-4021 ZFE-1868,,0,3,False,False,410.025,639.337,52.221,192,3.658,afe43e57616f94e34fba0e2dc66925f309ba98200ef15d0ba1339f0fc5281312,f45e52bcf4b67bc3ec6eb4a38077534ad53a1b5f6183747ab9e13c5408b58dcb

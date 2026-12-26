@@ -1,0 +1,4 @@
+family,profile,engine,prompt_n,prompt_sha256,cache_n,prompt_ms
+iq2,fast,stock,16384,c565c9af88b37af61d6ff26aa745ffb3ceb9bf8f82627c040316a270dfcd9de8,0,31343.872
+iq2,fast,stock,168561,9f65512de59b0be97d2d9d29842b335d789bb33b006dfb3fd2a2e719b913e638,0,471419.637
+iq2,fast,stock,42165,366b9009fe1d8aba73354ac93b2e4cc1b19ae6728acc2f8130b1dfcb8955c4fc,0,85283.731

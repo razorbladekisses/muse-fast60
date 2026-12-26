@@ -1,0 +1,8 @@
+[
+  "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n",
+  "def topological_sort(graph):\n    \"\"\"Return the nodes in topological order or raise ValueError for a cycle.\"\"\"\n",
+  "The lighthouse keeper had counted the stairs every evening for thirty years. On the night the fog rolled in,",
+  "The last train stopped at the border just before midnight. The conductor opened the door and",
+  "A database uses a write-ahead log to recover from a crash. Before a transaction can commit,",
+  "To understand how virtual memory works, consider a program that tries to read a page that"
+]

@@ -2158,7 +2158,11 @@ diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
 diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
 --- a/ggml/src/ggml-cuda/ggml-cuda.cu
 +++ b/ggml/src/ggml-cuda/ggml-cuda.cu
-@@ -4,6 +4,11 @@
+@@ -1,9 +1,15 @@
++#include "../muse-fastpp.h"
+ #include "ggml-cuda.h"
+ #include "ggml-impl.h"
+ #include "ggml-backend-impl.h"
  
  #include "ggml-cuda/allreduce.cuh"
  #include "ggml-cuda/common.cuh"
@@ -2170,7 +2174,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  #include "ggml-cuda/graph.cuh"
  #include "ggml-cuda/acc.cuh"
  #include "ggml-cuda/add-id.cuh"
-@@ -27,6 +32,7 @@
+@@ -27,6 +33,7 @@
  #include "ggml-cuda/cumsum.cuh"
  #include "ggml-cuda/diag.cuh"
  #include "ggml-cuda/fattn.cuh"
@@ -2178,7 +2182,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  #include "ggml-cuda/fp8.cuh"
  #include "ggml-cuda/fusion.cuh"
  #include "ggml-cuda/fwht.cuh"
-@@ -1032,6 +1038,8 @@
+@@ -1032,6 +1039,8 @@
  struct ggml_backend_cuda_buffer_context {
      int device;
      void * dev_ptr = nullptr;
@@ -2187,7 +2191,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      std::string name;
  
      ggml_backend_cuda_buffer_context(int device, void * dev_ptr) :
-@@ -1040,12 +1048,24 @@
+@@ -1040,12 +1049,24 @@
      }
  
      ~ggml_backend_cuda_buffer_context() {
@@ -2213,7 +2217,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      delete ctx;
  }
  
-@@ -1061,6 +1081,17 @@
+@@ -1061,6 +1082,17 @@
  static enum ggml_status ggml_backend_cuda_buffer_init_tensor(ggml_backend_buffer_t buffer, ggml_tensor * tensor) {
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *)buffer->context;
  
@@ -2231,7 +2235,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      if (tensor->view_src != NULL) {
          assert(tensor->view_src->buffer->buft == buffer->buft);
          return GGML_STATUS_SUCCESS;
-@@ -1073,6 +1104,10 @@
+@@ -1073,6 +1105,10 @@
  
          if (padded_size > original_size) {
              ggml_cuda_set_device(ctx->device);
@@ -2242,7 +2246,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
              CUDA_CHECK(cudaMemsetAsync((char *)tensor->data + original_size, 0, padded_size - original_size, cudaStreamPerThread));
              CUDA_CHECK(cudaStreamSynchronize(cudaStreamPerThread));
          }
-@@ -1081,6 +1116,8 @@
+@@ -1081,6 +1117,8 @@
  }
  
  static void ggml_backend_cuda_buffer_memset_tensor(ggml_backend_buffer_t buffer, ggml_tensor * tensor, uint8_t value, size_t offset, size_t size) {
@@ -2251,7 +2255,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *) buffer->context;
  
      ggml_cuda_set_device(ctx->device);
-@@ -1092,11 +1129,25 @@
+@@ -1092,11 +1130,25 @@
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *) buffer->context;
  
      ggml_cuda_set_device(ctx->device);
@@ -2277,7 +2281,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *) buffer->context;
  
      ggml_cuda_set_device(ctx->device);
-@@ -1106,6 +1157,8 @@
+@@ -1106,6 +1158,8 @@
  
  static void ggml_backend_cuda_buffer_set_tensor_2d(ggml_backend_buffer_t buffer, struct ggml_tensor * tensor, const void * data,
          size_t offset, size_t size, size_t n_copies, size_t stride_tensor, size_t stride_data) {
@@ -2286,7 +2290,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *) buffer->context;
  
      ggml_cuda_set_device(ctx->device);
-@@ -1116,6 +1169,8 @@
+@@ -1116,6 +1170,8 @@
  
  static void ggml_backend_cuda_buffer_get_tensor_2d(ggml_backend_buffer_t buffer, const struct ggml_tensor * tensor, void * data,
          size_t offset, size_t size, size_t n_copies, size_t stride_tensor, size_t stride_data) {
@@ -2295,7 +2299,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *)buffer->context;
  
      ggml_cuda_set_device(ctx->device);
-@@ -1125,6 +1180,8 @@
+@@ -1125,6 +1181,8 @@
  }
  
  static void ggml_backend_cuda_buffer_set_tensor_n(ggml_backend_buffer_t buffer, struct ggml_tensor * const * tensors, const void * const * data, const size_t * offsets, const size_t * sizes, size_t n_tensors) {
@@ -2304,7 +2308,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *)buffer->context;
  
      ggml_cuda_set_device(ctx->device);
-@@ -1150,6 +1207,8 @@
+@@ -1150,6 +1208,8 @@
  }
  
  static void ggml_backend_cuda_buffer_get_tensor_n(ggml_backend_buffer_t buffer, const struct ggml_tensor * const * tensors, void * const * data, const size_t * offsets, const size_t * sizes, size_t n_tensors) {
@@ -2313,7 +2317,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *)buffer->context;
  
      ggml_cuda_set_device(ctx->device);
-@@ -1175,6 +1234,8 @@
+@@ -1175,6 +1235,8 @@
  }
  
  static bool ggml_backend_cuda_buffer_cpy_tensor(ggml_backend_buffer_t buffer, const ggml_tensor * src, ggml_tensor * dst) {
@@ -2322,7 +2326,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      if (ggml_backend_buffer_is_cuda(src->buffer)) {
          ggml_backend_cuda_buffer_context * src_ctx = (ggml_backend_cuda_buffer_context *)src->buffer->context;
          ggml_backend_cuda_buffer_context * dst_ctx = (ggml_backend_cuda_buffer_context *)dst->buffer->context;
-@@ -1183,7 +1244,8 @@
+@@ -1183,7 +1245,8 @@
          const int src_physical = ggml_cuda_get_physical_device(src_ctx->device);
          const int dst_physical = ggml_cuda_get_physical_device(dst_ctx->device);
          if (src_physical == dst_physical) {
@@ -2332,7 +2336,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
          } else {
  #ifdef GGML_CUDA_NO_PEER_COPY
              return false;
-@@ -1200,6 +1262,8 @@
+@@ -1200,6 +1263,8 @@
  }
  
  static bool ggml_backend_cuda_buffer_cpy_tensor_n(ggml_backend_buffer_t buffer, const struct ggml_tensor * const * srcs, struct ggml_tensor * const * dsts, size_t n_tensors) {
@@ -2341,7 +2345,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_buffer_context * dst_ctx = (ggml_backend_cuda_buffer_context *)buffer->context;
  
      for (size_t i = 0; i < n_tensors; i++) {
-@@ -1233,7 +1297,8 @@
+@@ -1233,7 +1298,8 @@
          const int src_physical = ggml_cuda_get_physical_device(src_ctx->device);
          const int dst_physical = ggml_cuda_get_physical_device(dst_ctx_i->device);
          if (src_physical == dst_physical) {
@@ -2351,7 +2355,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
          } else {
  #ifdef GGML_CUDA_NO_PEER_COPY
              GGML_ABORT("peer copy not supported");
-@@ -1251,6 +1316,12 @@
+@@ -1251,6 +1317,12 @@
      ggml_backend_cuda_buffer_context * ctx = (ggml_backend_cuda_buffer_context *)buffer->context;
  
      ggml_cuda_set_device(ctx->device);
@@ -2364,7 +2368,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      CUDA_CHECK(cudaMemsetAsync(ctx->dev_ptr, value, buffer->size, cudaStreamPerThread));
      CUDA_CHECK(cudaStreamSynchronize(cudaStreamPerThread));
  }
-@@ -1316,6 +1387,8 @@
+@@ -1316,6 +1388,8 @@
  static size_t ggml_backend_cuda_buffer_type_get_alloc_size(ggml_backend_buffer_type_t buft, const ggml_tensor * tensor) {
      ggml_backend_cuda_buffer_type_context * buft_ctx = (ggml_backend_cuda_buffer_type_context *) buft->context;
  
@@ -2373,7 +2377,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      size_t size = tensor->op == GGML_OP_FLASH_ATTN_EXT
          ? ggml_cuda_flash_attn_ext_get_alloc_size(buft_ctx->device, tensor)
          : ggml_nbytes(tensor);
-@@ -1368,6 +1441,95 @@
+@@ -1368,6 +1442,95 @@
  
      return &ggml_backend_cuda_buffer_types[device];
  }
@@ -2469,7 +2473,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  
  // Communication context for multi-GPU AllReduce during tensor parallelism.
  //
-@@ -1936,6 +2098,18 @@
+@@ -1936,6 +2099,18 @@
      cudaStream_t main_stream = ctx.stream();
      cublasHandle_t cublas_h = ctx.cublas_handle();
  
@@ -2488,7 +2492,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      const size_t src0_ts = ggml_type_size(src0->type);
      GGML_ASSERT(nb00 == src0_ts);
      int64_t s01 = nb01 / src0_ts;
-@@ -1967,7 +2141,13 @@
+@@ -1967,7 +2142,13 @@
          if (ggml_is_contiguously_allocated(src0)) {
              const auto convert_func = traits::convert(src0->type);
              GGML_ASSERT(convert_func != nullptr);
@@ -2503,7 +2507,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
              const size_t src0_bs = ggml_blck_size(src0->type);
              s01 *= src0_bs;
              s02 *= src0_bs;
-@@ -2221,6 +2401,12 @@
+@@ -2221,6 +2402,12 @@
  // returns true if a scaled matmul applied its weight scale in-kernel (mmvq/mmq epilogue or cuBLASLt fp8 fold),
  // so the caller can skip the separate ggml_cuda_op_mul_mat_scale pass
  static bool ggml_cuda_mul_mat(ggml_backend_cuda_context & ctx, const ggml_tensor * src0, const ggml_tensor * src1, ggml_tensor * dst) {
@@ -2516,7 +2520,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      GGML_TENSOR_BINARY_OP_LOCALS
  
      if (ggml_cuda_op_mul_mat_use_fwht(dst) && ggml_cuda_op_fwht(ctx, src1, dst)) {
-@@ -2251,7 +2437,11 @@
+@@ -2251,7 +2438,11 @@
      const int warp_size = ggml_cuda_info().devices[ctx.device].warp_size;
  
      // from a per-type number of src1 columns up to 24, few-row MMQ is faster than MMVF (F8_E4M3), MMVQ and MMQ
@@ -2529,7 +2533,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  
      if (!use_mmq_few && ggml_cuda_should_use_mmvf(src0, src1->type, cc, warp_size, ne11, /*mul_mat_id =*/ false)) {
          // The custom vector kernel can be used over batched cuBLAS GEMM.
-@@ -2277,7 +2467,7 @@
+@@ -2277,7 +2468,7 @@
          ggml_cuda_mul_mat_f(ctx, src0, src1, nullptr, dst);
          return false;
      }
@@ -2538,7 +2542,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
          const bool fold = scale_fold && ggml_cuda_should_fuse_mul_mat_vec_q(dst);
          ggml_cuda_mul_mat_vec_q(ctx, src0, src1, nullptr, dst, fold ? &fusion : nullptr);
          return fold;
-@@ -2999,6 +3189,8 @@
+@@ -2999,6 +3190,8 @@
  }
  
  static void ggml_backend_cuda_set_tensor_async(ggml_backend_t backend, ggml_tensor * tensor, const void * data, size_t offset, size_t size) {
@@ -2547,7 +2551,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *) backend->context;
      ggml_backend_buffer_t buf = tensor->view_src ? tensor->view_src->buffer : tensor->buffer;
  
-@@ -3008,6 +3200,8 @@
+@@ -3008,6 +3201,8 @@
  }
  
  static void ggml_backend_cuda_get_tensor_async(ggml_backend_t backend, const ggml_tensor * tensor, void * data, size_t offset, size_t size) {
@@ -2556,7 +2560,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *) backend->context;
      ggml_backend_buffer_t buf = tensor->view_src ? tensor->view_src->buffer : tensor->buffer;
  
-@@ -3018,6 +3212,8 @@
+@@ -3018,6 +3213,8 @@
  
  static void ggml_backend_cuda_set_tensor_2d_async(ggml_backend_t backend, struct ggml_tensor * tensor, const void * data,
          size_t offset, size_t size, size_t n_copies, size_t stride_tensor, size_t stride_data) {
@@ -2565,7 +2569,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *) backend->context;
      ggml_backend_buffer_t buf = tensor->view_src ? tensor->view_src->buffer : tensor->buffer;
  
-@@ -3029,6 +3225,8 @@
+@@ -3029,6 +3226,8 @@
  
  static void ggml_backend_cuda_get_tensor_2d_async(ggml_backend_t backend, const struct ggml_tensor * tensor, void * data,
          size_t offset, size_t size, size_t n_copies, size_t stride_tensor, size_t stride_data) {
@@ -2574,7 +2578,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *) backend->context;
      ggml_backend_buffer_t buf = tensor->view_src ? tensor->view_src->buffer : tensor->buffer;
  
-@@ -3039,6 +3237,8 @@
+@@ -3039,6 +3238,8 @@
  }
  
  static bool ggml_backend_cuda_cpy_tensor_async(ggml_backend_t backend_src, ggml_backend_t backend_dst, const ggml_tensor * src, ggml_tensor * dst) {
@@ -2583,7 +2587,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      ggml_backend_buffer_t buf_src = src->view_src ? src->view_src->buffer : src->buffer;
      ggml_backend_buffer_t buf_dst = dst->view_src ? dst->view_src->buffer : dst->buffer;
  
-@@ -3153,7 +3353,80 @@
+@@ -3153,7 +3354,81 @@
  }
  
  static const void * ggml_cuda_graph_get_key(ggml_cgraph * cgraph) {
@@ -2615,7 +2619,8 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
 +    for (int i = 0; i < graph->n_nodes; ++i) {
 +        const auto * op = graph->nodes[i];
 +        if (op->op != GGML_OP_MUL_MAT) continue;
-+        if (op->ne[1] != 64 && op->ne[1] != 128) return false;
++        if (op->ne[1] != 64 && op->ne[1] != 128 &&
++                !(op->ne[1] == 256 && muse_fastpp_enabled())) return false;
 +        const auto * w = op->src[0];
 +        if (w->ne[0] == 6656 && w->ne[1] == 19968 &&
 +                (w->type == GGML_TYPE_IQ3_S || w->type == GGML_TYPE_IQ3_XXS || w->type == GGML_TYPE_IQ2_S) &&
@@ -2664,7 +2669,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  }
  
  static bool ggml_cuda_graph_update_required(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph) {
-@@ -3303,6 +3576,7 @@
+@@ -3303,6 +3578,7 @@
  }
  #endif // USE_CUDA_GRAPH
  
@@ -2672,7 +2677,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  static void ggml_cuda_graph_evaluate_and_capture(ggml_backend_cuda_context * cuda_ctx, ggml_cgraph * cgraph, const bool use_cuda_graph, const bool cuda_graph_update_required, const void * graph_key) {
      bool graph_evaluated_or_captured = false;
  
-@@ -3461,7 +3735,60 @@
+@@ -3461,7 +3737,60 @@
  
                  ggml_cuda_internal_async_join(*cuda_ctx, node);
  
@@ -2734,7 +2739,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  
                  // only the first node of a fused group can join
                  for (int j = i + 1; j <= i + nodes_to_skip; ++j) {
-@@ -3558,6 +3885,27 @@
+@@ -3558,6 +3887,27 @@
  }
  #endif // USE_CUDA_GRAPH
  
@@ -2762,7 +2767,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  static enum ggml_status ggml_backend_cuda_graph_compute(ggml_backend_t backend, ggml_cgraph * cgraph) {
      ggml_backend_cuda_context * cuda_ctx = (ggml_backend_cuda_context *) backend->context;
  
-@@ -3573,14 +3921,32 @@
+@@ -3573,14 +3923,32 @@
      ggml_cuda_graph_set_enabled(cuda_ctx, graph_key);
  
      ggml_cuda_graph * graph = cuda_ctx->cuda_graph(graph_key);
@@ -2797,7 +2802,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
                  // Warmup: need at least 2 calls with no property change on the 2nd call
                  if (!properties_changed) {
                      graph->warmup_complete = true;
-@@ -3608,6 +3974,26 @@
+@@ -3608,6 +3976,26 @@
      }
  #endif // USE_CUDA_GRAPH
  
@@ -2824,7 +2829,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
      if (use_cuda_graph && cuda_graph_update_required) {
          // Start CUDA graph capture
          {
-@@ -3619,6 +4005,8 @@
+@@ -3619,6 +4007,8 @@
      }
  
      ggml_cuda_graph_evaluate_and_capture(cuda_ctx, cgraph, use_cuda_graph, cuda_graph_update_required, graph_key);
@@ -2833,7 +2838,7 @@ diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
  
      return GGML_STATUS_SUCCESS;
  }
-@@ -4889,7 +5277,22 @@
+@@ -4889,7 +5279,22 @@
      GGML_UNUSED(reg);
  }
  
@@ -3519,7 +3524,8 @@ diff --git a/ggml/src/ggml-cuda/iq-run.cuh b/ggml/src/ggml-cuda/iq-run.cuh
 new file mode 100644
 --- /dev/null
 +++ b/ggml/src/ggml-cuda/iq-run.cuh
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,256 @@
++#include "../muse-fastpp.h"
 +#pragma once
 +#include "qk-gpu.cuh"
 +#include "muse-iq2.cuh"
@@ -3591,9 +3597,6 @@ new file mode 100644
 +    {
 +        if (pairs) {
 +            static const bool interleave_on = getenv("MUSE_PP_INTERLEAVE") != nullptr;
-+            const bool interleave = interleave_on && stride > 64;
-+            // Adjacent blocks share the same weight rows across token panels.
-+            const dim3 pair_grid = interleave ? dim3(stride/64,M/16) : dim3(M/16,stride/64);
 +            if(up){
 +                muse_iq::act64<float,XX,Aff,true><<<dim3(stride,K/256),64,0,stream>>>((const float*)x->data,px.get(),K,N,(int)x->nb[1]/4,(const float*)up->data);
 +            } else if(x->type==GGML_TYPE_F32){
@@ -3630,25 +3633,38 @@ new file mode 100644
 +                    return;
 +                }
 +            }
-+            #define PAIRCALL(W,BND) muse_iq::iqpair<W,BND,XX><<<pair_grid,32*W,0,stream>>>((const uint32_t*)w->data,px.get(),(float*)y->data,K,N,int(y->nb[1]/4),interleave)
-+            if constexpr (Two) {
-+                if (fast&4) muse_iq::iq2mma<1,8,12,true><<<pair_grid,32,0,stream>>>((const uint32_t*)w->data,px.get(),(float*)y->data,K,N,int(y->nb[1]/4),interleave);
-+                else muse_iq::iq2mma<1,8,12><<<pair_grid,32,0,stream>>>((const uint32_t*)w->data,px.get(),(float*)y->data,K,N,int(y->nb[1]/4),interleave);
-+            } else if constexpr (Aff) {
-+                muse_iq::qpair<1,8,14><<<pair_grid,32,0,stream>>>((const uint32_t*)w->data,px.get(),(float*)y->data,K,N,int(y->nb[1]/4),interleave);
-+            } else if ((!XX && M>=6656) || (pair_mode & 4)) {
-+                if constexpr (XX) {
-+                    PAIRCALL(1,12);
-+                } else if (M >= 16384) {
-+                    PAIRCALL(1,12);
++            // Keep two panels together for narrow K. Each panel owns 8
++            // activation groups per K block. Only the final panel has padding.
++            const bool wide = stride > 128 && stride <= 256 && muse_fastpp_enabled();
++            const int step = wide && interleave_on && K <= 8192 && !Two ? 128 : stride;
++            const int os = int(y->nb[1]/4);
++            for (int t0 = 0; t0 < N; t0 += step) {
++                const int cs = std::min(step, stride - t0);
++                const int cn = std::min(cs, N - t0);
++                const bool interleave = interleave_on && (wide ? cs == 128 : stride > 64);
++                const dim3 pair_grid = interleave ? dim3(cs/64,M/16) : dim3(M/16,cs/64);
++                const uint32_t * packed = px.get() + size_t(t0/64)*(K/256)*8*576;
++                float * out = (float *)y->data + size_t(t0)*os;
++                #define PAIRCALL(W,BND) muse_iq::iqpair<W,BND,XX><<<pair_grid,32*W,0,stream>>>((const uint32_t*)w->data,packed,out,K,cn,os,interleave)
++                if constexpr (Two) {
++                    if (fast&4) muse_iq::iq2mma<1,8,12,true><<<pair_grid,32,0,stream>>>((const uint32_t*)w->data,packed,out,K,cn,os,interleave);
++                    else muse_iq::iq2mma<1,8,12><<<pair_grid,32,0,stream>>>((const uint32_t*)w->data,packed,out,K,cn,os,interleave);
++                } else if constexpr (Aff) {
++                    muse_iq::qpair<1,8,14><<<pair_grid,32,0,stream>>>((const uint32_t*)w->data,packed,out,K,cn,os,interleave);
++                } else if ((!XX && M>=6656) || (pair_mode & 4)) {
++                    if constexpr (XX) {
++                        PAIRCALL(1,12);
++                    } else if (M >= 16384) {
++                        PAIRCALL(1,12);
++                    } else {
++                        PAIRCALL(1,13);
++                    }
 +                } else {
-+                    PAIRCALL(1,13);
++                    PAIRCALL(2,7);
 +                }
-+            } else {
-+                PAIRCALL(2,7);
++                #undef PAIRCALL
++                CUDA_CHECK(cudaGetLastError());
 +            }
-+            #undef PAIRCALL
-+            CUDA_CHECK(cudaGetLastError());
 +            return;
 +        }
 +    }
@@ -7949,14 +7965,15 @@ new file mode 100644
 diff --git a/src/llama-context.cpp b/src/llama-context.cpp
 --- a/src/llama-context.cpp
 +++ b/src/llama-context.cpp
-@@ -1,4 +1,6 @@
+@@ -1,4 +1,7 @@
++#include "../ggml/src/muse-fastpp.h"
  #include "llama-context.h"
 +#include "muse-branch-map.h"
 +#include "llama-kv-cache-iswa.h"
  
  #include "ggml.h"
  #include "llama-arch.h"
-@@ -632,6 +634,7 @@
+@@ -632,6 +635,7 @@
  llama_context::~llama_context() {
      // wait for any pending asynchronous copies into the output buffers before they are freed
      synchronize();
@@ -7964,12 +7981,19 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
  
      // the MoE cache reads its counters from the devices
      moe_cache.reset();
-@@ -786,6 +789,41 @@
+@@ -786,6 +790,48 @@
      sched_params_cur = params;
  }
  
 +// Keep wider prompt tiles inside the resident part of the 38d cache.
 +// Long attention and its mask workspace support at most 64 prompt rows.
++static bool muse_fastpp_shape(const llama_model & model, const llama_cparams & cp) {
++    return muse_fastpp_enabled() && model.arch == LLM_ARCH_MUSE_GLIMMER &&
++           model.hparams.n_embd == 6656 && model.hparams.n_layer_all == 52 &&
++           cp.n_ctx == 1048576 && cp.n_seq_max == 1 && cp.causal_attn &&
++           cp.n_batch == 512 && cp.n_ubatch == 256;
++}
++
 +static bool muse_wide_prefill(const llama_model & model, const llama_cparams & cp) {
 +    static const bool enabled = [] {
 +        const auto flag = [](const char * name, const char * expected) {
@@ -7990,7 +8014,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
 +// only the number of rows that will be used at the maximum width.
 +static uint32_t muse_reserve_tokens(const llama_model & model, const llama_cparams & cp) {
 +    const uint32_t normal = std::min(cp.n_ctx, cp.n_ubatch);
-+    if (muse_wide_prefill(model, cp)) return 64;
++    if (muse_fastpp_shape(model, cp) || muse_wide_prefill(model, cp)) return 64;
 +    static const int tile = std::getenv("MUSE_1M_TILE") ? std::atoi(std::getenv("MUSE_1M_TILE")) : 0;
 +    if (tile==32 &&
 +            model.arch==LLM_ARCH_MUSE_GLIMMER && model.hparams.n_embd==6656 &&
@@ -8006,7 +8030,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
  void llama_context::sched_reserve() {
      if (!sched_need_reserve) {
          return;
-@@ -800,7 +838,10 @@
+@@ -800,7 +846,10 @@
      const int64_t t_start_us = ggml_time_us();
  
      const uint32_t n_seqs = cparams.n_seq_max;
@@ -8018,7 +8042,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
  
      const size_t max_nodes = this->graph_max_nodes();
  
-@@ -1076,7 +1117,7 @@
+@@ -1076,7 +1125,7 @@
          }
  
          const uint32_t n_seqs = cparams.n_seq_max;
@@ -8027,7 +8051,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
  
          const uint32_t n_outputs_max = std::min(n_tokens, cparams.n_outputs_max);
  
-@@ -1095,8 +1136,21 @@
+@@ -1095,8 +1144,21 @@
  
  float * llama_context::get_logits() {
      output_reorder();
@@ -8049,7 +8073,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
  }
  
  int64_t llama_context::output_resolve_row(int32_t i) const {
-@@ -1137,6 +1191,7 @@
+@@ -1137,6 +1199,7 @@
          }
  
          const int64_t j = output_resolve_row(i);
@@ -8057,7 +8081,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
          return logits.data + j*model.vocab.n_tokens();
      } catch (const std::exception & err) {
          LLAMA_LOG_ERROR("%s: invalid logits id %d, reason: %s\n", __func__, i, err.what());
-@@ -1543,7 +1598,15 @@
+@@ -1543,7 +1606,15 @@
      };
      ctx_layer_inp_dev.reset(ggml_init(params));
  
@@ -8074,7 +8098,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
      ggml_set_name(layer_inp_dev, "layer_inp_dev");
  
      layer_inp_dev_dev = model.dev_output();
-@@ -1908,6 +1971,7 @@
+@@ -1908,6 +1979,7 @@
  }
  
  int llama_context::encode(const llama_batch_ext & batch_inp) {
@@ -8082,7 +8106,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
      if (batch_inp.tokens.empty()) {
          LLAMA_LOG_ERROR("%s: n_tokens == 0\n", __func__);
          return -1;
-@@ -2170,6 +2234,7 @@
+@@ -2170,6 +2242,7 @@
  }
  
  int llama_context::decode(const llama_batch_ext & batch_inp) {
@@ -8090,7 +8114,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
      if (!memory) {
          LLAMA_LOG_DEBUG("%s: cannot decode batches with this context (calling encode() instead)\n", __func__);
          return encode(batch_inp);
-@@ -2306,7 +2371,62 @@
+@@ -2306,7 +2379,71 @@
      llama_memory_context_ptr mctx;
  
      while (true) {
@@ -8100,6 +8124,15 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
 +        // benefit from larger prompt kernels on the RTX 3060.
 +        static const bool iq2_auto_ub = std::getenv("MUSE_IQ2_PREFILL") != nullptr;
 +        uint32_t n_ubatch_local = cparams.n_ubatch;
++        if (muse_fastpp_shape(model, cparams) && n_tokens_all > 64) {
++            // Bound the mask to 128 MiB including the entire incoming batch.
++            // Avoid changing the shape of special outputs and verification.
++            const int64_t end = int64_t(memory->seq_pos_max(0)) + 1 + n_tokens_all;
++            if (end > 262144 || n_outputs_all > 1 || has_embd_row || has_state_row ||
++                    embd_all || balloc->has_spans()) {
++                n_ubatch_local = 64;
++            }
++        }
 +        if (muse_wide_prefill(model, cparams) && n_tokens_all > 64) {
 +            // Keep the original evaluation order for the first 256 tokens,
 +            // partial batches, speculative verification and sparse attention.
@@ -8154,7 +8187,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
          if (!mctx) {
              return -2;
          }
-@@ -2476,7 +2596,22 @@
+@@ -2476,7 +2613,22 @@
              if (n_outputs) {
                  GGML_ASSERT( n_outputs_prev + n_outputs <= n_outputs_all);
                  GGML_ASSERT((n_outputs_prev + n_outputs)*n_vocab <= (int64_t) logits.size);
@@ -8178,7 +8211,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
              }
          }
  
-@@ -2870,6 +3005,10 @@
+@@ -2870,6 +3022,10 @@
  }
  
  void llama_context::output_reorder() {
@@ -8189,7 +8222,7 @@ diff --git a/src/llama-context.cpp b/src/llama-context.cpp
      const uint64_t n_vocab     = model.vocab.n_tokens();
      const uint64_t n_embd      = model.hparams.n_embd;
      const uint64_t n_embd_out  = model.hparams.n_embd_out();
-@@ -4963,6 +5102,53 @@
+@@ -4963,6 +5119,53 @@
      return mem->seq_rm(seq_id, p0, p1);
  }
  
@@ -8560,13 +8593,14 @@ diff --git a/src/llama-graph.h b/src/llama-graph.h
 diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
 --- a/src/llama-kv-cache.cpp
 +++ b/src/llama-kv-cache.cpp
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,6 @@
++#include "../ggml/src/muse-fastpp.h"
  #include "llama-kv-cache.h"
 +#include "muse-term-pages.h"
  
  #include "llama-impl.h"
  #include "llama-io.h"
-@@ -9,6 +10,7 @@
+@@ -9,6 +11,7 @@
  #include <cassert>
  #include <cmath>
  #include <cstring>
@@ -8574,7 +8608,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  #include <limits>
  #include <map>
  #include <stdexcept>
-@@ -101,6 +103,18 @@
+@@ -101,6 +104,18 @@
  
      const uint32_t n_layer = hparams.n_layer_all;
  
@@ -8593,7 +8627,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
      // define a comparator for the buft -> ctx map to ensure that the order is well-defined:
      struct ggml_backend_buft_comparator {
          bool operator()(const ggml_backend_buffer_type_t & lhs, const ggml_backend_buffer_type_t & rhs) const {
-@@ -161,6 +175,8 @@
+@@ -161,6 +176,8 @@
      }
  
      const bool is_mla = hparams.is_mla();
@@ -8602,7 +8636,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  
      for (uint32_t il = 0; il < n_layer; il++) {
          if (!hparams.has_kv(il)) {
-@@ -178,6 +194,9 @@
+@@ -178,6 +195,9 @@
  
              if (il_share >= 0) {
                  const auto & layer_share = other->layers[other->map_layer_ids[il_share]];
@@ -8612,7 +8646,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  
                  LLAMA_LOG_WARN("%s: layer %3d: sharing with layer %d. k = %p, v = %p\n", __func__, il, il_share,
                          layer_share.k->data, layer_share.v->data);
-@@ -218,6 +237,40 @@
+@@ -218,6 +238,40 @@
              buft = ggml_backend_dev_buffer_type(dev);
  
              dev_name = ggml_backend_dev_name(dev);
@@ -8653,7 +8687,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
          }
  
          LLAMA_LOG_DEBUG("%s: layer %3d: dev = %s\n", __func__, il, dev_name);
-@@ -270,6 +323,36 @@
+@@ -270,6 +324,37 @@
              map_layer_ids[il] = map_layer_ids[il_reuse];
  
              LLAMA_LOG_DEBUG("%s: - layer %3d: reuse layer %d, is_swa = %d\n", __func__, il, il_reuse, hparams.is_swa(il));
@@ -8673,7 +8707,8 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
 +        // The same allocation becomes the long-context prefix after migration.
 +        const char * resident = std::getenv("MUSE_LC_38D_PREFIX");
 +        const int max_rows = lc_target && type_k == GGML_TYPE_Q4_0 && resident &&
-+            std::strcmp(resident, prefix) == 0 ? 65536 : 8192;
++            std::strcmp(resident, prefix) == 0 ? 65536 :
++            (lc_target && type_k == GGML_TYPE_Q4_0 && muse_fastpp_enabled() ? 32768 : 8192);
 +        if (muse_transfer && rows >= 256 && rows <= max_rows && rows%256 == 0) {
 +            auto * local = ctx_for_buft(short_buft);
 +            if (!local) throw std::runtime_error("Cannot allocate Muse prefix tensor metadata");
@@ -8690,7 +8725,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
          }
      }
  
-@@ -422,6 +505,7 @@
+@@ -422,6 +507,7 @@
  }
  
  void llama_kv_cache::clear(bool data) {
@@ -8698,7 +8733,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
      for (uint32_t s = 0; s < n_stream; ++s) {
          v_cells[s].reset();
          v_heads[s] = 0;
-@@ -435,6 +519,7 @@
+@@ -435,6 +521,7 @@
  }
  
  bool llama_kv_cache::seq_rm(llama_seq_id seq_id, llama_pos p0, llama_pos p1) {
@@ -8706,7 +8741,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
      // TODO: refactor [TAG_KV_CACHE_SHARE_CELLS]
      if (other) {
          return true;
-@@ -848,12 +933,58 @@
+@@ -848,12 +935,58 @@
      return res;
  }
  
@@ -8765,7 +8800,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
      bool updated = false;
  
      auto * sched = lctx->get_sched();
-@@ -1147,6 +1278,127 @@
+@@ -1147,6 +1280,127 @@
      return res;
  }
  
@@ -8893,7 +8928,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  void llama_kv_cache::apply_ubatch(const slot_info & sinfo, const llama_ubatch & ubatch) {
      // TODO: refactor [TAG_KV_CACHE_SHARE_CELLS]
      if (other) {
-@@ -1298,7 +1550,7 @@
+@@ -1298,7 +1552,7 @@
  ggml_tensor * llama_kv_cache::get_k_storage(int32_t il) const {
      const int32_t ikv = map_layer_ids.at(il);
  
@@ -8902,7 +8937,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  }
  
  const llama_kv_cells & llama_kv_cache::get_cells(llama_seq_id seq_id) const {
-@@ -1313,12 +1565,23 @@
+@@ -1313,12 +1567,23 @@
      return seq_to_stream[seq_id];
  }
  
@@ -8928,7 +8963,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  
      for (uint32_t s = 0; s < sinfo.n_stream(); ++s) {
          const auto & cells = v_cells[sinfo.strm[s]];
-@@ -1425,7 +1688,7 @@
+@@ -1425,7 +1690,7 @@
  ggml_tensor * llama_kv_cache::get_k(ggml_context * ctx, int32_t il, uint32_t n_kv, const slot_info & sinfo) const {
      const int32_t ikv = map_layer_ids.at(il);
  
@@ -8937,7 +8972,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  
      const uint64_t kv_size      = get_size();
      const uint64_t n_embd_k_gqa = k->ne[0];
-@@ -1445,7 +1708,7 @@
+@@ -1445,7 +1710,7 @@
  ggml_tensor * llama_kv_cache::get_v(ggml_context * ctx, int32_t il, uint32_t n_kv, const slot_info & sinfo) const {
      const int32_t ikv = map_layer_ids.at(il);
  
@@ -8946,7 +8981,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  
      const uint64_t kv_size      = get_size();
      const uint64_t n_embd_v_gqa = v->ne[0];
-@@ -1494,12 +1757,12 @@
+@@ -1494,12 +1759,12 @@
      return layers[ikv].v_scale;
  }
  
@@ -8961,7 +8996,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  
      const int64_t n_embd_head = k_cur->ne[0];
      const int64_t n_head      = k_cur->ne[1];
-@@ -1529,12 +1792,12 @@
+@@ -1529,12 +1794,12 @@
      return ggml_set_rows(ctx, k, k_cur, k_idxs);
  }
  
@@ -8976,7 +9011,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  
      const int64_t n_embd_head = v_cur->ne[0];
      const int64_t n_head      = v_cur->ne[1];
-@@ -2467,6 +2730,8 @@
+@@ -2467,6 +2732,8 @@
    llama_state_seq_flags   flags,
        slot_info_vec_t *   sinfos_out,
  const slot_info_vec_t *   sinfos_in) {
@@ -8985,7 +9020,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
      // TODO: refactor [TAG_KV_CACHE_SHARE_CELLS]
      if (other) {
          return;
-@@ -2479,6 +2744,7 @@
+@@ -2479,6 +2746,7 @@
      // TODO: fix incosistent handling of `seq_id < 0` and `seq_id == -1` in the codebase [TAG_LLAMA_SEQ_ID_NEG]
      GGML_ASSERT(seq_id == -1 || (seq_id >= 0 && (size_t) seq_id < seq_to_stream.size()));
  
@@ -8993,7 +9028,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
      if (sinfos_out) {
          sinfos_out->assign(n_stream, slot_info{});
      }
-@@ -2586,7 +2852,7 @@
+@@ -2586,7 +2854,7 @@
  
          const uint32_t n_embd_k_gqa = hparams.n_embd_k_gqa(il);
  
@@ -9002,7 +9037,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
  
          // Write key type
          const int32_t k_type_i = (int32_t) k->type;
-@@ -2610,7 +2876,7 @@
+@@ -2610,7 +2878,7 @@
  
              const uint32_t n_embd_v_gqa = hparams.n_embd_v_gqa(il);
  
@@ -9011,7 +9046,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
              if (!v) {
                  continue;
              }
-@@ -3188,7 +3454,20 @@
+@@ -3188,7 +3456,20 @@
      }
  
      kv->apply_ubatch(sinfos[i_cur], ubatches[i_cur]);
@@ -9033,7 +9068,7 @@ diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
      n_kv_rows = kv->get_n_kv_rows(ubatches[i_cur]);
  
      return true;
-@@ -3237,11 +3516,11 @@
+@@ -3237,11 +3518,11 @@
  }
  
  ggml_tensor * llama_kv_cache_context::cpy_k(ggml_context * ctx, ggml_tensor * k_cur, ggml_tensor * k_idxs, int32_t il) const {
@@ -15212,7 +15247,7 @@ new file mode 100644
 +    const auto * k = dst->src[1];
 +    if (!q || !k || !out || !q->data || !k->data || !mapped(k) ||
 +            (page_rows != 64 && page_rows != 128 && page_rows != 256) || k->ne[1]%page_rows ||
-+            q->type != GGML_TYPE_F32 || q->ne[0] != width || q->ne[1] < 1 || q->ne[1] > 64 ||
++            q->type != GGML_TYPE_F32 || q->ne[0] != width || q->ne[1] < 1 || q->ne[1] > muse_prefill_limit() ||
 +            q->ne[2] != 32 || q->ne[3] != 1 || q->nb[0] != sizeof(float) ||
 +            q->nb[1]%sizeof(float) || q->nb[2]%sizeof(float) ||
 +            k->ne[0] != width || k->ne[2] != heads || k->ne[3] != 1 ||
@@ -15392,7 +15427,8 @@ diff --git a/ggml/src/ggml-cuda/muse-lc.cuh b/ggml/src/ggml-cuda/muse-lc.cuh
 new file mode 100644
 --- /dev/null
 +++ b/ggml/src/ggml-cuda/muse-lc.cuh
-@@ -0,0 +1,248 @@
+@@ -0,0 +1,249 @@
++#include "../muse-fastpp.h"
 +#pragma once
 +
 +#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
@@ -15422,14 +15458,14 @@ new file mode 100644
 +    static const int prefill = setting("MUSE_LC_PREFILL", common);
 +    const int n = dst->src[0]->ne[1] > 8 ? prefill : common;
 +    if (!common || n < 8192 || n > 147456 || dst->src[1]->ne[1] <= n ||
-+            dst->src[0]->ne[1] > 64 || dst->src[5] || muse_kv_direct_mode() != 10) return 0;
++            dst->src[0]->ne[1] > muse_prefill_limit() || dst->src[5] || muse_kv_direct_mode() != 10) return 0;
 +    return n;
 +}
 +
 +static size_t extra(const ggml_tensor * dst) {
 +    int n = budget(dst);
 +    // Reserve for the largest decode budget before the runtime phase is known.
-+    if (dense_attention::enabled() && dst->src[0]->ne[1] <= 64) {
++    if (dense_attention::enabled() && dst->src[0]->ne[1] <= muse_prefill_limit()) {
 +        n = std::max(n, std::min(dense_attention::settings().wide, int(dst->src[1]->ne[1])));
 +    }
 +    const size_t pitch = dst->src[1]->nb[1];
@@ -15475,7 +15511,7 @@ new file mode 100644
 +            bool handled = false;
 +            dense_attention::inspect(ctx, dst, dst == operation && cpu == 0 ? &handled : nullptr);
 +            if (handled) return true;
-+        } else if (dense_attention::current.sparse() && dst->src[0]->ne[1] <= 64 &&
++        } else if (dense_attention::current.sparse() && dst->src[0]->ne[1] <= muse_prefill_limit() &&
 +                dense_attention::current.rows < dst->src[1]->ne[1]) {
 +            question = dense_attention::inspect(ctx, dst);
 +            if (question.mass) keep = dense_attention::current.rows;
@@ -17002,7 +17038,7 @@ new file mode 100644
 +    const auto * k = dst->src[1];
 +    if (!current.request || (!current.observe && !current.sparse()) ||
 +            k->ne[1] <= settings().threshold || k->ne[1] > maximum_rows ||
-+            k->ne[1]%page_rows || dst->src[0]->ne[1] > (current.observe ? 8 : 64) ||
++            k->ne[1]%page_rows || dst->src[0]->ne[1] > (current.observe ? 8 : muse_prefill_limit()) ||
 +            !k->view_src || k->view_src->data != k->data) return {};
 +    const std::lock_guard<std::mutex> lock(state_mutex);
 +    if (current.observe) {
@@ -21442,3 +21478,144 @@ new file mode 100644
 +}
 +
 +} // namespace muse_38f
+diff --git a/ggml/src/muse-fastpp.h b/ggml/src/muse-fastpp.h
+new file mode 100644
+--- /dev/null
++++ b/ggml/src/muse-fastpp.h
+@@ -0,0 +1,23 @@
++#pragma once
++#include <cstdlib>
++#include <cstring>
++
++// Shared by llama and CUDA. Never override a GSQ dispatch or packed layout.
++inline bool muse_fastpp_enabled() {
++    static const bool active = [] {
++        const auto is = [](const char * name, const char * expected) {
++            const char * value = std::getenv(name);
++            return value && std::strcmp(value, expected) == 0;
++        };
++        return is("MUSE_38C_FASTPP", "1") && is("MUSE_LC_38C", "1") &&
++               is("MUSE_KV_DIRECT", "10") && is("MUSE_IQ2_1M", "1") &&
++               is("MUSE_HOST_KV", "1") && is("MUSE_GPU_PREFIX", "32768") &&
++               is("MUSE_1M_TILE", "64") && !std::getenv("MUSE_38F_GSQ") &&
++               !std::getenv("MUSE_LC_38D_PREFILL");
++    }();
++    return active;
++}
++
++inline int muse_prefill_limit() {
++    return muse_fastpp_enabled() ? 256 : 64;
++}
+diff --git a/ggml/src/ggml-cuda/convert.cu b/ggml/src/ggml-cuda/convert.cu
+--- a/ggml/src/ggml-cuda/convert.cu
++++ b/ggml/src/ggml-cuda/convert.cu
+@@ -1,3 +1,4 @@
++#include "../muse-fastpp.h"
+ #include "convert.cuh"
+ #include "dequantize.cuh"
+ 
+@@ -189,10 +190,19 @@
+     dequantize_iq2_xxs(vx, i, yy + i*QK_K, threadIdx.x);
+ }
+ 
+-template<typename dst_t>
++template<typename dst_t, bool wide = false>
+ static __global__ void dequantize_block_iq2_xs(const void * __restrict__ vx, dst_t * __restrict__ yy) {
+     const int64_t i = blockIdx.x;
+ 
++    if constexpr (wide) {
++        // Adjacent lanes write adjacent eight-element groups. memcpy
++        // avoids type punning the aligned half/bfloat16 storage.
++        alignas(16) dst_t values[8];
++        const int tid = (threadIdx.x % 4)*8 + threadIdx.x/4;
++        dequantize_iq2_xs<dst_t, true>(vx, i, values, tid);
++        memcpy(yy + i*QK_K + 8*threadIdx.x, values, sizeof(values));
++        return;
++    }
+     dequantize_iq2_xs(vx, i, yy + i*QK_K, threadIdx.x);
+ }
+ 
+@@ -224,10 +234,19 @@
+     dequantize_iq1_s(vx, i, yy + i*QK_K, threadIdx.x);
+ }
+ 
+-template<typename dst_t>
++template<typename dst_t, bool wide = false>
+ static __global__ void dequantize_block_iq1_m(const void * __restrict__ vx, dst_t * __restrict__ yy) {
+     const int64_t i = blockIdx.x;
+ 
++    if constexpr (wide) {
++        // Adjacent lanes write adjacent eight-element groups. memcpy
++        // avoids type punning the aligned half/bfloat16 storage.
++        alignas(16) dst_t values[8];
++        const int tid = (threadIdx.x % 4)*8 + threadIdx.x/4;
++        dequantize_iq1_m<dst_t, true>(vx, i, values, tid);
++        memcpy(yy + i*QK_K + 8*threadIdx.x, values, sizeof(values));
++        return;
++    }
+     dequantize_iq1_m(vx, i, yy + i*QK_K, threadIdx.x);
+ }
+ 
+@@ -358,6 +377,12 @@
+ template<typename dst_t>
+ static void dequantize_row_iq2_xs_cuda(const void * vx, dst_t * y, const int64_t k, cudaStream_t stream) {
+     const int nb = k / QK_K;
++    if constexpr (sizeof(dst_t) == 2) {
++        if (muse_fastpp_enabled() && (uintptr_t(y) & 15u) == 0) {
++            dequantize_block_iq2_xs<dst_t, true><<<nb, 32, 0, stream>>>(vx, y);
++            return;
++        }
++    }
+     dequantize_block_iq2_xs<<<nb, 32, 0, stream>>>(vx, y);
+ }
+ 
+@@ -395,6 +420,12 @@
+ template<typename dst_t>
+ static void dequantize_row_iq1_m_cuda(const void * vx, dst_t * y, const int64_t k, cudaStream_t stream) {
+     const int nb = k / QK_K;
++    if constexpr (sizeof(dst_t) == 2) {
++        if (muse_fastpp_enabled() && (uintptr_t(y) & 15u) == 0) {
++            dequantize_block_iq1_m<dst_t, true><<<nb, 32, 0, stream>>>(vx, y);
++            return;
++        }
++    }
+     dequantize_block_iq1_m<<<nb, 32, 0, stream>>>(vx, y);
+ }
+ 
+diff --git a/ggml/src/ggml-cuda/dequantize.cuh b/ggml/src/ggml-cuda/dequantize.cuh
+--- a/ggml/src/ggml-cuda/dequantize.cuh
++++ b/ggml/src/ggml-cuda/dequantize.cuh
+@@ -289,14 +289,14 @@
+     }
+ }
+ 
+-template<typename dst_t>
++template<typename dst_t, bool local = false>
+ static __device__ __forceinline__ void dequantize_iq2_xs(const void * vx, const int64_t ibs, dst_t * yy, const int tid) {
+ 
+     const block_iq2_xs * x = (const block_iq2_xs *) vx;
+ 
+     const int64_t il = tid/8; // 0...3
+     const int64_t ib = tid%8; // 0...7
+-    dst_t * y = yy + 32*ib + 8*il;
++    dst_t * y = local ? yy : yy + 32*ib + 8*il;
+     const uint16_t * q2 = x[ibs].qs + 4*ib;
+     const uint8_t  * grid = (const uint8_t *)(iq2xs_grid + (q2[il] & 511));
+     const float d = (float)x[ibs].d * (0.5f + ((x[ibs].scales[ib] >> 4*(il/2)) & 0xf)) * 0.25f;
+@@ -381,14 +381,14 @@
+     }
+ }
+ 
+-template<typename dst_t>
++template<typename dst_t, bool local = false>
+ static __device__ __forceinline__ void dequantize_iq1_m(const void * vx, const int64_t ibs, dst_t * yy, const int tid) {
+ 
+     const block_iq1_m * x = (const block_iq1_m  *) vx;
+ 
+     const int64_t il = tid/8; // 0...3
+     const int64_t ib = tid%8; // 0...7
+-    dst_t * y = yy + 32*ib + 8*il;
++    dst_t * y = local ? yy : yy + 32*ib + 8*il;
+     const uint16_t * sc = (const uint16_t *)x[ibs].scales;
+     iq1m_scale_t scale;
+     scale.u16 = (sc[0] >> 12) | ((sc[1] >> 8) & 0x00f0) | ((sc[2] >> 4) & 0x0f00) | (sc[3] & 0xf000);

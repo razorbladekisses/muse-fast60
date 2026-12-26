@@ -1,0 +1,3 @@
+context,task,cached_tokens,new_tokens,prompt_ms,prefill_tps,generated,decode_ms,decode_tps,draft_tokens,accepted,stop,correct,text_sha256,prefix_sha256,input
+4k,resident,0,4096,7475.677,547.9102427780119,1,0.001,,,,limit,,f44b6f48ee1c4c4ccbdba60aab4e4aa2292231ecbe1302da92643dd1699f43dd,,4096-token source block
+262k,mapped,253952,4096,12138.119,337.449319783403,1,0.001,,,,limit,,2da51cb54f320cb0e61bd546f85670bf916d0ce27e1f55d680598f05fd125161,39f9f4438308852d9a62690fe15ba309f7662d20e096136aec3406e0b10c33c1,4096-token source block

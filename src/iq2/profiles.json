@@ -215,6 +215,19 @@
       "long_cache": "38c",
       "description": "38c. One RTX 3060, compact DFlash2 and a 1M window. Full attention on the last 128 uncached prompt positions. Sparse generation with source page priority and adaptive full checks above 65,536 tokens.",
       "draft_max": 15
+    },
+    "1m-38c-fastpp": {
+      "base": "1m",
+      "long_cache": "38c",
+      "description": "Experimental 38c wide prefill on one RTX 3060.",
+      "batch": 512,
+      "ubatch": 256,
+      "env": {
+        "MUSE_38C_FASTPP": "1",
+        "MUSE_GPU_PREFIX": "32768",
+        "MUSE_1M_TILE": "64",
+        "MUSE_LC_RECENT": "16384"
+      }
     }
   },
   "reasoning_budget": 96,
@@ -231,7 +244,8 @@
     "1m",
     "1m-38b",
     "1m-38b-sparse",
-    "1m-38c"
+    "1m-38c",
+    "1m-38c-fastpp"
   ],
   "long_cache": {
     "q4": {
