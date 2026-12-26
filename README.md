@@ -1,8 +1,10 @@
 # muse-fast60
 
-On a single **RTX 3060 12 GB**, **IQ3 38f-fastpp** runs Muse-Glimmer-1.5-30B GSQ-RCO with a **1,048,576-token context window**. The default profile combines GSQ-RCO IQ3_XXS weights, a compact DFlash2 draft, wide prefill and adaptive sparse attention. It keeps the first 65,536 tokens of the attention cache on the GPU and uses system RAM for longer histories. At **516,096 context**, 38f-fastpp generated **78.56 tok/s in Python**, **50.83 tok/s in C++** and **46.81 tok/s in prose**. It also retrieved **3/3 file paths**. At **1,040,384 context**, it prefilled at **226.13 tok/s**, generated Python at **44.24 tok/s**, and retrieved **2/3 file paths**.
+On a single **RTX 3060 12 GB**, **IQ3 38f-fastpp** runs Muse-Glimmer-1.5-30B GSQ-RCO with a **1,048,576-token context window** at peaks of up to 190 tok/. The default profile combines GSQ-RCO IQ3_XXS weights, a compact DFlash2 draft, wide prefill and adaptive sparse attention. It keeps the first 65,536 tokens of the attention cache on the GPU and uses system RAM for longer histories. At **516,096 context**, 38f-fastpp generated **78.56 tok/s in Python**, **50.83 tok/s in C++** and **46.81 tok/s in prose**. It also retrieved **3/3 file paths**. At **1,040,384 context**, it prefilled at **226.13 tok/s**, generated Python at **44.24 tok/s**, and retrieved **2/3 file paths**.
 
 [Installation](INSTALL.md) · [Benchmark data](benchmarks/README.md) · [Previous profiles and results](benchmarks/history.md)
+
+https://github.com/user-attachments/assets/b8f75b77-ab70-4d1c-a65e-1ee418720df0
 
 ```powershell
 python src/run.py --models $models --key-file $key
@@ -30,7 +32,7 @@ python src/run.py --models $models --key-file $key
 
 | Context | Prefill | Python | C++ | Prose | Retrieval |
 |---|---:|---:|---:|---:|---:|
-| 0 | 541.30 | 97.37 | 64.42 | 47.01 | 3/3 (inline excerpts) |
+| 0 | 541.30 | 97.37 | 64.42 | 47.01 | — |
 | 262K | 333.22 | 88.35 | 61.66 | 39.08 | 3/3 |
 | 512K  | 270.12 | 78.56 | 50.83 | 46.81 | 3/3 |
 | 1M  | 226.13 | 44.24 | 47.58 | 42.98 | 2/3 |
@@ -64,7 +66,6 @@ python src/run.py --models $models --key-file $key
 
 | Component | Configuration |
 |---|---|
- |
 | GPU | NVIDIA GeForce RTX 3060 12 GB (170w) + GTX 1650 SUPER 4 GB |
 | CPU | Intel Core i5-14400F |
 | Memory | 48 GB DDR4-3200 |
