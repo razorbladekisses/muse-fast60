@@ -1,0 +1,146 @@
+[
+  {
+    "profile": "38f-fastpp",
+    "context": "512k",
+    "task": "old",
+    "appended_tokens": 4718,
+    "question": "For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.\nprefill_iq2_threads\nnormal_commits\nderive_turn_text",
+    "correct": 3,
+    "exact": true,
+    "expected": [
+      "ggml/src/ggml-cuda/iq-run.cuh",
+      "tools/server/muse-draft.h",
+      "tools/server/server-realtime.cpp"
+    ],
+    "content": "ggml/src/ggml-cuda/iq-run.cuh\ntools/server/muse-draft.h\ntools/server/server-realtime.cpp",
+    "prompt_tokens": 4779,
+    "prompt_ms": 17286.521,
+    "restore_n": 516096
+  },
+  {
+    "profile": "38f-fastpp",
+    "context": "512k",
+    "task": "fresh",
+    "appended_tokens": 4718,
+    "question": "For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.\nquestion_start_for_cache\ncheck_dense_slices\nrewrites_and_restore",
+    "correct": 3,
+    "exact": true,
+    "expected": [
+      "tests/38i/draft-policy.cpp",
+      "tests/38i/mask-causal.cpp",
+      "tests/38i/transfer-policy.cpp"
+    ],
+    "content": "tests/38i/draft-policy.cpp\ntests/38i/mask-causal.cpp\ntests/38i/transfer-policy.cpp",
+    "prompt_tokens": 4779,
+    "prompt_ms": 16994.1,
+    "restore_n": 516096
+  },
+  {
+    "profile": "38f-fastpp",
+    "context": "1m",
+    "task": "old",
+    "appended_tokens": 4718,
+    "question": "For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.\nprefill_iq2_threads\ncommon_grammar\nllama_adapter_loras_ptr",
+    "correct": 2,
+    "exact": false,
+    "expected": [
+      "ggml/src/ggml-cuda/iq-run.cuh",
+      "common/common.h",
+      "src/llama-adapter.h"
+    ],
+    "content": "ggml/src/ggml-cuda/iq-run.cuh\ncommon/json-schema-to-grammar.h\nsrc/llama-adapter.h",
+    "prompt_tokens": 4782,
+    "prompt_ms": 20538.163,
+    "restore_n": 1040384
+  },
+  {
+    "profile": "38f-fastpp",
+    "context": "1m",
+    "task": "fresh",
+    "appended_tokens": 4718,
+    "question": "For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.\nquestion_start_for_cache\ncheck_dense_slices\nrewrites_and_restore",
+    "correct": 2,
+    "exact": false,
+    "expected": [
+      "tests/38i/draft-policy.cpp",
+      "tests/38i/mask-causal.cpp",
+      "tests/38i/transfer-policy.cpp"
+    ],
+    "content": "common/speculative.cpp\ntests/38i/mask-causal.cpp\ntests/38i/transfer-policy.cpp",
+    "prompt_tokens": 4779,
+    "prompt_ms": 20432.446,
+    "restore_n": 1040384
+  },
+  {
+    "profile": "38i",
+    "context": "512k",
+    "task": "old",
+    "appended_tokens": 4718,
+    "question": "For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.\nprefill_iq2_threads\nnormal_commits\nderive_turn_text",
+    "correct": 3,
+    "exact": true,
+    "expected": [
+      "ggml/src/ggml-cuda/iq-run.cuh",
+      "tools/server/muse-draft.h",
+      "tools/server/server-realtime.cpp"
+    ],
+    "content": "ggml/src/ggml-cuda/iq-run.cuh\ntools/server/muse-draft.h\ntools/server/server-realtime.cpp",
+    "prompt_tokens": 4779,
+    "prompt_ms": 15011.654,
+    "restore_n": 516096
+  },
+  {
+    "profile": "38i",
+    "context": "512k",
+    "task": "fresh",
+    "appended_tokens": 4718,
+    "question": "For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.\nquestion_start_for_cache\ncheck_dense_slices\nrewrites_and_restore",
+    "correct": 3,
+    "exact": true,
+    "expected": [
+      "tests/38i/draft-policy.cpp",
+      "tests/38i/mask-causal.cpp",
+      "tests/38i/transfer-policy.cpp"
+    ],
+    "content": "tests/38i/draft-policy.cpp\ntests/38i/mask-causal.cpp\ntests/38i/transfer-policy.cpp",
+    "prompt_tokens": 4779,
+    "prompt_ms": 14988.889,
+    "restore_n": 516096
+  },
+  {
+    "profile": "38i",
+    "context": "1m",
+    "task": "old",
+    "appended_tokens": 4718,
+    "question": "For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.\nprefill_iq2_threads\ncommon_grammar\nllama_adapter_loras_ptr",
+    "correct": 2,
+    "exact": false,
+    "expected": [
+      "ggml/src/ggml-cuda/iq-run.cuh",
+      "common/common.h",
+      "src/llama-adapter.h"
+    ],
+    "content": "ggml/src/ggml-cuda/iq-run.cuh\ncommon/json-schema-to-grammar.h\nsrc/llama-adapter.h",
+    "prompt_tokens": 4782,
+    "prompt_ms": 18977.368,
+    "restore_n": 1040384
+  },
+  {
+    "profile": "38i",
+    "context": "1m",
+    "task": "fresh",
+    "appended_tokens": 4718,
+    "question": "For each identifier below, give the exact relative file path where it occurs in the supplied source. Return only the three paths in order, one per line.\nquestion_start_for_cache\ncheck_dense_slices\nrewrites_and_restore",
+    "correct": 3,
+    "exact": true,
+    "expected": [
+      "tests/38i/draft-policy.cpp",
+      "tests/38i/mask-causal.cpp",
+      "tests/38i/transfer-policy.cpp"
+    ],
+    "content": "tests/38i/draft-policy.cpp\ntests/38i/mask-causal.cpp\ntests/38i/transfer-policy.cpp",
+    "prompt_tokens": 4779,
+    "prompt_ms": 18218.719,
+    "restore_n": 1040384
+  }
+]

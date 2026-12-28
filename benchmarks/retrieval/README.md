@@ -1,15 +1,16 @@
 # Retrieval
 
-File paths, synthetic inventory and source questions. At zero cached tokens the files appear inline. Longer runs use saved source prefixes. The paths folder lists individual hits. Inventory IDs map to questions.json.
+38i and 38f-fastpp look up three exact file paths at each depth. The empty slot receives inline excerpts. Longer runs use saved source prefixes. Both 38i runs returned the same score at every depth, so the [README](../../README.md#38i) shows it once. The `lookup` column records the two scores separately. See the [1M miss](../iq3-38i/readme-matched/results.md#retrieval-detail) and [individual path checks](paths/README.md).
+
+The inventory and source questions are separate tests. Inventory IDs map to [questions.json](questions.json).
 
 [Benchmark index](../README.md)
 
 [Adaptive](adaptive/README.md) · [Inventory](inventory/README.md) · [Long](long/README.md) · [Paired](paired/README.md) · [Paths](paths/README.md) · [Source](source/README.md) · [Validation](validation/README.md)
 
-[questions.json](questions.json)
-
 | Version | Rows |
 |---|---:|
+| [38i, scores per run](../iq3-38i/readme-matched/summary.csv) | 4 |
 | [38f-fastpp](38f-fastpp.csv) | 4 |
 | [38c-fastpp](38c-fastpp.csv) | 1 |
 | [38f](38f.csv) | 3 |

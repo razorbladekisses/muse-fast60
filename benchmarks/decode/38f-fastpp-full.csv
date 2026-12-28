@@ -1,0 +1,85 @@
+context,task,cached,prompt,tokens,tps,ms,accepted,draft,stop,question,prefix_sha256,accept_pct
+empty,python,0,215,1657,117.5500691600437,14087.614,1435,2483,eos,"Implement a Python LRU cache in a single runnable .py file with configurable capacity, O(1) lookups and automatic eviction. Include get, put, and delete methods, type hints, unit tests and brief complexity comments. Use only the standard library. Return only the complete Python code.",,57.79
+empty,cpp,0,227,852,128.78296166610951,6608.017,749,1274,eos,"Implement a standalone C++17 LRU cache for string keys and integer values in a single runnable .cpp file with configurable capacity, O(1) average lookups and automatic eviction. Include get, put, and erase methods, tests using assert, and brief complexity comments. Use only the C++ standard library. Return only the complete C++ code.",,58.79
+empty,prose,0,213,1804,48.39259681840819,37257.765,1159,4220,eos,"Write a detailed 1,500-word technical explanation of how transformer inference works, covering model loading, graph construction, KV caching, attention, speculative decoding and CUDA execution. Explain each stage to a software engineer and include a concrete example of how one token is generated. Write in continuous prose.",,27.46
+empty,java,0,260,2900,165.08852138770484,17560.276,2650,3671,eos,"Implement a complete Java 8 enterprise HR EmployeeDTO class.
+
+
+
+Requirements:
+
+- 15 private fields representing employee information
+- A no-argument constructor and an all-arguments constructor
+- All 30 explicit getters and setters
+- Input validation for applicable fields
+- Complete equals(), hashCode() and toString() implementations
+- A main method demonstrating usage and validation tests
+
+Use only the Java standard library. No Lombok, abbreviations, placeholders, omitted methods or incomplete implementations.
+
+
+
+Return only the complete runnable Java source code.",,72.19
+262k,python,253952,76,840,91.86025110585399,9133.439,739,1436,eos,"Implement a Python LRU cache in a single runnable .py file with configurable capacity, O(1) lookups and automatic eviction. Include get, put, and delete methods, type hints, unit tests and brief complexity comments. Use only the standard library. Return only the complete Python code.",39f9f4438308852d9a62690fe15ba309f7662d20e096136aec3406e0b10c33c1,51.46
+262k,cpp,253952,88,865,87.63085421522159,9859.541,746,1386,eos,"Implement a standalone C++17 LRU cache for string keys and integer values in a single runnable .cpp file with configurable capacity, O(1) average lookups and automatic eviction. Include get, put, and erase methods, tests using assert, and brief complexity comments. Use only the C++ standard library. Return only the complete C++ code.",39f9f4438308852d9a62690fe15ba309f7662d20e096136aec3406e0b10c33c1,53.82
+262k,prose,253952,74,2248,35.094401206035414,64027.307,1364,5221,eos,"Write a detailed 1,500-word technical explanation of how transformer inference works, covering model loading, graph construction, KV caching, attention, speculative decoding and CUDA execution. Explain each stage to a software engineer and include a concrete example of how one token is generated. Write in continuous prose.",39f9f4438308852d9a62690fe15ba309f7662d20e096136aec3406e0b10c33c1,26.13
+262k,java,253952,121,3192,130.77563352003662,24400.57,2924,3877,eos,"Implement a complete Java 8 enterprise HR EmployeeDTO class.
+
+
+
+Requirements:
+
+- 15 private fields representing employee information
+- A no-argument constructor and an all-arguments constructor
+- All 30 explicit getters and setters
+- Input validation for applicable fields
+- Complete equals(), hashCode() and toString() implementations
+- A main method demonstrating usage and validation tests
+
+Use only the Java standard library. No Lombok, abbreviations, placeholders, omitted methods or incomplete implementations.
+
+
+
+Return only the complete runnable Java source code.",39f9f4438308852d9a62690fe15ba309f7662d20e096136aec3406e0b10c33c1,75.42
+512k,python,516096,76,1021,98.08829754681167,10398.794,914,1526,eos,"Implement a Python LRU cache in a single runnable .py file with configurable capacity, O(1) lookups and automatic eviction. Include get, put, and delete methods, type hints, unit tests and brief complexity comments. Use only the standard library. Return only the complete Python code.",d6708db5263b38ac0648dd318ff3bd9a13adab552a3516bfbd9e8f1e6876f69d,59.9
+512k,cpp,516096,88,908,78.99348882886622,11481.959,782,1619,eos,"Implement a standalone C++17 LRU cache for string keys and integer values in a single runnable .cpp file with configurable capacity, O(1) average lookups and automatic eviction. Include get, put, and erase methods, tests using assert, and brief complexity comments. Use only the C++ standard library. Return only the complete C++ code.",d6708db5263b38ac0648dd318ff3bd9a13adab552a3516bfbd9e8f1e6876f69d,48.3
+512k,prose,516096,74,2461,36.92670779531358,66618.449,1592,5788,eos,"Write a detailed 1,500-word technical explanation of how transformer inference works, covering model loading, graph construction, KV caching, attention, speculative decoding and CUDA execution. Explain each stage to a software engineer and include a concrete example of how one token is generated. Write in continuous prose.",d6708db5263b38ac0648dd318ff3bd9a13adab552a3516bfbd9e8f1e6876f69d,27.51
+512k,java,516096,121,2954,118.17617622713131,24988.116,2708,3611,eos,"Implement a complete Java 8 enterprise HR EmployeeDTO class.
+
+
+
+Requirements:
+
+- 15 private fields representing employee information
+- A no-argument constructor and an all-arguments constructor
+- All 30 explicit getters and setters
+- Input validation for applicable fields
+- Complete equals(), hashCode() and toString() implementations
+- A main method demonstrating usage and validation tests
+
+Use only the Java standard library. No Lombok, abbreviations, placeholders, omitted methods or incomplete implementations.
+
+
+
+Return only the complete runnable Java source code.",d6708db5263b38ac0648dd318ff3bd9a13adab552a3516bfbd9e8f1e6876f69d,74.99
+1m,python,1040384,76,1512,65.16069982677863,23188.824,1278,2727,eos,"Implement a Python LRU cache in a single runnable .py file with configurable capacity, O(1) lookups and automatic eviction. Include get, put, and delete methods, type hints, unit tests and brief complexity comments. Use only the standard library. Return only the complete Python code.",17735a2aedc5861c8e73bbcf8d69f3c7004877ba06ea1853d3fb56ece38bcede,46.86
+1m,cpp,1040384,88,1401,76.37593566658543,18330.381,1222,2158,eos,"Implement a standalone C++17 LRU cache for string keys and integer values in a single runnable .cpp file with configurable capacity, O(1) average lookups and automatic eviction. Include get, put, and erase methods, tests using assert, and brief complexity comments. Use only the C++ standard library. Return only the complete C++ code.",17735a2aedc5861c8e73bbcf8d69f3c7004877ba06ea1853d3fb56ece38bcede,56.63
+1m,prose,1040384,74,3484,34.922579058632856,99734.902,2307,7688,eos,"Write a detailed 1,500-word technical explanation of how transformer inference works, covering model loading, graph construction, KV caching, attention, speculative decoding and CUDA execution. Explain each stage to a software engineer and include a concrete example of how one token is generated. Write in continuous prose.",17735a2aedc5861c8e73bbcf8d69f3c7004877ba06ea1853d3fb56ece38bcede,30.01
+1m,java,1040384,121,3006,98.119831382784,30625.817,2752,3731,eos,"Implement a complete Java 8 enterprise HR EmployeeDTO class.
+
+
+
+Requirements:
+
+- 15 private fields representing employee information
+- A no-argument constructor and an all-arguments constructor
+- All 30 explicit getters and setters
+- Input validation for applicable fields
+- Complete equals(), hashCode() and toString() implementations
+- A main method demonstrating usage and validation tests
+
+Use only the Java standard library. No Lombok, abbreviations, placeholders, omitted methods or incomplete implementations.
+
+
+
+Return only the complete runnable Java source code.",17735a2aedc5861c8e73bbcf8d69f3c7004877ba06ea1853d3fb56ece38bcede,73.76

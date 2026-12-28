@@ -1,0 +1,64 @@
+{
+  "compact_mask_widths": [
+    517120,
+    1041408
+  ],
+  "selector_calls": [
+    [
+      24,
+      130,
+      993
+    ],
+    [
+      10,
+      130,
+      2017
+    ],
+    [
+      38,
+      130,
+      4065
+    ]
+  ],
+  "page_hits": [
+    [
+      33,
+      48
+    ],
+    [
+      29,
+      48
+    ],
+    [
+      25,
+      48
+    ]
+  ],
+  "draft_feedback_samples": 15,
+  "inputs": {
+    "262k": {
+      "prefill": 1,
+      "lru": 256,
+      "prefix_agreement": [
+        53,
+        256
+      ]
+    },
+    "512k": {
+      "prefill": 1,
+      "lru": 256,
+      "prefix_agreement": [
+        59,
+        256
+      ]
+    },
+    "1m": {
+      "prefill": 1,
+      "lru": 256,
+      "prefix_agreement": [
+        69,
+        256
+      ]
+    }
+  }
+}

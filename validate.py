@@ -36,25 +36,34 @@ with tempfile.TemporaryDirectory() as tmp:
             original = {p: (tree / p).read_bytes() for p, h in overlay["before"].items() if h is not None}
             run("38g/apply.py", tree)
             print(run("38g/apply.py", tree, "--verify"))
-            h = json.loads((src / "38h/files.json").read_text(encoding="utf8"))
-            before = {p: (tree / p).read_bytes() if val else None for p, val in h["before"].items()}
-            run("38h/apply.py", tree)
-            print(run("38h/apply.py", tree, "--verify"))
-            # Neither a second application nor a reverse over a local edit
-            # may modify the user's files. Exercise this only on the copy.
-            for args in [[], ["--reverse"]]:
-                edited = tree / "src/muse-38h-reader.h"
+            for overlay, probe in (("38h", "src/muse-38h-reader.h"), ("38i", "src/muse-38i-prefill.h")):
+                manifest = json.loads((src / overlay / "files.json").read_text(encoding="utf8"))
+                before = {p: (tree / p).read_bytes() if val else None for p, val in manifest["before"].items()}
+                helper = f"{overlay}/apply.py"
+                run(helper, tree)
+                print(run(helper, tree, "--verify"))
+                if overlay == "38i":
+                    # Apply the child before reversing its parent. The child tests also
+                    # check independent feature gates and transactional rollback.
+                    subprocess.run([sys.executable, "-B", src.parent / "tests/38j/check.py",
+                                    "--parent", tree], check=True)
+                    subprocess.run([sys.executable, "-B", src.parent / "tests/38k/check.py",
+                                    "--parent", tree], check=True)
+                    run(helper, tree, "--verify")
+                # Neither a second application nor a reverse over a local edit may overwrite a file.
+                edited = tree / probe
                 data = edited.read_bytes()
-                if args:
-                    edited.write_bytes(data + b"// uncommitted change\n")
-                attempt = subprocess.run([sys.executable, src / "38h/apply.py", tree, *args], capture_output=True)
-                assert attempt.returncode == 2 and b"differs from" in attempt.stderr, attempt.stderr
-                assert edited.read_bytes() == (data + b"// uncommitted change\n" if args else data)
+                for flags in ([], ["--reverse"]):
+                    expected = data + b"// uncommitted change\n" if flags else data
+                    edited.write_bytes(expected)
+                    attempt = subprocess.run([sys.executable, src / helper, tree, *flags], capture_output=True)
+                    assert attempt.returncode == 2 and b"differs from" in attempt.stderr, attempt.stderr
+                    assert edited.read_bytes() == expected
                 edited.write_bytes(data)
-            run("38h/apply.py", tree, "--reverse")
-            for p, data in before.items():
-                assert ((tree / p).read_bytes() if (tree / p).exists() else None) == data, p
-            print("38h rollback restored its parent byte for byte")
+                run(helper, tree, "--reverse")
+                for p, data in before.items():
+                    assert ((tree / p).read_bytes() if (tree / p).exists() else None) == data, p
+                print(f"{overlay} rollback restored its parent byte for byte")
             run("38g/apply.py", tree, "--verify")
             run("38g/apply.py", tree, "--reverse")
             for p, data in original.items():
@@ -80,44 +89,51 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert "MUSE_38C_FASTPP" not in launch["settings"]
             if name != "38e":
                 assert not any(k.startswith("MUSE_38E_") for k in launch["settings"])
-            if name not in ("38f", "38f-fastpp", "38g", "38h"):
+            if name not in ("38f", "38f-fastpp", "38g", "38h", "38i", "38j", "38k"):
                 assert not any(k.startswith("MUSE_38F_") for k in launch["settings"])
-            if name not in ("38g", "38f-fastpp", "38h"):
+            if name not in ("38g", "38f-fastpp", "38h", "38i", "38j", "38k"):
                 assert not any(k.startswith("MUSE_38G") for k in launch["settings"])
-            assert ("MUSE_38F_FASTPP" in launch["settings"]) == (name in ("38f-fastpp", "38h"))
+            assert ("MUSE_38F_FASTPP" in launch["settings"]) == (name in ("38f-fastpp", "38h", "38i", "38j", "38k"))
             assert any(k.startswith("MUSE_38H") for k in launch["settings"]) == (name == "38h")
+            assert any(k.startswith("MUSE_38I") for k in launch["settings"]) == (name in ("38i", "38j", "38k"))
+            assert any(k.startswith("MUSE_38J") for k in launch["settings"]) == (name == "38j")
+            assert any(k.startswith("MUSE_38K") for k in launch["settings"]) == (name == "38k")
             assert "--no-mmproj" in cmd and cfg["presets"][name].get("target", cfg["target"]) == Path(cmd[2]).name
-            if name in ("38d", "38e", "38f", "38f-fastpp", "38g", "38h"):
+            if name in ("38d", "38e", "38f", "38f-fastpp", "38g", "38h", "38i", "38j", "38k"):
                 old = json.loads(run("run.py", "iq2", "38c", "--dry-run", "--models", tmp))
                 if name == "38d":
                     control = json.loads(run("run.py", family, name, "--gsq-control", "--dry-run", "--models", tmp))
                     assert control["settings"] == old["settings"]
                     assert control["command"][:2] == old["command"][:2] and control["command"][3:] == old["command"][3:]
                     assert "mixed-IQ2_S" in cmd[4]
-                elif name == "38h":
-                    parent = json.loads(run("run.py", family, "38f-fastpp", "--dry-run", "--models", tmp))
-                    assert Path(cmd[0]).parents[1].name == "build-38h"
+                elif name in ("38j", "38k"):
+                    parent = json.loads(run("run.py", family, "38i", "--dry-run", "--models", tmp))
+                    assert Path(cmd[0]).parents[1].name == "build-" + name
                     parent["command"][0] = cmd[0]
                     assert cmd == parent["command"]
-                    flags = {"MUSE_38H_" + f: "1" for f in ("EDIT", "RETAIN", "SALIENCE", "SURPRISE")}
-                    assert launch["settings"] == parent["settings"] | {"MUSE_38H": "1"} | flags
                     assert json.loads(run("run.py", family, name, "--dry-run", "--models", tmp,
-                                          "--38h-only", "none")) == parent
-                    for mask in range(1, 1 << len(flags)):
-                        group = {k: v for i, (k, v) in enumerate(flags.items()) if (mask >> i) & 1}
-                        names = ",".join(k[9:].lower() for k in group)
-                        only = json.loads(run("run.py", family, name, "--dry-run", "--models", tmp,
-                                              "--38h-only", names))
-                        assert only["settings"] == parent["settings"] | {"MUSE_38H": "1"} | group
-                        assert only["command"] == cmd
-                        disabled = ",".join(k[9:].lower() for k in flags if k not in group)
-                        if disabled:
-                            assert only == json.loads(run("run.py", family, name, "--dry-run", "--models", tmp,
-                                                          "--38h-disable", disabled))
-                    diag = json.loads(run("run.py", family, name, "--dry-run", "--models", tmp,
-                                          "--38h-disable", "retain,edit", "--38h-validate"))
-                    assert diag["settings"] == parent["settings"] | {"MUSE_38H": "1", "MUSE_38H_VALIDATE": "1",
-                        "MUSE_38H_SALIENCE": "1", "MUSE_38H_SURPRISE": "1"}
+                                          f"--{name}-only", "none")) == parent
+                elif name in ("38h", "38i"):
+                    parent = json.loads(run("run.py", family, "38f-fastpp", "--dry-run", "--models", tmp))
+                    assert Path(cmd[0]).parents[1].name == "build-" + name
+                    parent["command"][0] = cmd[0]
+                    assert cmd == parent["command"]
+                    features = {"38h": ("edit", "retain", "salience", "surprise"),
+                                "38i": ("transfer", "reuse", "prefill", "draft")}[name]
+                    prefix = "MUSE_" + name.upper()
+                    def variant(*extra):
+                        return json.loads(run("run.py", family, name, "--dry-run", "--models", tmp, *extra))
+                    assert variant(f"--{name}-only", "none") == parent
+                    for mask in range(1, 1 << len(features)):
+                        group = [k for i, k in enumerate(features) if mask & (1 << i)]
+                        expected = parent["settings"] | {prefix: "1"} | {prefix + "_" + k.upper(): "1" for k in group}
+                        only = variant(f"--{name}-only", ",".join(group))
+                        assert only["settings"] == expected and only["command"] == cmd
+                        disabled = ",".join(k for k in features if k not in group)
+                        assert only == (variant(f"--{name}-disable", disabled) if disabled else launch)
+                    diag = variant(f"--{name}-disable", ",".join(features[:2]), f"--{name}-validate")
+                    expected = {prefix + "_" + k.upper(): "1" for k in features[2:]}
+                    assert diag["settings"] == parent["settings"] | {prefix: "1", prefix + "_VALIDATE": "1"} | expected
                 elif name == "38g":
                     previous = json.loads(run("run.py", family, "38f", "--dry-run", "--models", tmp))
                     assert Path(cmd[0]).parents[1].name == "build-38g"
@@ -166,7 +182,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     assert cmd[2] == json.loads(run("run.py", "iq3", "38d", "--dry-run", "--models", tmp))["command"][2]
                 assert "GSQ-RCO-IQ3_XXS" in cmd[2]
                 assert launch["devices"] == "0" and cmd[cmd.index("-c") + 1] == "1048576"
-                assert cmd[cmd.index("-ub") + 1] == ("256" if name in ("38g", "38f-fastpp", "38h") else "128")
+                assert cmd[cmd.index("-ub") + 1] == ("256" if name in ("38g", "38f-fastpp", "38h", "38i", "38j", "38k") else "128")
                 assert launch["settings"] == old["settings"] | cfg["presets"][name]["env"]
             else:
                 assert not any(k.startswith("MUSE_LC_38D_") for k in launch["settings"])
@@ -219,3 +235,23 @@ with tempfile.TemporaryDirectory() as tmp:
     reject("iq3", "38h", "--38h-disable", "edit", "--38h-only", "retain")
     reject("iq3", "38f-fastpp", "--38h-validate")
     reject("iq3", "38g", "--38h-only", "none")
+    reject("iq2", "38k")
+    reject("iq3", "38k", "--devices", "0,1")
+    reject("iq3", "38j", "--38k-greedy")
+    reject("iq3", "38k", "--38k-only", "none", "--38k-validate")
+    reject("iq2", "38j")
+    reject("iq3", "38j", "--devices", "0,1")
+    reject("iq3", "38j", "--38i-disable", "transfer")
+    reject("iq3", "38i", "--38j-only", "none")
+    reject("iq3", "38j", "--38j-only", "none", "--38j-validate")
+    reject("iq3", "38j", "--38j-disable", "tree")
+    reject("iq3", "38j", "--38j-disable", "mask", "--38j-only", "pool")
+    reject("iq2", "38i")
+    reject("iq3", "38i", "--devices", "0,1")
+    reject("iq3", "38i", "--38g-only", "tree")
+    reject("iq3", "38i", "--38i-only", "none", "--38i-validate")
+    reject("iq3", "38i", "--38i-only", "invalid")
+    reject("iq3", "38i", "--38i-disable", "transfer,")
+    reject("iq3", "38i", "--38i-disable", "transfer", "--38i-only", "reuse")
+    reject("iq3", "38f-fastpp", "--38i-validate")
+    reject("iq3", "38g", "--38i-only", "none")

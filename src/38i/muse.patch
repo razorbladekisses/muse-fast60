@@ -1,0 +1,1953 @@
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index 3837db62787ab1a5bfeba31c430edabf40d084c5..332dd8bb08111c2f7687f6f509da972017d257df 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -6,6 +6,9 @@
+ #include "llama.h"
+ #include "muse-38g.h"
+ #include "muse-hidraft.h"
++#include "muse-38i-draft.h"
++#include "muse-38i-draft-policy.h"
++#include "../ggml/src/muse-fastpp.h"
+ #include "log.h"
+ #include "ngram-cache.h"
+ #include "draft-prefix-index.h"
+@@ -1684,6 +1687,7 @@ struct common_speculative_impl_draft_dflash2 final : public common_speculative_i
+     // probabilistic drafting: one generator per sequence and the seed it was last seeded with (-1: reseed)
+     std::vector<std::mt19937> dflash2_rng;
+     std::vector<int64_t>      dflash2_seed;
++    muse38i::draft::policy question_alignment;
+ 
+     common_speculative_impl_draft_dflash2(const common_params_speculative & params, uint32_t n_seq)
+         : common_speculative_impl_draft_dflash(params, n_seq, COMMON_SPECULATIVE_TYPE_DRAFT_DFLASH2)
+@@ -1706,6 +1710,9 @@ struct common_speculative_impl_draft_dflash2 final : public common_speculative_i
+             // reseed per request rather than per round, or two identical requests differ
+             dflash2_seed[seq_id] = -1;
+         }
++        if (n_seq == 1 && seq_id == 0) {
++            question_alignment = {};
++        }
+ 
+         common_speculative_impl_draft_dflash::begin(seq_id, prompt);
+     }
+@@ -1759,12 +1766,44 @@ struct common_speculative_impl_draft_dflash2 final : public common_speculative_i
+                 }
+             }
+         } history{use_history ? ctx_dft : nullptr};
+-        int ret = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, batch.get());
++        static const bool align = muse_gsq_fastpp() && muse38g::flag_one("MUSE_38I") &&
++                muse38g::flag_one("MUSE_38I_DRAFT");
++        question_alignment.discard();
++        int align_question = -1;
++        if (align && n_seq == 1 && !use_history && !dparams[0].dflash2_enqueued) {
++            const auto & dp = dparams[0];
++            if (muse38i::draft::eligible(dp.pos0, dp.dflash2_prompt_end, dp.dflash2_question)) {
++                int width = n_block[0] - 1;
++                if (dp.dflash2_max > 0) width = std::min(width, dp.dflash2_max);
++                if (dp.n_max > 0) width = std::min(width, dp.n_max);
++                if (question_alignment.begin(width)) {
++                    align_question = dp.dflash2_question;
++                }
++            }
++        }
++
++        // Only the noise block gets this bias. Committed target feature
++        // injection and speculative verification continue with ordinary masks.
++        struct question_scope {
++            llama_context * ctx;
++            question_scope(llama_context * draft, int first) : ctx(first >= 0 ? draft : nullptr) {
++                if (ctx) muse_38i_draft_question(ctx, first);
++            }
++            ~question_scope() {
++                if (ctx) muse_38i_draft_question(nullptr, -1);
++            }
++        };
++        int ret;
++        {
++            question_scope question(ctx_dft, align_question);
++            ret = llama_process(ctx_dft, LLAMA_PROCESS_TYPE_DECODE, batch.get());
++        }
+         if (use_history) {
+             muse_38g_hidraft_unstage(ctx_dft);
+             history.ctx = nullptr;
+         }
+         if (ret != 0) {
++            question_alignment.discard();
+             LOG_WRN("%s: llama_process returned %d\n", __func__, ret);
+             return;
+         }
+@@ -1873,6 +1912,32 @@ struct common_speculative_impl_draft_dflash2 final : public common_speculative_i
+                 }
+             }
+         }
++        if (question_alignment.pending_width > 0) {
++            const auto & dp = dparams[0];
++            const int verified_width = dp.n_max > 0
++                    ? (std::min)(int(dp.result->size()), dp.n_max)
++                    : int(dp.result->size());
++            if (verified_width != question_alignment.pending_width) {
++                question_alignment.discard();
++            }
++        }
++    }
++
++    void accept(llama_seq_id seq_id, uint16_t n_accepted, bool other) override {
++        if (n_seq != 1 || seq_id != 0) return;
++        if (other) {
++            question_alignment.discard();
++            return;
++        }
++        if (!question_alignment.accept(n_accepted)) return;
++
++        const auto & state = question_alignment;
++        const int rounds = state.native_rounds + state.biased_rounds;
++        static const bool validate = muse38g::flag_one("MUSE_38I_VALIDATE");
++        if ((state.biased_rounds == 1 && rounds <= 3) || (validate && rounds % 16 == 0)) {
++            LOG_INF("Muse 38i DFlash question alignment: native %d/%d, biased %d/%d accepted/rounds\n",
++                    state.native_accepted, state.native_rounds, state.biased_accepted, state.biased_rounds);
++        }
+     }
+ };
+ 
+diff --git a/common/speculative.h b/common/speculative.h
+index 3bb9f762c6a8bbd09a7c40fdd8f5a6f997043a88..22189c18e2fe58ada163cbb399da370f607a8fbb 100644
+--- a/common/speculative.h
++++ b/common/speculative.h
+@@ -85,6 +85,10 @@ struct common_speculative_draft_params {
+     bool dflash2_ladder = false;
+     bool fixed_prefix = false; // source prompt has not changed since begin()
+ 
++    // Final question region for DFlash2 attention calibration.
++    llama_pos dflash2_question = -1;
++    llama_pos dflash2_prompt_end = -1;
++
+     // Called synchronously after DFlash2 submits the noise block and before reading its lattice.
+     void (*dflash2_enqueued)(void *, llama_pos, llama_token, int32_t) = nullptr;
+     void * dflash2_enqueued_data = nullptr;
+diff --git a/ggml/include/muse-38i-draft-policy.h b/ggml/include/muse-38i-draft-policy.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bc5be2274167edd5e531beaf2e5537e8ada64c9
+--- /dev/null
++++ b/ggml/include/muse-38i-draft-policy.h
+@@ -0,0 +1,104 @@
++#pragma once
++
++#include <array>
++#include <algorithm>
++#include <cstdint>
++
++namespace muse38i::draft {
++
++constexpr int min_context = 65536;
++constexpr int question_window = 128;
++constexpr int max_generated = 1024;
++constexpr float old_history_bias = -1.f;
++
++// The target has a full-attention question pass of 128 tokens. Limit
++// the emphasis to that region, or the final user message if it begins
++// within it. Raw completions and restored slots use the same boundary.
++inline int question_start(int prompt_end, int last_user_start) {
++    if (prompt_end <= min_context) return -1;
++    const int earliest = prompt_end - question_window;
++    return last_user_start >= earliest && last_user_start < prompt_end
++            ? last_user_start : earliest;
++}
++
++inline bool eligible(int anchor, int prompt_end, int start) {
++    return prompt_end > min_context && start >= prompt_end - question_window &&
++            start < prompt_end && anchor >= prompt_end &&
++            int64_t(anchor) - prompt_end < max_generated;
++}
++
++inline float bias(int position, int start) {
++    return start >= 0 && position < start ? old_history_bias : 0.f;
++}
++
++struct band {
++    // Counterbalance the order of each pair so rising or falling task
++    // difficulty does not consistently favor one of the two arms.
++    static constexpr int pairs = 8;
++    static constexpr int hold_rounds = 32;
++
++    int progress = 0;
++    int hold = 0;
++    bool prefer_bias = false;
++    int baseline_sum = 0;
++    int biased_sum = 0;
++
++    bool choose() const {
++        return hold ? prefer_bias : ((progress ^ (progress >> 1)) & 1) != 0;
++    }
++
++    void observe(bool selected_bias, int n_accepted) {
++        if (hold) {
++            --hold;
++            return;
++        }
++        if (selected_bias) biased_sum += n_accepted;
++        else baseline_sum += n_accepted;
++        if (++progress == pairs * 2) {
++            // At least one extra token every four rounds. Use the native
++            // attention prior when the results are close or tied.
++            prefer_bias = biased_sum >= baseline_sum + pairs / 4;
++            progress = baseline_sum = biased_sum = 0;
++            hold = hold_rounds;
++        }
++    }
++};
++
++struct policy {
++    std::array<band,15> widths;
++    int pending_width = 0;
++    bool pending_bias = false;
++    int biased_rounds = 0;
++    int native_rounds = 0;
++    int biased_accepted = 0;
++    int native_accepted = 0;
++
++    bool begin(int width) {
++        pending_width = width > 0 && width <= int(widths.size()) ? width : 0;
++        pending_bias = pending_width && widths[pending_width - 1].choose();
++        return pending_bias;
++    }
++
++    void discard() {
++        pending_width = 0;
++    }
++
++    bool accept(int n_accepted) {
++        if (!pending_width || n_accepted < 0 || n_accepted > pending_width) {
++            discard();
++            return false;
++        }
++        widths[pending_width - 1].observe(pending_bias, n_accepted);
++        if (pending_bias) {
++            ++biased_rounds;
++            biased_accepted += n_accepted;
++        } else {
++            ++native_rounds;
++            native_accepted += n_accepted;
++        }
++        discard();
++        return true;
++    }
++};
++
++} // namespace muse38i::draft
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.cpp b/ggml/src/ggml-cpu/ggml-cpu.cpp
+index 4c6499dfea3236cf8d8823d75e05b08890267163..708aff1cc6456b17cf3b3a1d1408e7b8585405d5 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.cpp
++++ b/ggml/src/ggml-cpu/ggml-cpu.cpp
+@@ -4,6 +4,7 @@
+ #include "repack.h"
+ #include "traits.h"
+ #include "ggml-impl.h"
++#include "../muse-38i-mask.h"
+ #include "amx/amx.h"
+ 
+ #include <cctype>
+@@ -423,6 +424,10 @@ static ggml_backend_buffer_t ggml_backend_cpu_device_buffer_from_host_ptr(ggml_b
+ }
+ 
+ static bool ggml_backend_cpu_device_supports_op(ggml_backend_dev_t dev, const struct ggml_tensor * op) {
++    // A compact causal descriptor is interpreted by the Muse CUDA path.
++    if (op->op == GGML_OP_FLASH_ATTN_EXT && (op->op_params[10] & muse38i::compact_mask_flag)) {
++        return false;
++    }
+     const struct ggml_tensor * src0 = op->src[0];
+     const struct ggml_tensor * src1 = op->src[1];
+ 
+diff --git a/ggml/src/ggml-cpu/ops.cpp b/ggml/src/ggml-cpu/ops.cpp
+index 12bb1dc45a80d02ea04f71566ccd8999ed5c8d9c..164446ec1ee2b3799959dfe4884c4a89da0119e0 100644
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -1,4 +1,5 @@
+ #include "ops.h"
++#include "../muse-38i-mask.h"
+ 
+ #include "ggml-cpu.h"
+ #include "ggml-impl.h"
+@@ -9727,6 +9728,7 @@ static void ggml_compute_forward_flash_attn_ext_f16(
+ void ggml_compute_forward_flash_attn_ext(
+         const ggml_compute_params * params,
+         ggml_tensor * dst) {
++    GGML_ASSERT(!(dst->op_params[10] & muse38i::compact_mask_flag));
+     GGML_ASSERT(!ggml_flash_attn_ext_has_bias(dst) || ggml_flash_attn_ext_bias_is_indexed(dst));
+     switch (ggml_prec_get_acc(dst)) {
+         case GGML_PREC_UNDEFINED:
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index 5b38a616bfb8e64226f0acb1ee4a27320e941150..05cc0a59a31eb9071c70f2b695a6bebd5dea33b6 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -4,6 +4,8 @@
+ #include "fattn-tile.cuh"
+ #include "fattn-vec.cuh"
+ #include "fattn.cuh"
++#include "../muse-38i-mask.h"
++#include "../muse-fastpp.h"
+ 
+ #if !defined(GGML_USE_MUSA)
+ 
+@@ -908,6 +910,51 @@ static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const
+ #include "muse-recent.cuh"
+ #endif
+ #include "muse-cache-direct.cuh"
++bool ggml_cuda_muse_38i_has_compact_mask(const ggml_tensor * dst) {
++    return dst && dst->op == GGML_OP_FLASH_ATTN_EXT && (dst->op_params[10] & muse38i::compact_mask_flag);
++}
++
++bool ggml_cuda_muse_38i_prefill_supported(int device) {
++#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++    return device >= 0 && device < ggml_cuda_info().device_count && muse38i::compact_mask_enabled() &&
++           muse_gsq_fastpp() && muse_kv_direct_mode() == 10 &&
++           ggml_cuda_info().devices[device].cc == GGML_CUDA_CC_AMPERE_GA10X &&
++           ggml_cuda_highest_compiled_arch(GGML_CUDA_CC_AMPERE_GA10X) == GGML_CUDA_CC_AMPERE_GA10X &&
++           ggml_cuda_info().devices[device].nsm % 2 == 0;
++#else
++    GGML_UNUSED(device);
++    return false;
++#endif
++}
++
++#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++static bool muse_38i_prefill_shape(int device, const ggml_tensor * dst) {
++    static_assert(GGML_MAX_SRC > 9 && GGML_MAX_OP_PARAMS >= 11*sizeof(int32_t));
++    if (!ggml_cuda_muse_38i_prefill_supported(device)) return false;
++    const auto * q = dst->src[0], * k = dst->src[1], * v = dst->src[2], * limits = dst->src[9];
++    if (!q || !k || !v || !limits || dst->src[3] || dst->src[4] || dst->src[5] ||
++            dst->src[6] || dst->src[7] || dst->src[8] || dst->op_params[9] ||
++            dst->op_params[10] != muse38i::compact_mask_flag ||
++            ggml_get_op_params_f32(dst, 1) != 0.0f ||
++            q->type != GGML_TYPE_F32 || q->ne[0] != 128 || q->ne[1] != 256 || q->ne[2] != 32 || q->ne[3] != 1 ||
++            limits->type != GGML_TYPE_I32 || limits->ne[0] != q->ne[1] ||
++            ggml_n_dims(limits) != 1 || !ggml_is_contiguous(limits) ||
++            dst->type != GGML_TYPE_F32 || !ggml_is_contiguous(dst) ||
++            dst->ne[0] != 128 || dst->ne[1] != 32 || dst->ne[2] != q->ne[1] || dst->ne[3] != 1 ||
++            k->ne[1] <= 262144 || k->ne[1] > muse38i::max_context || k->ne[1] % FATTN_KQ_STRIDE ||
++            k->ne[1] != v->ne[1] || k->type != v->type ||
++            (k->type != GGML_TYPE_Q4_0 && k->type != GGML_TYPE_Q8_0)) return false;
++    for (const auto * kv : {k, v}) {
++        if (kv->ne[0] != 128 || kv->ne[2] != 2 || kv->ne[3] != 1 ||
++                kv->nb[2] != ggml_row_size(kv->type, 128) || kv->nb[1] != kv->nb[2]*2) return false;
++        for (const auto stride : kv->nb) {
++            if (stride % ggml_type_size(kv->type)) return false;
++        }
++    }
++    return q->nb[0] == sizeof(float) && (q->nb[1] | q->nb[2] | q->nb[3]) % 16 == 0;
++}
++#endif
++
+ #include "muse-lc.cuh"
+ #include "muse-hybrid.cuh"
+ #include "dense-portable.cuh"
+@@ -916,6 +963,7 @@ void dense_attention_phase(uint64_t request, int64_t remaining, int64_t generate
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+     using namespace dense_attention;
+     current = controller.next(settings(), request, remaining, generated, batch);
++    if (current.refresh) muse_lc_select_refresh();
+     if (settings().trace && (current.refresh || current.observe || current.sparse())) {
+         GGML_LOG_INFO("Dense attention phase request=%llu remaining=%lld generated=%lld batch=%d observe=%d refresh=%d rows=%d\n",
+                 (unsigned long long)request, (long long)remaining, (long long)generated, batch,
+@@ -942,6 +990,7 @@ bool dense_attention_refresh(uint64_t request, int64_t generated, bool full, con
+             }
+             return false;
+         }
++        muse_lc_select_refresh();
+         step.rows = 0;
+         step.refresh = true;
+         return true;
+@@ -1028,6 +1077,13 @@ size_t ggml_cuda_flash_attn_ext_get_alloc_size(int device, const ggml_tensor * d
+     GGML_ASSERT(K != nullptr);
+     GGML_ASSERT(V != nullptr);
+ 
++#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++    if (ggml_cuda_muse_38i_has_compact_mask(dst)) {
++        GGML_ASSERT(muse_38i_prefill_shape(device, dst));
++        return ggml_nbytes(dst) + muse_lc::extra(dst);
++    }
++#endif
++
+     const best_fattn_kernel kernel = ggml_cuda_get_best_fattn_kernel(device, dst);
+ 
+     bool need_f16_K = false;
+@@ -1064,6 +1120,17 @@ size_t ggml_cuda_flash_attn_ext_get_alloc_size(int device, const ggml_tensor * d
+ void ggml_cuda_flash_attn_ext(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+     ggml_cuda_set_device(ctx.device);
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++    if (ggml_cuda_muse_38i_has_compact_mask(dst)) {
++        GGML_ASSERT(muse_38i_prefill_shape(ctx.device, dst));
++        GGML_ASSERT(dst->src[9]->data);
++        if (muse_lc_recent_rows() && muse_kv_is_mapped(dst->src[1]) && muse_kv_is_mapped(dst->src[2])) {
++            muse_lc_recent_prepare(dst->src[1], ctx.stream());
++            muse_lc_recent_prepare(dst->src[2], ctx.stream());
++        }
++        if (!muse_lc::compact(ctx, dst, dst)) muse_lc::causal_fallback(ctx, dst);
++        return;
++    }
++
+     const auto & phase = dense_attention::current;
+     if (phase.request && (phase.sparse() || phase.observe) &&
+             dst->src[1]->ne[1] > dense_attention::settings().threshold &&
+@@ -1136,5 +1203,8 @@ void ggml_cuda_flash_attn_ext(ggml_backend_cuda_context & ctx, ggml_tensor * dst
+ }
+ 
+ bool ggml_cuda_flash_attn_ext_supported(int device, const ggml_tensor * dst) {
++#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++    if (ggml_cuda_muse_38i_has_compact_mask(dst)) return muse_38i_prefill_shape(device, dst);
++#endif
+     return ggml_cuda_get_best_fattn_kernel(device, dst) != BEST_FATTN_KERNEL_NONE;
+ }
+diff --git a/ggml/src/ggml-cuda/fattn.cuh b/ggml/src/ggml-cuda/fattn.cuh
+index 5e64c3d0bb4e6a7d444564384f3defaa1ebb2f9e..44a9b5b0aa05837675a319c4499cb93919f85fce 100644
+--- a/ggml/src/ggml-cuda/fattn.cuh
++++ b/ggml/src/ggml-cuda/fattn.cuh
+@@ -3,6 +3,8 @@
+ void ggml_cuda_flash_attn_ext(ggml_backend_cuda_context & ctx, ggml_tensor * dst);
+ 
+ bool ggml_cuda_flash_attn_ext_supported(int device, const ggml_tensor * dst);
++bool ggml_cuda_muse_38i_has_compact_mask(const ggml_tensor * dst);
++bool ggml_cuda_muse_38i_prefill_supported(int device);
+ 
+ size_t ggml_cuda_flash_attn_ext_get_alloc_size(int device, const ggml_tensor * dst);
+ 
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 061e8d95e5b22aa3b582cd68af01eaa29026327b..593dc05bef4054d54299cbe0aaeafb833a6507a8 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -4011,11 +4011,25 @@ static bool muse_lc_live_graph(const ggml_cgraph * graph) {
+         std::getenv("MUSE_LC_RECENT") || std::getenv("MUSE_LC_SPARSE") ||
+         std::getenv("MUSE_LC_VALIDATE"));
+     const bool portable = dense_attention::enabled();
+-    if (!enabled && !portable) return false;
++    static const bool dynamic_pages = [] {
++        const auto on = [](const char * name) {
++            const char * value = std::getenv(name);
++            return value && !std::strcmp(value, "1");
++        };
++        return on("MUSE_38I") && (on("MUSE_38I_PREFILL") || on("MUSE_38I_REUSE") ||
++                                  on("MUSE_38I_TRANSFER") || on("MUSE_38I_DRAFT"));
++    }();
++    if (!enabled && !portable && !dynamic_pages) return false;
+     for (int i = 0; i < graph->n_nodes; ++i) {
+         const auto * op = graph->nodes[i];
+         if (op->op != GGML_OP_FLASH_ATTN_EXT) continue;
+         const auto * k = op->src[1];
++#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++        // These calls may swap per-request page banks, update reuse epochs,
++        // or consume physical row bounds that can change between graph runs.
++        if (dynamic_pages && (ggml_cuda_muse_38i_has_compact_mask(op) ||
++            (portable && k && k->ne[1] > dense_attention::settings().threshold))) return true;
++#endif
+         if (enabled && k && k->ne[0] == 128 && k->ne[1] > 65536 && k->ne[2] == 2) return true;
+         if (portable && k && k->ne[1] > dense_attention::settings().threshold && op->src[0]->ne[1] <= 8) return true;
+     }
+@@ -5409,8 +5423,18 @@ static bool ggml_cuda_muse_tree_visibility(ggml_backend_dev_t dev) {
+         ggml_cuda_info().devices[index].cc == GGML_CUDA_CC_AMPERE_GA10X;
+ }
+ #endif
++#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++static bool muse_38i_prefill(ggml_backend_dev_t dev) {
++    if (!dev || dev->iface.get_name != ggml_backend_cuda_device_get_name ||
++        dev->reg != ggml_backend_cuda_reg() || !dev->context) return false;
++    const auto * ctx = static_cast<const ggml_backend_cuda_device_context *>(dev->context);
++    return ggml_cuda_muse_38i_prefill_supported(ctx->device);
++}
++#endif
++
+ static void * ggml_backend_cuda_reg_get_proc_address(ggml_backend_reg_t reg, const char * name) {
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++    if (!strcmp(name,"muse_38i_prefill_v1")) return (void *)muse_38i_prefill;
+     if (!strcmp(name,"muse_host_kv_type_v1")) return (void *)muse_cuda_host_kv_type;
+     if (!strcmp(name,"muse_tree_visibility_v1")) return (void *)ggml_cuda_muse_tree_visibility;
+     if (!strcmp(name,"muse_38g_hidraft_set_request")) return (void *)muse_38g_hidraft_set_request;
+diff --git a/ggml/src/ggml-cuda/muse-38g-page-policy.h b/ggml/src/ggml-cuda/muse-38g-page-policy.h
+index 5bb56d8045ad09694be96b4c3550ad3694617dec..3f6e2cb37e9d686bd2469050e7269c0545682661 100644
+--- a/ggml/src/ggml-cuda/muse-38g-page-policy.h
++++ b/ggml/src/ggml-cuda/muse-38g-page-policy.h
+@@ -94,7 +94,60 @@ MUSE_PAGE_HD inline void plan_set(int set, int sets, const int * ids, int first,
+     }
+ }
+ 
++// 38i admits pages selected in two consecutive rounds. Seed an empty
++// history on the first decode round. Unselected cached pages stay resident
++// until a recurring candidate replaces them.
++MUSE_PAGE_HD inline void plan_repeated_set(int set, int sets, const int * ids, int first, int end,
++        int prefix_end, int recent_begin, int recent_end, dirty_range dirty, int * tags, int * hand,
++        const int * previous, int previous_count, page_move * moves) {
++    int empty[ways], cold[ways];
++    int n_empty = 0, n_cold = 0;
++    const int offset = set*ways;
++    const int finger = hand[set];
++    for (int i = 0; i < ways; ++i) {
++        const int way = (finger+i)%ways;
++        const int slot = offset+way;
++        int key = tags[slot];
++        if (key >= dirty.begin && key < dirty.end) key = tags[slot] = -1;
++        if (key < 0) {
++            empty[n_empty++] = way;
++        } else {
++            const int at = eligible(key, prefix_end, recent_begin, recent_end)
++                    ? find_page(ids, first, end, key) : -1;
++            if (at >= 0) moves[at].hit = slot;
++            else cold[n_cold++] = way;
++        }
++    }
++    int n = 0;
++    for (int at = first; at < end && n < n_empty + n_cold; ++at) {
++        const int key = ids[at];
++        if (key < 0 || key >= max_pages) break;
++        // Every device thread must check its set before reading moves.
++        // Only that thread can write the page's hit and fill records.
++        if (hash_page(static_cast<unsigned>(key)) % static_cast<unsigned>(sets) != static_cast<unsigned>(set) ||
++                !eligible(key, prefix_end, recent_begin, recent_end) || moves[at].hit >= 0) continue;
++        if (previous_count && find_page(previous, 0, previous_count, key) < 0) continue;
++        const int way = n < n_empty ? empty[n] : cold[n-n_empty];
++        ++n;
++        moves[at].fill = offset+way;
++        tags[offset+way] = key;
++        hand[set] = (way+1)%ways;
++    }
++}
++
+ #ifdef __CUDACC__
++static __global__ void plan_repeated_pages(int sets, const int * ids, int start, int stop, int prefix_end,
++        int recent_begin, int recent_end, dirty_range dirty, int * tags, int * hand, int * previous,
++        int previous_count, page_move * moves) {
++    const int set = threadIdx.x;
++    if (set < sets) {
++        plan_repeated_set(set, sets, ids, start, stop, prefix_end, recent_begin, recent_end,
++                dirty, tags, hand, previous, previous_count, moves);
++    }
++    __syncthreads();
++    for (int i = set; i < stop-start; i += blockDim.x) previous[i] = ids[start+i];
++}
++
+ static __global__ void plan_pages(int sets, const int * ids, int start, int stop, int prefix_end,
+         int recent_begin, int recent_end, dirty_range dirty, int * tags, int * hand, page_move * moves) {
+     const int set = threadIdx.x;
+diff --git a/ggml/src/ggml-cuda/muse-38g-pages.cuh b/ggml/src/ggml-cuda/muse-38g-pages.cuh
+index 68ebe18296f5354926e63d50c6ba2460347a441b..ba8b8bae1f848fabd8ecf580a7291d65f67b7dd6 100644
+--- a/ggml/src/ggml-cuda/muse-38g-pages.cuh
++++ b/ggml/src/ggml-cuda/muse-38g-pages.cuh
+@@ -2,6 +2,10 @@
+ 
+ #include "muse-38g.h"
+ #include "muse-38g-page-policy.h"
++#include "../muse-fastpp.h"
++
++#include <cstdlib>
++#include <cstring>
+ 
+ #include <algorithm>
+ #include <array>
+@@ -21,6 +25,10 @@ struct bank {
+     char * data = nullptr;
+     int * tags = nullptr;
+     int * hand = nullptr;
++    int * previous = nullptr;
++    int previous_count = 0;
++    uint64_t request = 0;
++    bool hit_verified = false;
+     cudaEvent_t done = nullptr;
+     dirty_range dirty;
+     int slots = 0;
+@@ -54,8 +62,24 @@ static std::mutex pages_mutex;
+ static std::unordered_map<const void *, bank> banks;
+ static std::unordered_map<const void *, evidence_ring> rings;
+ 
++static bool option_38i(const char * name) {
++    const char * value = std::getenv(name);
++    return value && std::strcmp(value, "1") == 0;
++}
++
++static bool transfer_38i() {
++    static const bool enabled = muse_gsq_fastpp() && option_38i("MUSE_38I") &&
++            option_38i("MUSE_38I_TRANSFER");
++    return enabled;
++}
++
++static bool validate_transfer_38i() {
++    static const bool validate = transfer_38i() && option_38i("MUSE_38I_VALIDATE");
++    return validate;
++}
++
+ static bool pages_enabled() {
+-    static const bool enabled = muse38g::enabled("MUSE_38G_PAGES");
++    static const bool enabled = transfer_38i() || muse38g::enabled("MUSE_38G_PAGES");
+     return enabled;
+ }
+ 
+@@ -88,16 +112,17 @@ static void create_bank(bank & b, int device, int slots, int pitch, cudaStream_t
+     void * data = nullptr;
+     void * metadata = nullptr;
+     if (!try_alloc(&data, bytes) ||
+-            !try_alloc(&metadata, sizeof(int)*(slots+slots/ways))) {
++            !try_alloc(&metadata, sizeof(int)*(slots + slots/ways + (transfer_38i() ? max_pages : 0)))) {
+         if (data) CUDA_CHECK(cudaFree(data));
+-        GGML_LOG_WARN("Muse 38g historical page cache could not allocate %.2f MiB on CUDA%d. Using mapped KV.\n",
+-            bytes / 1048576.0, device);
++        GGML_LOG_WARN("Muse %s historical page cache could not allocate %.2f MiB on CUDA%d. Using mapped KV.\n",
++            transfer_38i() ? "38i" : "38g", bytes / 1048576.0, device);
+         return;
+     }
+ 
+     b.data = static_cast<char *>(data);
+     b.tags = static_cast<int *>(metadata);
+     b.hand = b.tags + slots;
++    if (transfer_38i()) b.previous = b.hand + slots/ways;
+     b.slots = slots;
+     b.pitch = pitch;
+     CUDA_CHECK(cudaMemsetAsync(b.tags, -1, sizeof(int)*slots, stream));
+@@ -106,7 +131,8 @@ static void create_bank(bank & b, int device, int slots, int pitch, cudaStream_t
+     CUDA_CHECK(cudaEventRecord(b.done, stream));
+     static bool announced = false;
+     if (!announced) {
+-        GGML_LOG_INFO("Muse 38g historical GPU page cache active, %d rows per global layer\n", slots*page_rows);
++        GGML_LOG_INFO("Muse %s historical GPU page cache active, %d rows per global layer\n",
++                transfer_38i() ? "38i" : "38g", slots*page_rows);
+         announced = true;
+     }
+ }
+@@ -114,11 +140,14 @@ static void create_bank(bank & b, int device, int slots, int pitch, cudaStream_t
+ template<class Gather>
+ static bool with_bank(ggml_backend_cuda_context & ctx, const ggml_tensor * k, const ggml_tensor * v,
+         muse_lc_recent_range hot_k, muse_lc_recent_range hot_v, const int * ids, int start, int stop,
+-        Gather && gather) {
++        Gather && gather, bool * validate_hit = nullptr, bool question_evidence = false) {
++    const bool transfer = transfer_38i();
+     if (!pages_enabled() || muse_lc_reference || start >= stop || !k->view_src || !v->view_src ||
+             k->view_src->data != k->data || v->view_src->data != v->data ||
+             k->ne[1] <= 65536 || k->nb[1] != v->nb[1] ||
+             (k->type != GGML_TYPE_Q4_0 && k->type != GGML_TYPE_Q8_0)) return false;
++    if (transfer && (!question_evidence || !dense_attention::current.sparse() ||
++            !muse_kv_is_mapped(k) || !muse_kv_is_mapped(v))) return false;
+ 
+     const int prefix_end = std::min(hot_k.prefix_end, hot_v.prefix_end);
+     const int recent_begin = std::max(hot_k.first, hot_v.first);
+@@ -126,9 +155,22 @@ static bool with_bank(ggml_backend_cuda_context & ctx, const ggml_tensor * k, co
+     const int pitch = int(k->nb[1]);
+     const auto stream = ctx.stream();
+     const std::lock_guard<std::mutex> lock(pages_mutex);
++    if (transfer) {
++        // Do not allocate a bank during graph capture. The saved page IDs
++        // have a different lifetime from graph-owned intermediate tensors.
++        cudaStreamCaptureStatus capture;
++        CUDA_CHECK(cudaStreamIsCapturing(stream, &capture));
++        if (capture != cudaStreamCaptureStatusNone || start < 0 || stop-start > max_pages) return false;
++    }
+     auto & b = banks[k->data];
+     if (b.device < 0) {
+-        const int budget = muse38g::integer("MUSE_38G_PAGE_ROWS", 8192, 256, 65536)/page_rows;
++        // Reserve fewer than the 64 pages used by the frozen 38f bank.
++        static const int original_rows = dense_attention::parameter("MUSE_LC_38C_HOT", 0, 0, 65536, page_rows);
++        static const int transfer_rows = muse38g::integer(
++                "MUSE_38I_PAGE_ROWS", 60*page_rows, 0, 60*page_rows);
++        const int budget = transfer
++                ? std::max(0, std::min(original_rows/page_rows - 1, transfer_rows/page_rows))
++                : muse38g::integer("MUSE_38G_PAGE_ROWS", 8192, 256, 65536)/page_rows;
+         const int slots = budget/ways*ways;
+         create_bank(b, ctx.device, slots, pitch, stream);
+         b.values = v->data;
+@@ -139,23 +181,44 @@ static bool with_bank(ggml_backend_cuda_context & ctx, const ggml_tensor * k, co
+     ggml_cuda_pool_alloc<page_move> plan(ctx.pool(), stop);
+     CUDA_CHECK(cudaMemsetAsync(plan.get()+start, -1, size_t(stop-start)*sizeof(page_move), stream));
+     const int sets = b.slots/ways;
+-    plan_pages<<<1, (sets+31)/32*32, 0, stream>>>(
+-        sets, ids, start, stop, prefix_end, recent_begin, recent_end, b.dirty, b.tags, b.hand, plan.get());
++    if (transfer) {
++        const auto request = dense_attention::current.request;
++        if (request != b.request) {
++            b.request = request;
++            b.previous_count = 0;
++        }
++        plan_repeated_pages<<<1, (sets+31)/32*32, 0, stream>>>(
++            sets, ids, start, stop, prefix_end, recent_begin, recent_end, b.dirty, b.tags, b.hand,
++            b.previous, b.previous_count, plan.get());
++        b.previous_count = stop-start;
++    } else {
++        plan_pages<<<1, (sets+31)/32*32, 0, stream>>>(
++            sets, ids, start, stop, prefix_end, recent_begin, recent_end, b.dirty, b.tags, b.hand, plan.get());
++    }
+     CUDA_CHECK(cudaGetLastError());
+     b.dirty = {};
+     gather(plan.get(), bank_view{b.data, b.slots});
+     CUDA_CHECK(cudaEventRecord(b.done, stream));
+     static const bool validate = muse38g::enabled("MUSE_38G_PAGE_VALIDATE");
+     static bool hit_verified = false;
+-    if (validate && !hit_verified) {
++    static thread_local int validated_38i = 0;
++    const bool check_38i = validate_transfer_38i() && validated_38i < 3 && !b.hit_verified;
++    if ((validate && !hit_verified) || check_38i) {
+         std::vector<page_move> selected(stop-start);
+         CUDA_CHECK(cudaMemcpyAsync(selected.data(), plan.get()+start, selected.size()*sizeof(page_move),
+             cudaMemcpyDeviceToHost, stream));
+         CUDA_CHECK(cudaStreamSynchronize(stream));
+         const auto hits = std::count_if(selected.begin(), selected.end(), [](page_move move) { return move.hit >= 0; });
+         if (hits) {
+-            GGML_LOG_INFO("Muse 38g historical GPU page cache validation found %d hits\n", int(hits));
+-            hit_verified = true;
++            GGML_LOG_INFO("Muse %s historical GPU page cache validation found %d hits in %d selected pages\n",
++                    transfer ? "38i" : "38g", int(hits), stop-start);
++            if (check_38i) {
++                ++validated_38i;
++                b.hit_verified = true;
++                if (validate_hit) *validate_hit = true;
++            } else {
++                hit_verified = true;
++            }
+         }
+     }
+     return true;
+@@ -272,12 +335,16 @@ static int evidence(const void * base, int32_t * rows, int capacity) {
+ static void invalidate(const void * base, int first, int count) {
+     if (!base || !count || (!pages_enabled() && !evidence_enabled())) return;
+     const std::lock_guard<std::mutex> lock(pages_mutex);
++    const auto dirty_bank = [&](bank & b) {
++        b.dirty.mark(first, count);
++        if (count < 0) b.previous_count = 0;
++    };
+     const auto it = banks.find(base);
+     if (it != banks.end()) {
+-        it->second.dirty.mark(first, count);
++        dirty_bank(it->second);
+     } else {
+         for (auto & item : banks)
+-            if (item.second.values == base) item.second.dirty.mark(first, count);
++            if (item.second.values == base) dirty_bank(item.second);
+     }
+     if (count < 0) {
+         const auto ring = rings.find(base);
+@@ -289,7 +356,8 @@ static void invalidate(const void * base, int first, int count) {
+ // passing through the llama KV row allocator. Key bounds follow byte writes;
+ // the per-batch physical write window remains the allocator's responsibility.
+ static void external_write(const ggml_tensor * tensor, size_t offset, size_t size) {
+-    if (!size || (!pages_enabled() && !evidence_enabled() && !muse_38g_mixed::enabled())) return;
++    if (!size || (!pages_enabled() && !evidence_enabled() && !muse_38g_mixed::enabled() &&
++            !muse_select::reuse_enabled())) return;
+     const auto * base = tensor->view_src ? tensor->view_src : tensor;
+     const auto address = reinterpret_cast<uintptr_t>(base->data);
+     const auto view = reinterpret_cast<uintptr_t>(tensor->data);
+@@ -318,6 +386,7 @@ static void external_write(const ggml_tensor * tensor, size_t offset, size_t siz
+             const int end_page = std::min(int(e.valid.size()), (end+e.page_rows-1)/e.page_rows);
+             std::fill(e.valid.begin()+begin_page, e.valid.begin()+end_page, 0);
+             e.shared_pages = 0;
++            e.selection.dirty(first, end-first);
+         }
+     }
+     {
+diff --git a/ggml/src/ggml-cuda/muse-38i-selection.cuh b/ggml/src/ggml-cuda/muse-38i-selection.cuh
+new file mode 100644
+index 0000000000000000000000000000000000000000..fbb6cbfe8e92fdbe00061796c6b73cf918b450e5
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38i-selection.cuh
+@@ -0,0 +1,78 @@
++#pragma once
++
++#include "muse-38i-selection.h"
++
++namespace muse_selection {
++struct device_state {
++    float reference[query_heads*query_width];
++    unsigned pages[maximum_pages/32];
++    int reuse;
++};
++
++// Compare all heads to the previous full sweep reference. Keep its
++// direction stable across reuse rounds, rather than chasing slow drift.
++static __global__ void compare(device_state * state, const float * query, int stride, bool allow_reuse) {
++    if (!allow_reuse) {
++        if (!threadIdx.x) state->reuse = 0;
++        return;
++    }
++    constexpr int warps = 8;
++    const int lane = int(threadIdx.x)%32;
++    const int warp = int(threadIdx.x)/32;
++    __shared__ float means[warps];
++    __shared__ int drift[warps];
++    float sum = 0.f;
++    int bad = 0;
++    for (int head = warp; head < query_heads; head += warps) {
++        float dot = 0.f, a2 = 0.f, b2 = 0.f;
++#pragma unroll
++        for (int i = lane; i < query_width; i += 32) {
++            const float a = query[head*stride + i];
++            const float b = state->reference[head*query_width + i];
++            dot = fmaf(a, b, dot);
++            a2 = fmaf(a, a, a2);
++            b2 = fmaf(b, b, b2);
++        }
++#pragma unroll
++        for (int shift = 16; shift; shift /= 2) {
++            dot += __shfl_down_sync(0xffffffffu, dot, shift);
++            a2 += __shfl_down_sync(0xffffffffu, a2, shift);
++            b2 += __shfl_down_sync(0xffffffffu, b2, shift);
++        }
++        if (!lane) {
++            const float magnitude = sqrtf(a2)*sqrtf(b2);
++            const float cosine = isfinite(dot) && isfinite(magnitude) && magnitude > 1e-8f ?
++                    fminf(1.f, dot/magnitude) : -1.f;
++            sum += cosine;
++            bad += cosine < 0.65f;
++        }
++    }
++    if (!lane) {
++        means[warp] = sum;
++        drift[warp] = bad;
++    }
++    __syncthreads();
++    if (!threadIdx.x) {
++        for (int i = 1; i < warps; ++i) {
++            sum += means[i];
++            bad += drift[i];
++        }
++        state->reuse = stable(sum/query_heads, bad);
++    }
++}
++
++static __global__ void remember(device_state * state, const int32_t * ids, int take,
++        const float * query, int head_stride) {
++    if (threadIdx.x < maximum_pages/32) state->pages[threadIdx.x] = 0;
++    if (!state->reuse) {
++        for (int i = int(threadIdx.x); i < query_heads*query_width; i += int(blockDim.x)) {
++            state->reference[i] = query[(i/query_width)*head_stride + i%query_width];
++        }
++    }
++    __syncthreads();
++    for (int i = int(threadIdx.x); i < take; i += int(blockDim.x)) {
++        const int page = ids[i];
++        if (page >= 0 && page < maximum_pages) atomicOr(&state->pages[page/32], 1u << (page%32));
++    }
++}
++} // namespace muse_selection
+diff --git a/ggml/src/ggml-cuda/muse-38i-selection.h b/ggml/src/ggml-cuda/muse-38i-selection.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..319cea4893b4c106d8334cbb36fdb7fc95e02645
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38i-selection.h
+@@ -0,0 +1,73 @@
++#pragma once
++
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++namespace muse_selection {
++constexpr int query_heads = 32;
++constexpr int query_width = 128;
++constexpr int page_rows = 256;
++constexpr int maximum_pages = 4096;
++constexpr int refresh_tokens = 16;
++constexpr int minimum_pages = 768;  // leave small contexts on full ranking
++inline bool worth_reusing(int pages, int take) {
++    return pages >= minimum_pages && pages <= maximum_pages && take > 0 && take <= pages/4;
++}
++
++struct cycle {
++    uint64_t request = 0;
++    uint64_t epoch = 0;
++    int64_t start = 0;
++    int64_t previous = 0;
++    int pages = 0;
++    int sinks = 0;
++    int recent = 0;
++    int take = 0;
++    int reserve = 0;
++    int evidence_stop = 0;
++    int stripe = 0;
++
++    bool next(uint64_t id, uint64_t refresh, int64_t generated, int n_pages, int n_sinks,
++            int n_recent, int n_take, int n_reserve, int score_stop) {
++        const bool ready = id != 0 && id == request && refresh == epoch &&
++            generated > previous && generated - start <= refresh_tokens &&
++            pages == n_pages && sinks == n_sinks && recent == n_recent &&
++            take == n_take && reserve == n_reserve && evidence_stop == score_stop;
++        if (ready) {
++            previous = generated;
++            // Progress by one challenger stripe per verification. Modulo
++            // the token offset would get stuck on eight-token advances.
++            stripe = (stripe + 1) & 7;
++        } else {
++            const int next_stripe = id == request ? stripe : 0;
++            *this = {id, refresh, generated, generated, n_pages, n_sinks, n_recent, n_take, n_reserve, score_stop, next_stripe};
++        }
++        return ready;
++    }
++
++    void dirty(int first, int count) {
++        if (count < 0 || (count > 0 && first < (pages - recent)*page_rows)) request = 0;
++    }
++};
++
++#ifdef __CUDACC__
++#define MUSE_SELECTION_HD __host__ __device__
++#else
++#define MUSE_SELECTION_HD
++#endif
++
++// Sparse candidates always include the previous selection. Independently
++// scored challengers cover a rotating eighth of the other historical pages.
++MUSE_SELECTION_HD inline bool candidate(int page, int stripe, unsigned bitmap_word) {
++    return (bitmap_word & (1u << (page%32))) || page%8 == stripe;
++}
++
++// Reject a missing or unstable query reference. Normalization in the
++// selector removes magnitude, so compare cosine per query head.
++MUSE_SELECTION_HD inline bool stable(float mean_cosine, int drifting_heads) {
++    return mean_cosine >= 0.85f && drifting_heads <= 4;
++}
++
++#undef MUSE_SELECTION_HD
++} // namespace muse_selection
+diff --git a/ggml/src/ggml-cuda/muse-cache-direct.cuh b/ggml/src/ggml-cuda/muse-cache-direct.cuh
+index 8333b199e7dbf17ff37376a9a1d3f8fc91fb23f2..04b41ea3fb8b0eb517710bc5e6316c8b566aefe3 100644
+--- a/ggml/src/ggml-cuda/muse-cache-direct.cuh
++++ b/ggml/src/ggml-cuda/muse-cache-direct.cuh
+@@ -2,6 +2,7 @@
+ 
+ // Included only by fattn.cu, after the generic kernels have been defined.
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++#include "../muse-38i-mask.h"
+ #include "internal-ops.cuh"
+ #include "muse-kv-pack.cuh"
+ #include "muse-observe.cuh"
+@@ -97,6 +98,9 @@ static bool muse_kv_both(const ggml_tensor * dst) {
+ }
+ 
+ static size_t muse_kv_space(const ggml_tensor * dst) {
++    // Dense fallback reads directly from the backing store. Its workspace
++    // holds one bounded slice of the reconstructed causal mask.
++    if (dst->op_params[10] & muse38i::compact_mask_flag) return 0;
+     const int64_t mask=2*dst->src[1]->ne[1]*dst->src[0]->ne[1];
+     // Keep the 64 MiB transfer strip for every verification batch and
+     // small/medium prompts. At full width a 32-query FP16 mask is 64 MiB
+diff --git a/ggml/src/ggml-cuda/muse-lc.cuh b/ggml/src/ggml-cuda/muse-lc.cuh
+index 9c3a3dea17b0ea716f6a60b30822f649095cd3d8..3a43b5ef57e93bf8526545e51c48fa1fa03d474f 100644
+--- a/ggml/src/ggml-cuda/muse-lc.cuh
++++ b/ggml/src/ggml-cuda/muse-lc.cuh
+@@ -1,4 +1,5 @@
+ #include "../muse-fastpp.h"
++#include "../muse-38i-mask.h"
+ #pragma once
+ 
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+@@ -39,12 +40,17 @@ static int budget(const ggml_tensor * dst) {
+ static size_t extra(const ggml_tensor * dst, size_t * mixed_offset = nullptr) {
+     int n = budget(dst);
+     // Reserve for the largest decode budget before the runtime phase is known.
+-    if (dense_attention::enabled() && dst->src[0]->ne[1] <= muse_prefill_limit()) {
++    const bool causal = ggml_cuda_muse_38i_has_compact_mask(dst);
++    if (!causal && dense_attention::enabled() && dst->src[0]->ne[1] <= muse_prefill_limit()) {
+         n = std::max(n, std::min(dense_attention::settings().wide, int(dst->src[1]->ne[1])));
+     }
+     const size_t pitch = dst->src[1]->nb[1];
+     const size_t mask = 2*dst->src[0]->ne[1];
+     size_t base = std::max(muse_kv_extra(dst), size_t(n)*(2*pitch + mask));
++    if (causal) {
++        const size_t fallback = size_t(dst->src[1]->ne[1])*muse38i::fallback_queries*sizeof(half);
++        return std::max(base, fallback);
++    }
+     const size_t mixed = muse_38g_mixed::workspace(dst, n);
+     if (mixed) {
+         base = (base+255) & ~size_t(255);
+@@ -88,7 +94,8 @@ static __global__ void gather(const char * k, const char * v, char * out,
+ 
+ static bool gather_historical(ggml_backend_cuda_context & ctx, const ggml_tensor * k, const ggml_tensor * v,
+         char * packed, muse_lc_recent_range hot_k, muse_lc_recent_range hot_v, const int * ids,
+-        int start, int stop, int rows, int pitch, dense_attention::bank stored) {
++        int start, int stop, int rows, int pitch, dense_attention::bank stored,
++        bool * validate_hit, bool question_evidence) {
+     return muse_lc_pages::with_bank(ctx, k, v, hot_k, hot_v, ids, start, stop,
+             [&](const muse_lc_pages::page_move * plan, muse_lc_pages::bank_view cached) {
+             const auto stream = ctx.stream();
+@@ -103,7 +110,7 @@ static bool gather_historical(ggml_backend_cuda_context & ctx, const ggml_tensor
+                     hot_k, hot_v, ids, start, rows, pitch, {}, plan, cached);
+             }
+             CUDA_CHECK(cudaGetLastError());
+-            });
++            }, validate_hit, question_evidence);
+ }
+ 
+ static __global__ void gather_mask(const half * src, half * dst, const int * ids, int stride) {
+@@ -112,10 +119,70 @@ static __global__ void gather_mask(const half * src, half * dst, const int * ids
+     dst[blockIdx.y*gridDim.x*page + logical] = src[blockIdx.y*stride + physical];
+ }
+ 
++// A compact mask carries monotonically increasing physical row limits.
++// When ids is null the output is an exact dense mask for a bounded slice.
++static __global__ void causal_mask(const int32_t * limits, uint16_t * out, const int * ids) {
++    const int start = ids ? ids[blockIdx.x]*page : int(blockIdx.x)*page;
++    const int row = start + int(threadIdx.x);
++    const int query = int(blockIdx.y);
++    out[(query*int(gridDim.x) + int(blockIdx.x))*page + int(threadIdx.x)] =
++        muse38i::causal_mask_bits(row, limits[query]);
++}
++
++static ggml_tensor fp16_mask(const ggml_tensor * dst, void * data, int rows, int queries) {
++    ggml_tensor mask = {};
++    mask.type = GGML_TYPE_F16;
++    mask.buffer = dst->buffer;
++    mask.data = data;
++    mask.ne[0] = rows;
++    mask.ne[1] = queries;
++    mask.ne[2] = mask.ne[3] = 1;
++    mask.nb[0] = sizeof(half);
++    mask.nb[1] = size_t(rows)*sizeof(half);
++    mask.nb[2] = mask.nb[3] = size_t(queries)*mask.nb[1];
++    return mask;
++}
++
++static void causal_fallback(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
++    // Replay exact dense causal attention for each disjoint query slice.
++    // A single scratch mask is reused in stream order and the destination
++    // slice covers complete, contiguous attention output rows.
++    auto tile = *dst;
++    auto q = *dst->src[0];
++    const int n = int(dst->src[1]->ne[1]), queries = int(q.ne[1]);
++    auto * data = static_cast<char *>(dst->data);
++    auto * mask_data = reinterpret_cast<uint16_t *>(data + ggml_nbytes(dst));
++    const auto * limits = static_cast<const int32_t *>(dst->src[9]->data);
++    tile.src[0] = &q;
++    tile.src[9] = nullptr;
++    // Keep the compact marker so muse_kv_space skips transfer staging.
++    tile.op_params[4] = 0;
++    static thread_local bool warned = false;
++    if (!warned) {
++        GGML_LOG_WARN("Muse 38i compact prefill is using dense fallback at %d KV rows\n", n);
++        warned = true;
++    }
++    for (int at = 0; at < queries; at += muse38i::fallback_queries) {
++        const int count = std::min(muse38i::fallback_queries, queries-at);
++        causal_mask<<<dim3(n/page, count), page, 0, ctx.stream()>>>(limits + at, mask_data, nullptr);
++        CUDA_CHECK(cudaGetLastError());
++        auto mask = fp16_mask(dst, mask_data, n, count);
++        q.data = static_cast<char *>(dst->src[0]->data) + size_t(at)*q.nb[1];
++        q.ne[1] = count;
++        tile.data = data + size_t(at)*tile.nb[2];
++        tile.ne[2] = count;
++        tile.nb[3] = count*tile.nb[2];
++        tile.src[3] = &mask;
++        GGML_ASSERT(muse_kv_direct_eligible(ctx.device, &tile));
++        muse_kv_direct(ctx, &tile);
++    }
++}
++
+ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_tensor * operation, int cpu = 0) {
+     int keep = budget(dst);
+     dense_attention::evidence question;
+-    if (dense_attention::current.request && !dst->src[5] &&
++    const bool causal = ggml_cuda_muse_38i_has_compact_mask(dst);
++    if (!causal && dense_attention::current.request && !dst->src[5] &&
+             muse_kv_is_mapped(dst->src[1]) && muse_kv_is_mapped(dst->src[2])) {
+         // Width alone cannot distinguish a prompt tile from a long
+         // speculative batch. A decode refresh must bypass prefill sparsity.
+@@ -133,8 +200,9 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     }
+     const auto * src_k = dst->src[1], * src_v = dst->src[2], * src_m = dst->src[3];
+     if (!keep || !muse_kv_is_mapped(src_k) || !muse_kv_is_mapped(src_v) ||
+-            !src_m || src_m->ne[2] != 1 || src_m->ne[3] != 1 || src_m->nb[0] != 2 ||
+-            src_m->ne[1] < dst->src[0]->ne[1] || src_m->nb[1]%2 ||
++            (causal ? cpu != 0 || dst != operation || dense_attention::current.decode() :
++                !src_m || src_m->ne[2] != 1 || src_m->ne[3] != 1 || src_m->nb[0] != 2 ||
++                src_m->ne[1] < dst->src[0]->ne[1] || src_m->nb[1]%2) ||
+             src_k->nb[1] != src_v->nb[1] || src_k->nb[1]%16 ||
+             src_k->nb[2] != src_v->nb[2] || src_k->nb[2]*2 != src_k->nb[1] ||
+             (uintptr_t(src_k->data) | uintptr_t(src_v->data) | uintptr_t(dst->data))%16) return false;
+@@ -157,7 +225,7 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     size_t mixed_offset = 0;
+     extra(dst, &mixed_offset);
+     void * mixed_scratch = mixed_offset ? static_cast<char *>(dst->data)+ggml_nbytes(dst)+mixed_offset : nullptr;
+-    if (muse_lc_heads_compact(ctx, dst, operation, keep, sinks, recent, question, cpu, mixed_scratch)) return true;
++    if (!causal && muse_lc_heads_compact(ctx, dst, operation, keep, sinks, recent, question, cpu, mixed_scratch)) return true;
+     const int rows = keep - cpu;
+     const int pitch = int(src_k->nb[1]);
+     const int pages = rows/page;
+@@ -190,7 +258,7 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     }
+     const int protect = question.mass ? (keep - recent - sinks)/page*dense_attention::settings().reserve/100 : 0;
+     if (!muse_lc_select(ctx, dst, page, keep/page, recent/page, sinks/page, chosen.get(),
+-                question.mass, question.pages, protect)) {
++                question.mass, question.pages, protect, -1, 1.0f, &dense_attention::current)) {
+         if (pipe.copy) CUDA_CHECK(cudaStreamWaitEvent(main, pipe.ready, 0));
+         return false;
+     }
+@@ -211,7 +279,9 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     const auto * kdata = static_cast<const char *>(src_k->data);
+     const auto * vdata = static_cast<const char *>(src_v->data);
+     const dim3 blocks((stop - start)*(pitch/16), 2);
+-    if (!gather_historical(ctx, src_k, src_v, packed, hot_k, hot_v, ids, start, stop, rows, pitch, question.stored)) {
++    bool validate_hit = false;
++    if (!gather_historical(ctx, src_k, src_v, packed, hot_k, hot_v, ids, start, stop, rows,
++                           pitch, question.stored, &validate_hit, question.mass != nullptr)) {
+         if (question.stored.kv) {
+             gather<true><<<blocks, page, 0, main>>>(
+                 kdata, vdata, packed, hot_k, hot_v, ids, start, rows, pitch, question.stored);
+@@ -220,18 +290,52 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+         }
+         CUDA_CHECK(cudaGetLastError());
+     }
+-    gather_mask<<<dim3(pages, nq), page, 0, main>>>(static_cast<const half *>(src_m->data),
+-        packed_mask, ids, int(src_m->nb[1]/2));
++    if (causal) {
++        const auto * limits = static_cast<const int32_t *>(dst->src[9]->data);
++        causal_mask<<<dim3(pages, nq), page, 0, main>>>(limits, reinterpret_cast<uint16_t *>(packed_mask), ids);
++        static thread_local unsigned reported = 0;
++        const unsigned bit = n > 524288 ? 2u : 1u;
++        if (!(reported & bit)) {
++            GGML_LOG_INFO("Muse 38i compact causal prefill nq=%d nkv=%d selected=%d\n", nq, n, rows);
++            reported |= bit;
++        }
++    } else {
++        gather_mask<<<dim3(pages, nq), page, 0, main>>>(static_cast<const half *>(src_m->data),
++            packed_mask, ids, int(src_m->nb[1]/2));
++    }
+     CUDA_CHECK(cudaGetLastError());
+     if (pipe.copy) CUDA_CHECK(cudaStreamWaitEvent(main, pipe.ready, 0));
+ 
+-    if (question.mass && !question.stored.kv && !cpu) {
++    if (question.mass && !question.stored.kv && !cpu && !muse_lc_pages::transfer_38i()) {
+         dense_attention::populate(ctx, dst, rows, recent, packed, ids);
+     }
+-    if (validation() && !muse_lc_reference) {
++    if (causal && muse38i::validate_mask() && !muse_lc_reference) {
++        static thread_local bool checked[2] = {};
++        const int bucket = n > 524288;
++        if (!checked[bucket]) {
++            std::vector<int> selected(pages), limits(nq);
++            std::vector<uint16_t> binary_mask(size_t(nq)*rows);
++            CUDA_CHECK(cudaMemcpyAsync(selected.data(), ids, selected.size()*sizeof(int), cudaMemcpyDeviceToHost, main));
++            CUDA_CHECK(cudaMemcpyAsync(limits.data(), dst->src[9]->data, limits.size()*sizeof(int), cudaMemcpyDeviceToHost, main));
++            CUDA_CHECK(cudaMemcpyAsync(binary_mask.data(), packed_mask, binary_mask.size()*sizeof(uint16_t),
++                                       cudaMemcpyDeviceToHost, main));
++            CUDA_CHECK(cudaStreamSynchronize(main));
++            for (int qi = 0; qi < nq; ++qi) {
++                GGML_ASSERT(limits[qi] >= 0 && limits[qi] < n && (!qi || limits[qi] == limits[qi-1]+1));
++                for (int i = 0; i < rows; ++i) {
++                    const int physical = selected[i/page]*page + i%page;
++                    GGML_ASSERT(physical >= 0 && physical < n);
++                    GGML_ASSERT(binary_mask[size_t(qi)*rows + i] == (physical > limits[qi] ? 0xfc00u : 0u));
++                }
++            }
++            GGML_LOG_INFO("Muse 38i validated %d compact causal mask rows at width %d\n", nq, n);
++            checked[bucket] = true;
++        }
++    }
++    if (!causal && (validation() || muse_lc_pages::validate_transfer_38i()) && !muse_lc_reference) {
+         static thread_local bool checked[6] = {};
+         const int bucket = (question.stored.kv ? 3 : 0) + (nq > 8 ? 0 : nq == 8 ? 1 : 2);
+-        if (!checked[bucket]) {
++        if (!checked[bucket] || validate_hit) {
+             std::vector<int> index(keep/page);
+             std::vector<char> copy(size_t(2)*rows*pitch);
+             std::vector<uint16_t> mask(size_t(nq)*rows);
+@@ -263,7 +367,8 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+         }
+     }
+ 
+-    auto op = *operation, k = *src_k, v = *src_v, m = *src_m;
++    auto op = *operation, k = *src_k, v = *src_v;
++    auto m = causal ? fp16_mask(dst, packed_mask, rows, nq) : *src_m;
+     for (auto * t : {&k, &v}) {
+         t->data = packed + (t == &v ? size_t(rows)*pitch : 0);
+         t->ne[1] = rows;
+@@ -281,6 +386,10 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+     op.src[1] = &k;
+     op.src[2] = &v;
+     op.src[3] = &m;
++    if (causal) {
++        op.src[9] = nullptr;
++        op.op_params[10] &= ~muse38i::compact_mask_flag;
++    }
+     op.op_params[4] = 0;
+ 
+     static thread_local unsigned int seen = 0;
+@@ -290,7 +399,7 @@ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_ten
+             nq, n, keep, cpu, int(pipe.copy != nullptr), std::min(hot_k.rows, hot_v.rows));
+         seen |= bit;
+     }
+-    if (muse_compensate::apply(ctx, dst, &op, ids, rows, n, nq, cpu, mixed_scratch)) return true;
++    if (!causal && muse_compensate::apply(ctx, dst, &op, ids, rows, n, nq, cpu, mixed_scratch)) return true;
+     if (mixed_scratch && muse_38g_mixed_attention(ctx, &op, src_k, src_v, ids, rows, mixed_scratch)) return true;
+     if (k.type == GGML_TYPE_Q4_0) {
+         ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<128,128,8,GGML_TYPE_Q4_0,GGML_TYPE_Q4_0>(ctx,&op);
+diff --git a/ggml/src/ggml-cuda/muse-select.cuh b/ggml/src/ggml-cuda/muse-select.cuh
+index e1c82bbf5010a1531a5a081cd980c0645a969ecd..47c6c159178c5856a56524aeb8923e40c216efcb 100644
+--- a/ggml/src/ggml-cuda/muse-select.cuh
++++ b/ggml/src/ggml-cuda/muse-select.cuh
+@@ -15,6 +15,10 @@
+ #include <unordered_map>
+ #include <vector>
+ 
++#include "../muse-fastpp.h"
++#include "dense-attention-policy.h"
++#include "muse-38i-selection.cuh"
++
+ namespace muse_select {
+ 
+ constexpr int max_pages = 4096;
+@@ -36,6 +40,9 @@ struct record {
+     int shared_recent = 0;
+     int shared_sinks = 0;
+     int shared_reserve = 0;
++    muse_selection::cycle selection;
++    muse_selection::device_state * candidates = nullptr;
++    bool allocation_attempted = false;
+ };
+ 
+ struct term_priority {
+@@ -53,6 +60,17 @@ struct update {
+ static std::mutex mutex;
+ static std::vector<record> records;
+ static std::unordered_map<const void *, update> writes;
++static thread_local uint64_t selection_epoch = 0;
++
++static bool reuse_enabled() {
++    static const bool on = [] {
++        const auto * mode = std::getenv("MUSE_38I");
++        const auto * reuse = std::getenv("MUSE_38I_REUSE");
++        return mode && reuse && !std::strcmp(mode, "1") && !std::strcmp(reuse, "1") &&
++                muse_gsq_fastpp();
++    }();
++    return on;
++}
+ 
+ static void set_terms(const void * base, const int32_t * pages, int count) {
+     if (!base || !pages || count <= 0) return;
+@@ -104,6 +122,7 @@ static void invalidate(const void * base, int first, int count, const void * pri
+             continue;
+         }
+         entry.shared_pages = 0;
++        entry.selection.dirty(first, count);
+         if (count < 0) {
+             std::fill(entry.valid.begin(), entry.valid.end(), 0);
+         } else {
+@@ -140,6 +159,7 @@ static void release(const void * start, size_t size) {
+             CUDA_CHECK(cudaEventSynchronize(it->done));
+             CUDA_CHECK(cudaEventDestroy(it->done));
+             CUDA_CHECK(cudaFree(it->bounds));
++            if (it->candidates) CUDA_CHECK(cudaFree(it->candidates));
+         }
+         it = records.erase(it);
+     }
+@@ -180,7 +200,8 @@ static __global__ void summarize(const muse_kv_block<bytes> * keys, half2 * boun
+ template<bool grouped = false>
+ static __global__ void score(const half2 * bounds, const float * queries,
+         int head_stride, int recent, int sinks,
+-        int n_pages, float alpha, bool normalize, uint64_t * scores, uint64_t * novelty, int selected_group = 0) {
++        int n_pages, float alpha, bool normalize, uint64_t * scores, uint64_t * novelty, int selected_group = 0,
++        const muse_selection::device_state * candidates = nullptr, int stripe = 0) {
+     const int page = blockIdx.x;
+     if (page < sinks || page >= n_pages - recent) {
+         if (threadIdx.x == 0) {
+@@ -190,6 +211,14 @@ static __global__ void score(const half2 * bounds, const float * queries,
+         return;
+     }
+ 
++    if constexpr (!grouped) {
++        if (candidates && candidates->reuse &&
++                !muse_selection::candidate(page, stripe, candidates->pages[page/32])) {
++            if (!threadIdx.x) scores[page] = 0;
++            return;
++        }
++    }
++
+     constexpr int warps = 4;
+     constexpr int query_heads = 32;
+     constexpr int heads_per_group = query_heads/heads;
+@@ -431,10 +460,14 @@ static void muse_lc_select_free(const void * start, size_t size) {
+     muse_select::release(start, size);
+ }
+ 
++static void muse_lc_select_refresh() {
++    if (muse_select::reuse_enabled()) ++muse_select::selection_epoch;
++}
++
+ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+         int page_rows, int take, int recent, int sinks, int32_t * out,
+         const float * evidence = nullptr, int evidence_pages = 0, int evidence_reserve = 0,
+-        int kv_group = -1, float target_mass = 1.0f) {
++        int kv_group = -1, float target_mass = 1.0f, const dense_attention::step * step = nullptr) {
+     using namespace muse_select;
+     const auto * q = dst->src[0];
+     const auto * k = dst->src[1];
+@@ -561,6 +594,38 @@ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+             }
+         }
+     }
++    // Only reuse short speculative decode rounds after the question
++    // evidence has been recorded. Keep the exact full-ranking path for
++    // question processing, prefill, focus changes and adaptive heads.
++    muse_selection::device_state * candidates = nullptr;
++    int stripe = 0;
++    const int head_stride = int(q->nb[2]/sizeof(float));
++    const auto * query = static_cast<const float *>(q->data);
++    if (reuse_enabled() && !muse_lc_reference && step && step->sparse() && !step->focus.count &&
++            step->batch > 1 && q->ne[1] >= 2 && q->ne[1] <= 16 &&
++            page_rows == muse_selection::page_rows && kv_group < 0 && normalize &&
++            protected_pages && muse_selection::worth_reusing(pages, take)) {
++        if (!entry->allocation_attempted) {
++            entry->allocation_attempted = true;
++            const auto result = cudaMalloc(&entry->candidates, sizeof(*entry->candidates));
++            if (result == cudaErrorMemoryAllocation) {
++                (void) cudaGetLastError();
++                entry->candidates = nullptr;
++            } else {
++                CUDA_CHECK(result);
++            }
++        }
++        candidates = entry->candidates;
++        if (candidates) {
++            const bool allow = entry->selection.next(step->request, selection_epoch, step->generated,
++                    pages, sinks, recent, take, reserve, evidence_stop);
++            stripe = entry->selection.stripe;
++            muse_selection::compare<<<1, 256, 0, stream>>>(candidates, query, head_stride, allow);
++            CUDA_CHECK(cudaGetLastError());
++        }
++    } else {
++        entry->selection.request = 0;
++    }
+     ggml_cuda_pool_alloc<uint64_t> scores(ctx.pool(), pages);
+     ggml_cuda_pool_alloc<uint64_t> distinct(ctx.pool());
+     uint64_t * novelty = reserve && !inherited && !protected_pages ? distinct.alloc(pages) : nullptr;
+@@ -568,8 +633,8 @@ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+         score<true><<<pages, 128, 0, stream>>>(entry->bounds, static_cast<const float *>(q->data),
+                 int(q->nb[2]/sizeof(float)), recent, sinks, pages, alpha, false, scores.get(), novelty, kv_group);
+     } else {
+-        score<><<<pages, 128, 0, stream>>>(entry->bounds, static_cast<const float *>(q->data),
+-                int(q->nb[2]/sizeof(float)), recent, sinks, pages, alpha, normalize, scores.get(), novelty, 0);
++        score<><<<pages, 128, 0, stream>>>(entry->bounds, query, head_stride, recent, sinks, pages,
++                alpha, normalize, scores.get(), novelty, 0, candidates, stripe);
+     }
+     CUDA_CHECK(cudaGetLastError());
+     if (novelty && terms.count) {
+@@ -625,6 +690,47 @@ static bool muse_lc_select(ggml_backend_cuda_context & ctx, ggml_tensor * dst,
+         select_sorted<16><<<1, 256, 0, stream>>>(scores.get(), out, pages, take, novelty, reserve, inherited, exported);
+     }
+     CUDA_CHECK(cudaGetLastError());
++    if (candidates) {
++        muse_selection::remember<<<1, 256, 0, stream>>>(candidates, out, take, query, head_stride);
++        CUDA_CHECK(cudaGetLastError());
++        static const bool validate = [] {
++            const auto * value = std::getenv("MUSE_38I_VALIDATE");
++            return value && !std::strcmp(value, "1");
++        }();
++        if (validate) {
++            struct diagnostics {
++                bool checked[2] = {};
++                int samples = 0;
++                int reused_count = 0;
++            };
++            static thread_local diagnostics groups[3];
++            auto & stats = groups[pages > 2048 ? 2 : pages > 1024 ? 1 : 0];
++            if (stats.samples < 130) {
++                int reused = 0;
++                std::vector<int32_t> ids(take);
++                CUDA_CHECK(cudaMemcpyAsync(&reused, &candidates->reuse, sizeof(reused), cudaMemcpyDeviceToHost, stream));
++                CUDA_CHECK(cudaMemcpyAsync(ids.data(), out, take*sizeof(*out), cudaMemcpyDeviceToHost, stream));
++                CUDA_CHECK(cudaStreamSynchronize(stream));
++                GGML_ASSERT(reused == 0 || reused == 1);
++                GGML_ASSERT(ids.front() >= 0 && ids.back() < pages);
++                for (int i = 0; i < take; ++i) {
++                    if (i) GGML_ASSERT(ids[i] > ids[i-1]);
++                    if (i < sinks) GGML_ASSERT(ids[i] == i);
++                    if (i >= take - recent) GGML_ASSERT(ids[i] == pages-take+i);
++                }
++                if (!stats.checked[reused]) {
++                    GGML_LOG_INFO("Muse 38i sparse selector validated %s, %d of %d pages\n",
++                            reused ? "reuse" : "full sweep", take, pages);
++                    stats.checked[reused] = true;
++                }
++                stats.reused_count += reused;
++                if (++stats.samples == 130) {
++                    GGML_LOG_INFO("Muse 38i selector reused %d/%d layer calls at %d pages\n",
++                            stats.reused_count, stats.samples, pages);
++                }
++            }
++        }
++    }
+     if (inherited) CUDA_CHECK(cudaEventRecord(primary->done, stream));
+     CUDA_CHECK(cudaEventRecord(entry->done, stream));
+ 
+diff --git a/ggml/src/muse-38i-mask.h b/ggml/src/muse-38i-mask.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..14f95fa3071c8e8f89a80828aaa7074b0abb1dfc
+--- /dev/null
++++ b/ggml/src/muse-38i-mask.h
+@@ -0,0 +1,37 @@
++#pragma once
++
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++namespace muse38i {
++
++// GGML_OP_FLASH_ATTN_EXT src[9] stores one I32 inclusive physical row
++// limit per query. This layout requires a contiguous causal prefix.
++constexpr int compact_mask_flag = 8;
++constexpr int max_context = 1 << 20;
++constexpr int fallback_queries = 8;
++
++inline bool mask_option(const char * key) {
++    const auto * value = std::getenv(key);
++    return value && std::strcmp(value, "1") == 0;
++}
++
++inline bool compact_mask_enabled() {
++    static const bool enabled = mask_option("MUSE_38I") && mask_option("MUSE_38I_PREFILL");
++    return enabled;
++}
++
++inline bool validate_mask() {
++    static const bool enabled = mask_option("MUSE_38I") && mask_option("MUSE_38I_VALIDATE");
++    return enabled;
++}
++
++#ifdef __CUDACC__
++__host__ __device__
++#endif
++constexpr uint16_t causal_mask_bits(int physical_row, int limit) {
++    return physical_row <= limit ? uint16_t(0) : uint16_t(0xfc00u);
++}
++
++} // namespace muse38i
+diff --git a/include/muse-38i-draft.h b/include/muse-38i-draft.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7c306893498c39a717bc281c818e79eb001ace1
+--- /dev/null
++++ b/include/muse-38i-draft.h
+@@ -0,0 +1,7 @@
++#pragma once
++
++#include "llama.h"
++
++// This transient hint is set only while launching a DFlash2 noise block.
++// A negative position clears the hint. Positions and saved KV remain intact.
++extern "C" LLAMA_API void muse_38i_draft_question(llama_context * draft, llama_pos first);
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index a75acee004c803c624cb1da87372bbbf5e6e3132..360b23e762da41cdb1562982f028a1ee25cf749b 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1,6 +1,7 @@
+ #include "../ggml/src/muse-fastpp.h"
+ #include "muse-38g.h"
+ #include "muse-38g-prefill.h"
++#include "muse-38i-prefill.h"
+ #include "llama-context.h"
+ #include "muse-branch-map.h"
+ #include "../ggml/src/ggml-cuda/muse-next/verify/interface.h"
+@@ -835,6 +836,33 @@ static bool muse_38g_prefill(const llama_model & model, const llama_cparams & pa
+            params.n_batch == 512 && params.n_ubatch == 256;
+ }
+ 
++static bool muse_38i_prefill_devices(const llama_model & model) {
++    if (model.hparams.swa_type != LLAMA_SWA_TYPE_STANDARD ||
++            model.hparams.f_max_alibi_bias != 0.f || model.hparams.n_pos_per_embd() != 1) {
++        return false;
++    }
++    using check_device_fn = bool (*)(ggml_backend_dev_t);
++    bool found = false;
++    for (uint32_t il = 0; il < model.hparams.n_layer(); ++il) {
++        if (model.hparams.is_swa(il)) {
++            continue;
++        }
++        auto * dev = model.dev_layer(il);
++        if (!dev || model.hparams.n_head(il) != 32 || model.hparams.n_head_kv(il) != 2 ||
++                model.hparams.n_embd_head_k(il) != 128 || model.hparams.n_embd_head_v(il) != 128) {
++            return false;
++        }
++        auto * reg = ggml_backend_dev_backend_reg(dev);
++        auto * check = reg ? reinterpret_cast<check_device_fn>(
++                ggml_backend_reg_get_proc_address(reg, "muse_38i_prefill_v1")) : nullptr;
++        if (!check || !check(dev)) {
++            return false;
++        }
++        found = true;
++    }
++    return found;
++}
++
+ // At 1M a single FP16 mask row costs 2 MiB. Use the full short-query
+ // microbatch until history reaches the long-prompt threshold. Reserve
+ // only the number of rows that will be used at the maximum width.
+@@ -2434,6 +2462,7 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+         // benefit from larger prompt kernels on the RTX 3060.
+         static const bool iq2_auto_ub = std::getenv("MUSE_IQ2_PREFILL") != nullptr;
+         uint32_t n_ubatch_local = cparams.n_ubatch;
++        bool try_muse38i_prefill = false;
+         if (muse_fastpp_shape(model, cparams) && n_tokens_all > 64) {
+             // Bound the mask to 128 MiB including the entire incoming batch.
+             // Avoid changing the shape of special outputs and verification.
+@@ -2455,6 +2484,14 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+                     return true;
+                 }();
+                 (void) wide;
++            } else if (muse38i::prefill_enabled() && muse_gsq_fastpp() &&
++                       cparams.flash_attn && cparams.offload_kqv && !cparams.training &&
++                       !cparams.fused_kv_rows && !muse_branches.owner &&
++                       cparams.ctx_type == LLAMA_CONTEXT_TYPE_DEFAULT &&
++                       muse38i::long_prefill_256(start, n_tokens_all, prompt) && muse_38i_prefill_devices(model)) {
++                // Require the actual allocation to prove all physical rows
++                // are contiguous before allowing a compact mask graph.
++                try_muse38i_prefill = true;
+             } else if (muse38g::resident_prefill_256(start, n_tokens_all, prompt)) {
+                 static const bool once = [] {
+                     LLAMA_LOG_INFO("Muse 38g resident GSQ prefill active (256 rows)\n");
+@@ -2516,6 +2553,19 @@ int llama_context::decode(const llama_batch_ext & batch_inp) {
+             n_ubatch_local = long_rows;
+         }
+         mctx = memory->init_batch(*balloc, n_ubatch_local, embd_all);
++        if (try_muse38i_prefill) {
++            auto * iswa = dynamic_cast<llama_kv_cache_iswa_context *>(mctx.get());
++            if (iswa && iswa->get_status() == LLAMA_MEMORY_STATUS_SUCCESS && iswa->plan_muse38i_prefill()) {
++                static const bool once = [] {
++                    LLAMA_LOG_INFO("Muse 38i compact causal prefill active (256 rows)\n");
++                    return true;
++                }();
++                (void) once;
++            } else {
++                mctx.reset();
++                mctx = memory->init_batch(*balloc, 64, embd_all);
++            }
++        }
+         if (!mctx) {
+             return -2;
+         }
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index 9162a562214b30182efccd330b86328721cbaa88..9dd2105500fbbe5d181420c98131bdf4692a4983 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2,6 +2,7 @@
+ #include "muse-branch-map.h"
+ #include "muse-group-paths.h"
+ #include "muse-38g.h"
++#include "../ggml/src/muse-38i-mask.h"
+ 
+ #include "llama-impl.h"
+ #include "llama-model.h"
+@@ -1001,6 +1002,8 @@ struct muse_cuda_group_input final : public llm_graph_input_attn_kv_iswa {
+     ggml_tensor * group_changes[2] = {};
+     ggml_tensor * local_bounds[2] = {};
+     ggml_tensor * visibility[2] = {};
++    ggml_tensor * compact_prefill = nullptr;
++    uint32_t compact_prefill_n_kv = 0;
+     int local_math_flags = 0;
+     uint32_t visibility_width = 0;
+     bool tree_batch = false;
+@@ -1011,6 +1014,11 @@ struct muse_cuda_group_input final : public llm_graph_input_attn_kv_iswa {
+             return false;
+         }
+         const auto * cur = static_cast<const llama_kv_cache_iswa_context *>(params.mctx);
++        if ((compact_prefill != nullptr) != cur->get_base()->muse38i_prefill() ||
++                (compact_prefill && (compact_prefill_n_kv != cur->get_base()->get_n_kv() ||
++                                    compact_prefill->ne[0] != params.ubatch.n_tokens))) {
++            return false;
++        }
+         if (visibility_width && (!muse_cuda_tree_batch(params.ubatch, params.cparams) ||
+                                  visibility_width != params.ubatch.n_tokens)) {
+             return false;
+@@ -1024,6 +1032,9 @@ struct muse_cuda_group_input final : public llm_graph_input_attn_kv_iswa {
+ 
+     void set_input(const llama_ubatch * batch) override {
+         llm_graph_input_attn_kv_iswa::set_input(batch);
++        if (compact_prefill) {
++            mctx->get_base()->set_input_muse38i_prefill(compact_prefill, *batch);
++        }
+         for (int cache = 0; cache < 2; ++cache) {
+             auto * bits = visibility[cache];
+             if (!bits) continue;
+@@ -3451,6 +3462,13 @@ ggml_tensor * llm_graph_context::build_attn_mha(
+             GGML_ASSERT(ggml_backend_dev_supports_op(backend_dev, fa));
+         }
+ 
++        if (grouped && !is_swa && grouped->compact_prefill) {
++            GGML_ASSERT(!kq_mask && !kv_rows && !bias && !sinks && !cur->src[9]);
++            cur->src[9] = grouped->compact_prefill;
++            cur->op_params[10] = muse38i::compact_mask_flag;
++            GGML_ASSERT(ggml_backend_dev_supports_op(model.dev_layer(il), cur));
++        }
++
+         if (v_mla) {
+ #if 0
+             // v_mla can be applied as a matrix-vector multiplication with broadcasting across dimension 3 == n_tokens.
+@@ -4320,7 +4338,13 @@ llm_graph_input_attn_kv_iswa * llm_graph_context::build_attn_inp_kv_iswa() const
+         inp->self_k_idxs = mctx_cur->get_base()->build_input_k_idxs(ctx0, ubatch);
+         inp->self_v_idxs = mctx_cur->get_base()->build_input_v_idxs(ctx0, ubatch);
+ 
+-        if (!visibility[0]) {
++        if (mctx_cur->get_base()->muse38i_prefill()) {
++            GGML_ASSERT(!visibility[0] && !inp->tree_batch && ubatch.n_tokens == 256);
++            inp->compact_prefill_n_kv = mctx_cur->get_base()->get_n_kv();
++            inp->compact_prefill = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, ubatch.n_tokens);
++            ggml_set_input(inp->compact_prefill);
++            ggml_set_name(inp->compact_prefill, "muse_38i_causal_limit");
++        } else if (!visibility[0]) {
+             inp->self_attn_mask = build_attn_inp_attn_mask(ctx0, mctx_cur->get_base(), ubatch, cparams);
+         }
+     }
+diff --git a/src/llama-kv-cache-iswa.cpp b/src/llama-kv-cache-iswa.cpp
+index 261bb2c9251fa44406d2ec4629273d2e72b8d8ca..50cf5c70667883559dec809604cc22a80c0c9712 100644
+--- a/src/llama-kv-cache-iswa.cpp
++++ b/src/llama-kv-cache-iswa.cpp
+@@ -413,6 +413,11 @@ const llama_ubatch & llama_kv_cache_iswa_context::get_ubatch() const {
+     return ubatches[i_next];
+ }
+ 
++bool llama_kv_cache_iswa_context::plan_muse38i_prefill() {
++    assert(status == LLAMA_MEMORY_STATUS_SUCCESS);
++    return static_cast<llama_kv_cache_context *>(ctx_base.get())->plan_muse38i_prefill();
++}
++
+ const llama_kv_cache_context * llama_kv_cache_iswa_context::get_base() const {
+     assert(status == LLAMA_MEMORY_STATUS_SUCCESS);
+ 
+diff --git a/src/llama-kv-cache-iswa.h b/src/llama-kv-cache-iswa.h
+index 65aba2af7aa5423b840380e4f53ba461de2168c9..f3ba83244be48be9e4a11a8e4513847aff3a3a3a 100644
+--- a/src/llama-kv-cache-iswa.h
++++ b/src/llama-kv-cache-iswa.h
+@@ -137,6 +137,7 @@ public:
+     // llama_kv_cache_iswa_context specific API
+     //
+ 
++    bool plan_muse38i_prefill();
+     const llama_kv_cache_context * get_base() const;
+     const llama_kv_cache_context * get_swa()  const;
+ 
+diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
+index 8186ca9a9dce18c0553b9675c510e0ed3d819914..2c3cb49a3628db61095ea4231fa52c503e30523b 100644
+--- a/src/llama-kv-cache.cpp
++++ b/src/llama-kv-cache.cpp
+@@ -1,4 +1,5 @@
+ #include "../ggml/src/muse-fastpp.h"
++#include "muse-38i-draft-mask.h"
+ #include "llama-kv-cache.h"
+ #include "muse-branch-map.h"
+ #include "muse-tree-visibility.h"
+@@ -2362,6 +2363,7 @@ struct args_set_input_attn_mask {
+     uint32_t hidraft_floor;
+     const llama_pos * hidraft_positions;
+     int hidraft_count;
++    int draft_question_start;
+ };
+ 
+ template<typename T, bool causal, bool swa, bool is_2d, bool alibi>
+@@ -2530,7 +2532,10 @@ static void set_input_attn_mask_impl(const args_set_input_attn_mask & args, T *
+                 if (alibi) {
+                     data[idst + c] = llama_cast<T>(static_cast<float>(-std::abs(p0 - p1)));
+                 } else {
+-                    data[idst + c] = mask_keep;
++                    // Preserve every causal/SWA visibility decision. The
++                    // transient DFlash prior applies only to eligible cells.
++                    data[idst + c] = args.draft_question_start >= 0 && p0 < args.draft_question_start
++                            ? llama_cast<T>(muse38i::draft::old_history_bias) : mask_keep;
+                 }
+ 
+                 continue;
+@@ -2580,6 +2585,13 @@ static void set_input_attn_mask_impl(const args_set_input_attn_mask & args, T *
+     }
+ }
+ 
++bool llama_kv_cache::muse38i_identity_prefix(uint32_t end) const {
++    return !other && !v_trans && n_stream == 1 && seq_to_stream[0] == 0 &&
++            muse_short_rows == 65536 && swa_type == LLAMA_SWA_TYPE_NONE && hparams.n_pos_per_embd() == 1 &&
++            hparams.f_max_alibi_bias == 0.f && end <= v_cells.front().size() &&
++            v_cells.front().seq_zero_is_identity_prefix(end);
++}
++
+ bool llama_kv_cache::muse_tree_resident(uint32_t il, uint32_t n_kv, ggml_backend_dev_t dev) const {
+     if (!dev || v_trans || n_stream != 1) return false;
+     const auto entry = map_layer_ids.find(il);
+@@ -2686,6 +2698,7 @@ void llama_kv_cache::set_input_attn_mask(const llm_attn_mask & attn_mask, const
+             /*.hidraft_floor    =*/ hidraft_floor,
+             /*.hidraft_positions=*/ hidraft_staged.data(),
+             /*.hidraft_count    =*/ hidraft_count,
++            /*.draft_question_start =*/ muse38i::draft::question_start_for_cache(this),
+         };
+ 
+         if (dst->type == GGML_TYPE_F16) {
+@@ -2694,6 +2707,34 @@ void llama_kv_cache::set_input_attn_mask(const llm_attn_mask & attn_mask, const
+             set_input_attn_mask_impl<float>(args, (float *) dst->data, causal_attn);
+         }
+ 
++        static const bool validate_question = muse38g::flag_one("MUSE_38I_VALIDATE");
++        if (validate_question && args.draft_question_start >= 0) {
++            static thread_local bool verified = false;
++            if (!verified) {
++                const auto & cells = v_cells[0];
++                int biased = 0;
++                int question = 0;
++                GGML_ASSERT(n_stream == 1 && swa_type != LLAMA_SWA_TYPE_NONE);
++                for (int64_t col = 0; col < n_kv; ++col) {
++                    const float value = dst->type == GGML_TYPE_F16
++                            ? ggml_fp16_to_fp32(static_cast<const ggml_fp16_t *>(dst->data)[col])
++                            : static_cast<const float *>(dst->data)[col];
++                    if (!std::isfinite(value)) continue;
++                    const int32_t row = rows ? rows[col] : int32_t(col);
++                    GGML_ASSERT(row >= 0 && !cells.is_empty(row));
++                    const float expected = muse38i::draft::bias(cells.pos_get(row), args.draft_question_start);
++                    GGML_ASSERT(value == expected);
++                    biased += value < 0.0f;
++                    question += value == 0.0f;
++                }
++                if (biased > 0 && question > 0) {
++                    LLAMA_LOG_INFO("Muse 38i verified DFlash question mask: %d history and %d question/block rows\n",
++                            biased, question);
++                    verified = true;
++                }
++            }
++        }
++
+         //const int64_t t_end = ggml_time_us();
+ 
+         //LLAMA_LOG_ERROR("%s: kq mask time: %0.3f ms\n", __func__, (t_end - t_start)/1000.0);
+@@ -4005,6 +4046,48 @@ void llama_kv_cache_context::set_input_v_idxs(ggml_tensor * dst, const llama_uba
+     kv->set_input_v_idxs(dst, ubatch, sinfos[i_cur]);
+ }
+ 
++bool llama_kv_cache_context::plan_muse38i_prefill() {
++    if (ubatches.empty() || sinfos.size() != ubatches.size() ||
++            kv->type_k() != kv->type_v() ||
++            (kv->type_k() != GGML_TYPE_Q4_0 && kv->type_k() != GGML_TYPE_Q8_0)) {
++        return false;
++    }
++    const auto & first = ubatches.front();
++    if (!first.pos || first.pos[0] < 262144 ||
++            !kv->muse38i_identity_prefix(static_cast<uint32_t>(first.pos[0]))) {
++        return false;
++    }
++    int32_t pos = first.pos[0];
++    for (size_t b = 0; b < ubatches.size(); ++b) {
++        const auto & batch = ubatches[b];
++        const auto & slots = sinfos[b];
++        if (batch.n_tokens != 256 || batch.n_pos != 1 || batch.n_seqs_unq != 1 ||
++                batch.is_mixed() || !batch.token || !batch.pos || !batch.n_seq_id || !batch.seq_id ||
++                slots.strm.size() != 1 || slots.strm[0] != 0 ||
++                slots.idxs.size() != 1 || slots.idxs.front().size() != batch.n_tokens ||
++                pos > 1048576 - static_cast<int32_t>(batch.n_tokens)) {
++            return false;
++        }
++        for (uint32_t i = 0; i < batch.n_tokens; ++i, ++pos) {
++            if (batch.n_seq_id[i] != 1 || batch.seq_id[i][0] != 0 ||
++                    batch.pos[i] != pos || slots.idxs.front()[i] != static_cast<uint32_t>(pos)) {
++                return false;
++            }
++        }
++    }
++    muse38i_prefill_planned = true;
++    return true;
++}
++
++void llama_kv_cache_context::set_input_muse38i_prefill(ggml_tensor * dst, const llama_ubatch & ubatch) const {
++    GGML_ASSERT(muse38i_prefill_planned && dst->type == GGML_TYPE_I32 &&
++                dst->ne[0] == ubatch.n_tokens && ggml_is_contiguous(dst) &&
++                ggml_backend_buffer_is_host(dst->buffer));
++    const llama_pos end = ubatch.pos[ubatch.n_tokens - 1] + 1;
++    GGML_ASSERT(end > 0 && uint32_t(end) <= n_kv && kv->muse38i_identity_prefix(uint32_t(end)));
++    ggml_backend_tensor_set(dst, ubatch.pos, 0, sizeof(int32_t)*ubatch.n_tokens);
++}
++
+ bool llama_kv_cache_context::muse_tree_resident(uint32_t il, ggml_backend_dev_t dev) const {
+     return kv->muse_tree_resident(il, n_kv, dev);
+ }
+diff --git a/src/llama-kv-cache.h b/src/llama-kv-cache.h
+index 9d559ad8b265594d6a25e8345f383637e8ac70f9..c6bcdb539ffb6951fc0c775b2ef92b0dbff191ce 100644
+--- a/src/llama-kv-cache.h
++++ b/src/llama-kv-cache.h
+@@ -264,6 +264,7 @@ public:
+ 
+     void set_input_attn_mask (const llm_attn_mask & attn_mask, const llama_ubatch * ubatch, bool causal_attn) const;
+     bool muse_tree_resident(uint32_t il, uint32_t n_kv, ggml_backend_dev_t dev) const;
++    bool muse38i_identity_prefix(uint32_t end) const;
+     void set_input_muse_visibility(ggml_tensor * dst, const llama_ubatch * batch, int cache) const;
+     void set_input_pos_bucket(ggml_tensor * dst, const llama_ubatch * ubatch) const;
+ 
+@@ -534,6 +535,9 @@ public:
+     void set_input_k_shift   (ggml_tensor * dst) const;
+     void set_input_attn_mask (const llm_attn_mask & attn_mask, const llama_ubatch * ubatch, bool causal_attn) const;
+     bool muse_tree_resident(uint32_t il, ggml_backend_dev_t dev) const;
++    bool plan_muse38i_prefill();
++    bool muse38i_prefill() const { return muse38i_prefill_planned; }
++    void set_input_muse38i_prefill(ggml_tensor * dst, const llama_ubatch & ubatch) const;
+     void set_input_muse_visibility(ggml_tensor * dst, const llama_ubatch * batch, int cache) const;
+     void set_input_pos_bucket(ggml_tensor * dst, const llama_ubatch * ubatch) const;
+     void set_input_kpool(ggml_tensor * pool_idxs, ggml_tensor * pool_pos, ggml_tensor * pool_mask, ggml_tensor * tail_idxs,
+@@ -565,6 +569,7 @@ private:
+     size_t i_cur = 0;
+ 
+     slot_info_vec_t sinfos;
++    bool muse38i_prefill_planned = false;
+ 
+     std::vector<llama_ubatch> ubatches;
+ 
+diff --git a/src/llama-kv-cells.h b/src/llama-kv-cells.h
+index 1187cc736441afffeb78538d6af1c3664f231ecc..b35b750d43889ae838a8fdbcbebc4230f2ef386e 100644
+--- a/src/llama-kv-cells.h
++++ b/src/llama-kv-cells.h
+@@ -88,6 +88,7 @@ public:
+         has_shift = false;
+ 
+         used.clear();
++        seq_zero_nonidentity = 0;
+ 
+         for (uint32_t s = 0; s < LLAMA_MAX_SEQ; ++s) {
+             seq_pos[s].clear();
+@@ -384,6 +385,13 @@ public:
+         return seq[i].test(seq_id);
+     }
+ 
++    // Sequence 0 may use a causal physical-row limit when its entire
++    // prefix occupies cells [0, end) and each cell's position equals its ID.
++    bool seq_zero_is_identity_prefix(uint32_t end) const {
++        return seq_zero_nonidentity == 0 && seq_pos[0].size() == end &&
++                (end == 0 || (end <= size() && seq_pos[0].rbegin()->second == end - 1));
++    }
++
+     // the (pos, cell) pairs of sequence seq_id, ordered by position
+     const std::set<std::pair<llama_pos, uint32_t>> & seq_pos_get(llama_seq_id seq_id) const {
+         assert(seq_id >= 0);
+@@ -615,6 +623,7 @@ public:
+ 
+ private:
+     bool has_shift = false;
++    uint32_t seq_zero_nonidentity = 0;
+ 
+     // set of indices of used cells (i.e. pos[i] != -1, allowed to not have any seq_id)
+     std::set<uint32_t> used;
+@@ -665,11 +674,19 @@ private:
+         assert(n == 1);
+         GGML_UNUSED(n);
+ 
++        if (s == 0 && pos[i] != static_cast<llama_pos>(i)) {
++            assert(seq_zero_nonidentity > 0);
++            --seq_zero_nonidentity;
++        }
++
+         seq_bits[s][i/64] &= ~(1ull << (i%64));
+     }
+ 
+     void seq_pos_inc(llama_seq_id s, uint32_t i) {
+         seq_pos[s].insert({ pos[i], i });
++        if (s == 0 && pos[i] != static_cast<llama_pos>(i)) {
++            ++seq_zero_nonidentity;
++        }
+ 
+         if (seq_bits[s].empty()) {
+             seq_bits[s].assign((pos.size() + 63)/64, 0);
+diff --git a/src/models/dflash.cpp b/src/models/dflash.cpp
+index 04749dfadd33c3a6b83a2fbc867a340bd95a7fca..f8cbd25a059ef44ed0791bcb1763ca4838f4e3ba 100644
+--- a/src/models/dflash.cpp
++++ b/src/models/dflash.cpp
+@@ -3,6 +3,21 @@
+ #include "llama-impl.h"
+ #include "llama-kv-cache.h"
+ #include "llama-kv-cache-iswa.h"
++#include "muse-38i-draft.h"
++#include "../muse-38i-draft-mask.h"
++
++extern "C" void muse_38i_draft_question(llama_context * draft, llama_pos first) {
++    using namespace muse38i::draft;
++    active_hint = {};
++    if (!draft || first < 0 ||
++            llama_model_dflash_variant(llama_get_model(draft)) != LLAMA_DFLASH_VARIANT_DFLASH2 ||
++            llama_n_seq_max(draft) != 1) {
++        return;
++    }
++    if (auto * memory = dynamic_cast<llama_kv_cache_iswa *>(llama_get_memory(draft))) {
++        active_hint = {memory->get_swa(), first};
++    }
++}
+ 
+ void llama_model_dflash::load_arch_hparams(llama_model_loader & ml) {
+ 
+diff --git a/src/muse-38i-draft-mask.h b/src/muse-38i-draft-mask.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..1489acaa69e7061c26b0b19ca0d631d86d0b9893
+--- /dev/null
++++ b/src/muse-38i-draft-mask.h
+@@ -0,0 +1,20 @@
++#pragma once
++
++#include "muse-38i-draft-policy.h"
++
++struct llama_kv_cache;
++
++namespace muse38i::draft {
++
++struct mask_hint {
++    const llama_kv_cache * owner = nullptr;
++    int first = -1;
++};
++
++inline thread_local mask_hint active_hint;
++
++inline int question_start_for_cache(const llama_kv_cache * cache) {
++    return active_hint.owner == cache ? active_hint.first : -1;
++}
++
++} // namespace muse38i::draft
+diff --git a/src/muse-38i-prefill.h b/src/muse-38i-prefill.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e6841ab92d3fd795caeaf49f9619eacc09100d2
+--- /dev/null
++++ b/src/muse-38i-prefill.h
+@@ -0,0 +1,24 @@
++#pragma once
++
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++namespace muse38i {
++
++inline bool prefill_enabled() {
++    static const bool enabled = [] {
++        const char * profile = std::getenv("MUSE_38I");
++        const char * prefill = std::getenv("MUSE_38I_PREFILL");
++        return profile && prefill && std::strcmp(profile, "1") == 0 &&
++                std::strcmp(prefill, "1") == 0;
++    }();
++    return enabled;
++}
++
++constexpr bool long_prefill_256(int64_t start, uint32_t tokens, bool prompt) {
++    return prompt && (tokens == 256 || tokens == 512) &&
++           start >= 262144 && start <= 1048576 - int64_t(tokens);
++}
++
++} // namespace muse38i
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index b8e291c64b2e87331728bf69f6ff99419bbf1979..fd70c40236b134946fb386f648109a7de7ff6e64 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -30,6 +30,8 @@
+ #include "muse-38g-overlap.h"
+ #include "muse-38g-recovery.h"
+ #include "muse-hidraft.h"
++#include "muse-38i-draft-policy.h"
++#include "../../ggml/src/muse-fastpp.h"
+ #include "mtmd.h"
+ #include "mtmd-helper.h"
+ extern "C" LLAMA_API void muse_38e_set_selector(llama_context *, uint64_t, int, float, int);
+@@ -4040,6 +4042,14 @@ private:
+                             slot.adaptive_draft_start_us = ggml_time_us();
+                         }
+ 
++                        static const bool align_draft = muse_gsq_fastpp() &&
++                                muse38g::flag_one("MUSE_38I") && muse38g::flag_one("MUSE_38I_DRAFT");
++                        const llama_pos prompt_end = slot.task->n_tokens();
++                        const llama_pos question = align_draft && borrow && !slot.spec_is_replay &&
++                                common_speculative_get_synth_probs(spec.get()).empty()
++                                ? muse38i::draft::question_start(prompt_end,
++                                        slot.task->params.message_spans.last_user_message_pos())
++                                : -1;
+                         common_speculative_get_draft_params(spec.get(), slot.id) = {
+                             /* .drafting = */ true,
+                             /* .n_max    = */ n_draft_max,
+@@ -4054,6 +4064,8 @@ private:
+                             /* .dflash2_resize_block = */ resize_block,
+                             /* .dflash2_ladder = */ ladder,
+                             /* .fixed_prefix = */ borrow,
++                            /* .dflash2_question = */ question,
++                            /* .dflash2_prompt_end = */ prompt_end,
+                         };
+ 
+                         drafting.push_back(&slot);

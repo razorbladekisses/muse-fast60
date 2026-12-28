@@ -1,6 +1,8 @@
 # Decode
 
-Python, C++ and prose generation in tokens/s. The 38f-fastpp runs generated 384 tokens each. Context 0 means no cached prefix. See the question column for the user prompt.
+The [README comparison](../iq3-38i/readme-matched/results.md) uses [four prompts](38f-fastpp-prompts.json) at each depth. Python and C++ implement an LRU cache, prose explains transformer inference and Java implements an EmployeeDTO class. Context 0 starts with an empty slot.
+
+Full responses ran to the end of sequence with reasoning off. Rates divide generated tokens after the first by decode seconds, excluding prompt processing and cache restoration. The 38i rows pool [two runs](../iq3-38i/readme-matched/measurements.csv) per task. The older 38f-fastpp series stops at 384 tokens.
 
 [Benchmark index](../README.md)
 
@@ -8,7 +10,9 @@ Python, C++ and prose generation in tokens/s. The 38f-fastpp runs generated 384 
 
 | Version | Rows |
 |---|---:|
-| [38f-fastpp](38f-fastpp.csv) | 12 |
+| [38i full, two runs pooled](../iq3-38i/readme-matched/rounds.csv) | 16 |
+| [38f-fastpp full, one run](38f-fastpp-full.csv) | 16 |
+| [38f-fastpp capped at 384 tokens](38f-fastpp.csv) | 12 |
 | [38c-fastpp](38c-fastpp.csv) | 1 |
 | [38f](38f.csv) | 7 |
 | [iq2-1m-22a](iq2-1m-22a.csv) | 7 |

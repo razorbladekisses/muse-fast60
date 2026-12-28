@@ -1,6 +1,8 @@
 # muse-fast60
 
-On a single **RTX 3060 12 GB**, **IQ3 38f-fastpp** runs Muse-Glimmer-1.5-30B GSQ-RCO with a **1,048,576-token context window** at peaks of up to 190 tok/. The default profile combines GSQ-RCO IQ3_XXS weights, a compact DFlash2 draft, wide prefill and adaptive sparse attention. It keeps the first 65,536 tokens of the attention cache on the GPU and uses system RAM for longer histories. At **516,096 context**, 38f-fastpp generated **78.56 tok/s in Python**, **50.83 tok/s in C++** and **46.81 tok/s in prose**. It also retrieved **3/3 file paths**. At **1,040,384 context**, it prefilled at **226.13 tok/s**, generated Python at **44.24 tok/s**, and retrieved **2/3 file paths**.
+On a single **RTX 3060 12 GB**, **IQ3 38f-fastpp** runs Muse-Glimmer-1.5-30B GSQ-RCO with a **1,048,576-token context window**, with reported peaks of up to 190 tok/s. The default profile combines GSQ-RCO IQ3_XXS weights, a compact DFlash2 draft, wide prefill and adaptive sparse attention. It keeps the first 65,536 tokens of the attention cache on the GPU and uses system RAM for longer histories.
+
+With 516,096 tokens cached, 38f-fastpp generated **98.09 tok/s in Python**, **78.99 tok/s in C++** and **36.93 tok/s in prose**. It retrieved **3/3 file paths**. With 1,040,384 tokens cached, it processed the next 4,096 tokens at **226.13 tok/s**, generated Python at **65.16 tok/s** and retrieved **2/3 file paths**.
 
 [Installation](INSTALL.md) · [Benchmark data](benchmarks/README.md) · [Previous profiles and results](benchmarks/history.md)
 
@@ -14,11 +16,29 @@ python src/run.py --models $models --key-file $key
 
 | Profile | Context | GPUs | Draft | Global attention |
 |---|---:|---|---|---|
+| [**38i**](src/38i/VALIDATION.md#build-and-launch) · GSQ-RCO (experimental) | 1M | RTX 3060 | Compact | Wide prefill beyond 262K, adaptive sparse attention and a rolling GPU page cache |
 | [**38f-fastpp**](src/38g/VALIDATION.md#38f-fastpp) · GSQ-RCO (default) | 1M | RTX 3060 | Compact | Wide prefill and adaptive sparse attention with a 65,536-row GPU prefix |
 | [**38f**](INSTALL.md#iq3-38f) · GSQ-RCO | 1M | RTX 3060 | Compact | Adaptive sparse with a 65,536-row GPU prefix |
 | [**38e**](benchmarks/archive/iq3-38e/README.md) · GSQ-RCO | 1M | RTX 3060 | Selective precision | Adaptive sparse with a 65,536-row GPU prefix |
 | **38d** · GSQ-RCO | 1M | RTX 3060 | Compact | Adaptive sparse with a 65,536-row GPU prefix |
 | **Standard** | 32K | RTX 3060 + GTX 1650 SUPER | Prepared | Full |
+
+## 38i (experimental)
+
+- **Model and CUDA kernels.** 38i uses the same GSQ-RCO IQ3_XXS weights and fused feed-forward kernels as 38f-fastpp. All 52 Muse layers run on the RTX 3060.
+- **1M context.** The 13 global attention layers keep their full history in system RAM. The GPU holds the first 65,536 tokens, recent text and up to 60 frequently used pages per global layer.
+- **FastPP.** 38i records the last visible position for each prompt token and builds attention masks only for selected pages. This lets it keep processing up to 256 tokens at a time beyond 262K.
+- **Adaptive sparse attention.** Muse reuses relevant pages while testing new ones. When the question changes or attention shifts, it ranks the pages again. It can still miss details.
+- **Speculative decoding.** N-gram matching reuses repeated text. On long prompts, 38i tests whether the compact DFlash2 draft makes better predictions when it gives less weight to text before the question. Muse verifies the predictions in batches.
+
+### Performance
+
+| Context | Prefill | Python | C++ | Prose | Java | Retrieval |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 535.54 | 118.06 | 139.64 | 48.73 | 168.77 | 3/3 (inline excerpts) |
+| 262K | 339.91 | 101.05 | 90.88 | 37.97 | 134.45 | 3/3 |
+| 512K | 311.04 | 90.04 | 80.42 | 36.01 | 123.08 | 3/3 |
+| 1M | 263.82 | 76.14 | 76.86 | 36.26 | 102.28 | 2/3 |
 
 ## 38f-fastpp (default)
 
@@ -30,12 +50,12 @@ python src/run.py --models $models --key-file $key
 
 ### Performance
 
-| Context | Prefill | Python | C++ | Prose | Retrieval |
-|---|---:|---:|---:|---:|---:|
-| 0 | 541.30 | 97.37 | 64.42 | 47.01 | — |
-| 262K | 333.22 | 88.35 | 61.66 | 39.08 | 3/3 |
-| 512K  | 270.12 | 78.56 | 50.83 | 46.81 | 3/3 |
-| 1M  | 226.13 | 44.24 | 47.58 | 42.98 | 2/3 |
+| Context | Prefill | Python | C++ | Prose | Java | Retrieval |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 541.30 | 117.55 | 128.78 | 48.39 | 165.09 | 3/3 (inline excerpts) |
+| 262K | 333.22 | 91.86 | 87.63 | 35.09 | 130.78 | 3/3 |
+| 512K | 270.12 | 98.09 | 78.99 | 36.93 | 118.18 | 3/3 |
+| 1M | 226.13 | 65.16 | 76.38 | 34.92 | 98.12 | 2/3 |
 
 ### Quality
 
@@ -62,11 +82,12 @@ python src/run.py --models $models --key-file $key
 | Median first change | 11 | 31.5 |
 | Draft acceptance | 26.43% | 38.85% |
 
-### Benchmark platform
+## Benchmark platform
 
 | Component | Configuration |
 |---|---|
-| GPU | NVIDIA GeForce RTX 3060 12 GB (170w) + GTX 1650 SUPER 4 GB |
+| GPU for 38i and 38f-fastpp | NVIDIA GeForce RTX 3060 12 GB (170 W) |
+| Additional GPU for Standard | NVIDIA GeForce GTX 1650 SUPER 4 GB |
 | CPU | Intel Core i5-14400F |
 | Memory | 48 GB DDR4-3200 |
 | Software | Windows 10 Pro x64, CUDA Toolkit 13.2, llama.cpp 88405c1af |

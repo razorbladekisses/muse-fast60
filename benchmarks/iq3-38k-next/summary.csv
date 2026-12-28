@@ -1,0 +1,5 @@
+context,cache_tokens,prefill,python,python_eos,python_attempts,python_static,timed_tokens,decode_s,question_s,draft_accept_pct,draft_rounds,tokens_per_round,ms_per_round,draft_ms_per_round,retrieval,lru,intervals,toposort,stream,cpp,cpp_stop,cpp_dry,cpp_dry_stop,prose,prose_stop,prose_dry,prose_dry_stop
+empty,0,457.21,94.82,8,8,8,8440,89.01,4.384,58.96,1187,7.11,74.987,8.881,3/3 3/3,95.49,94.74,74.03,117.14,76.54,eos,,,39.49,eos,,
+262k,253952,315.17,84.49,8,8,8,7693,91.048,12.299,56.94,1014,7.587,89.79,8.944,3/3 3/3,86.53,80.26,68.57,98.57,77.27,eos,,,40.66,eos,,
+512k,516096,289.55,79.66,8,8,8,9816,123.227,20.541,57.46,1291,7.603,95.451,9.005,3/3 3/3,79.99,74.11,62.02,94.17,70.36,eos,,,37.25,eos,,
+1m,1040384,246.34,71.89,8,8,8,10714,149.03,36.807,55.27,1415,7.572,105.321,8.999,2/3 2/3,69.06,66.82,59.76,82.48,67.81,eos,,,35.91,eos,,

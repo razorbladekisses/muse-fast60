@@ -1,0 +1,12 @@
+context,only,decode_tps,tokens,draft_accepted,draft_proposed,first_diff_vs_parent,first_diff_vs_full,exact_parent,exact_full,prefill_tps
+262k,none,96.78,840,739,1436,,53,True,False,
+512k,none,99.88,1021,914,1526,,59,True,False,
+512k,prefill,100.01,1021,914,1526,,59,True,False,291.06
+512k,draft,96.27,1016,908,1541,59,64,False,False,
+512k,reuse,95.22,1018,907,1586,59,64,False,False,
+512k,transfer,98.51,1021,914,1526,,59,True,False,
+1m,none,64.2,1512,1278,2727,,69,True,False,
+1m,prefill,65.76,1512,1278,2727,,69,True,False,249.87
+1m,draft,70.35,1841,1585,2673,35,35,False,False,
+1m,reuse,62.13,1317,1101,2393,69,70,False,False,
+1m,transfer,64.37,1512,1278,2727,,69,True,False,

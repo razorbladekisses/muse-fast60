@@ -9,7 +9,7 @@ import subprocess
 root = Path(__file__).resolve().parent
 ap = argparse.ArgumentParser(description=__doc__)
 ap.add_argument("family", nargs="?", default="iq3", choices=["iq2", "iq3"])
-ap.add_argument("profile", nargs="?", help="Default: iq3 38f-fastpp. IQ2: 38c-fastpp, 38c, 38b, 38b-sparse, 38a (1m), standard. IQ3: 38d, 38e, 38f, 38f-fastpp, 38g or 38h (GSQ-RCO), standard (UD).")
+ap.add_argument("profile", nargs="?", help="Default: iq3 38f-fastpp. IQ2: 38c-fastpp, 38c, 38b, 38b-sparse, 38a (1m), standard. IQ3: 38d, 38e, 38f, 38f-fastpp, 38g, 38h, 38i, 38j or 38k (GSQ-RCO), standard (UD).")
 ap.add_argument("--models", type=Path, required=True)
 ap.add_argument("--server", type=Path)
 ap.add_argument("--key-file", type=Path)
@@ -20,14 +20,14 @@ ap.add_argument("--dry-run", action="store_true")
 ap.add_argument("--verify-runtime", action="store_true", help="Check the selected server and DLLs during a dry run")
 ap.add_argument("--verify", action="store_true", help="Hash models even in dry run")
 ap.add_argument("--adaptive-refresh", nargs="?", const="on", choices=("on", "off", "pages", "checks"),
-                help="38c, 38d, 38e, 38f, 38g and 38h. Prioritize unique source pages and check full history at ambiguous copies. "
+                help="38c, 38d, 38e, 38f, 38g, 38h, 38i, 38j and 38k. Prioritize unique source pages and check full history at ambiguous copies. "
                      "Use pages or checks to isolate one component.")
 ap.add_argument("--long-cache", metavar="MODE", help="IQ2 1m only. Choose q4, recent, async, hybrid, sparse, 38b, 38b-sparse, 38c, fast, full, dense, recall, question")
 ap.add_argument("--gsq-control", action="store_true", help="Run the 38d target with the original 38c runtime settings.")
 ap.add_argument("--gsq-audit", action="store_true",
-                help="38f, 38g and 38h. Log unique verification, prefill and paired FFN dispatches for coverage.py.")
+                help="38f, 38g, 38h, 38i, 38j and 38k. Log unique verification, prefill and paired FFN dispatches for coverage.py.")
 ap.add_argument("--gsq-exclude", metavar="TYPES",
-                help="38f, 38g and 38h. Keep the 38d path for these comma-separated target quantization formats.")
+                help="38f, 38g, 38h, 38i, 38j and 38k. Keep the 38d path for these comma-separated target quantization formats.")
 # An experimental profile may disable each component without changing other profiles.
 g_features = frozenset("hidraft budget register maskfree graph commit pages overlap prefill "
                        "tree heads compensate recovery persist mixed".split())
@@ -46,6 +46,38 @@ h_group.add_argument("--38h-disable", dest="h_disable", metavar="LIST",
                      help="Omit selected 38h features. Choices are " + ", ".join(sorted(h_features)))
 ap.add_argument("--38h-validate", dest="h_validate", action="store_true",
                 help="Check live probe probabilities and packed KV/masks. Adds synchronization, keep off for timing.")
+i_features = frozenset(("prefill", "draft", "reuse", "transfer"))
+i_group = ap.add_mutually_exclusive_group()
+i_group.add_argument("--38i-only", dest="i_only", metavar="LIST",
+                     help="Enable selected 38i features, or none for the 38f-fastpp control.")
+i_group.add_argument("--38i-disable", dest="i_disable", metavar="LIST",
+                     help="Omit selected 38i features. Choices are " + ", ".join(sorted(i_features)))
+ap.add_argument("--38i-validate", dest="i_validate", action="store_true",
+                help="Check live selection, compact masks and historical KV hits. Adds synchronization, keep off for timing.")
+j_features = frozenset("mask paged refresh gpu split fork recycle pool budget second".split())
+j_group = ap.add_mutually_exclusive_group()
+j_group.add_argument("--38j-only", dest="j_only", metavar="LIST",
+                     help="Enable selected 38j features, or none for the 38i control.")
+j_group.add_argument("--38j-disable", dest="j_disable", metavar="LIST",
+                     help="Omit selected 38j features. Choices are " + ", ".join(sorted(j_features)))
+ap.add_argument("--38j-greedy", dest="j_greedy", action="store_true",
+                help="Set the server default temperature to zero for the greedy 38j proposal and verification paths. "
+                     "An explicit request temperature still takes priority.")
+ap.add_argument("--38j-validate", dest="j_validate", action="store_true",
+                help="Check live 38j attention and speculative decisions. Adds synchronization and diagnostic work.")
+k_features = frozenset("dual groups rerank span fused stream".split())
+k_group = ap.add_mutually_exclusive_group()
+k_group.add_argument("--38k-only", dest="k_only", metavar="LIST",
+                     help="Select 38k additions, or none to use 38i settings on this binary.")
+k_group.add_argument("--38k-disable", dest="k_disable", metavar="LIST",
+                     help="Omit selected 38k additions. Choices are " + ", ".join(sorted(k_features)))
+ap.add_argument("--38k-validate", dest="k_validate", action="store_true",
+                help="Validate 38k page routing and inherited 38i execution. Synchronizes the GPU.")
+ap.add_argument("--38k-greedy", dest="k_greedy", action="store_true",
+                help="Set the 38k server default temperature to zero.")
+ap.add_argument("--38k-full-prefill", dest="k_full", action="store_true",
+                help="Use all visible mapped KV during prompt ingestion. May be substantially slower.")
+ap.add_argument("--38k-next-runtime", dest="k_next_runtime", action="store_true", help=argparse.SUPPRESS)
 a = ap.parse_args()
 if a.profile is None:
     if a.family != "iq3":
@@ -62,18 +94,29 @@ if a.profile not in cfg["presets"]:
 selected = cfg["presets"][a.profile]
 runtime = selected.get("runtime", a.family)
 profile = selected.get("inherits", a.profile)
-gsq = a.family == "iq3" and a.profile in ("38d", "38e", "38f", "38f-fastpp", "38g", "38h")
+gsq = a.family == "iq3" and a.profile in ("38d", "38e", "38f", "38f-fastpp", "38g", "38h", "38i", "38j", "38k")
+is_38k = gsq and a.profile == "38k"
+if a.k_next_runtime and not (is_38k and a.server and a.dry_run):
+    ap.error("Use src/38k-next/run.py to configure a 38k-next runtime.")
+if not is_38k and (a.k_only is not None or a.k_disable is not None or a.k_validate or a.k_greedy or a.k_full):
+    ap.error("38k feature switches require iq3 38k")
+is_38j = gsq and a.profile == "38j"
+if not is_38j and (a.j_only is not None or a.j_disable is not None or a.j_validate or a.j_greedy):
+    ap.error("38j feature switches require iq3 38j")
+is_38i = gsq and a.profile == "38i"
 is_38h = gsq and a.profile == "38h"
-gsq_fastpp = gsq and a.profile in ("38f-fastpp", "38h")
+gsq_fastpp = gsq and a.profile in ("38f-fastpp", "38h", "38i", "38j", "38k")
 if not is_38h and (a.h_only is not None or a.h_disable is not None or a.h_validate):
     ap.error("38h feature switches require iq3 38h")
+if not is_38i and (a.i_only is not None or a.i_disable is not None or a.i_validate):
+    ap.error("38i feature switches require iq3 38i")
 is_38g = gsq and a.profile == "38g"
 if not is_38g and any(x is not None for x in (a.g_only, a.g_disable, a.g_rows)):
     ap.error("38g feature switches require iq3 38g")
 if a.gsq_control and (not gsq or a.profile != "38d"):
     ap.error("--gsq-control requires iq3 38d")
-if (a.gsq_audit or a.gsq_exclude is not None) and (not gsq or a.profile not in ("38f", "38f-fastpp", "38g", "38h")):
-    ap.error("--gsq-audit and --gsq-exclude require iq3 38f, 38f-fastpp, 38g or 38h")
+if (a.gsq_audit or a.gsq_exclude is not None) and (not gsq or a.profile not in ("38f", "38f-fastpp", "38g", "38h", "38i", "38j", "38k")):
+    ap.error("--gsq-audit and --gsq-exclude require iq3 38f, 38f-fastpp, 38g, 38h, 38i, 38j or 38k")
 fastpp = a.family == "iq2" and profile == "1m-38c-fastpp"
 if gsq or fastpp:
     # GSQ profiles share the IQ2 runtime and use their selected DFlash2 draft.
@@ -99,23 +142,34 @@ if a.long_cache:
     settings.update(modes[a.long_cache])
 if fastpp or (gsq and not a.gsq_control):
     settings.update(selected["env"])
-if is_38h:
-    raw = a.h_only if a.h_only is not None else a.h_disable
+if is_38h or is_38i or is_38j or is_38k:
+    only, disable, validate, features = (
+        (a.k_only, a.k_disable, a.k_validate, k_features) if is_38k else
+        (a.j_only, a.j_disable, a.j_validate, j_features) if is_38j else
+        (a.i_only, a.i_disable, a.i_validate, i_features) if is_38i else
+        (a.h_only, a.h_disable, a.h_validate, h_features)
+    )
+    prefix = "MUSE_" + a.profile.upper()
+    raw = only if only is not None else disable
     if raw is not None:
         chosen = {part.lower().strip() for part in raw.split(",")}
-        if chosen == {"none"} and a.h_only is not None:
+        if chosen == {"none"} and only is not None:
             chosen.clear()
-        if not chosen <= h_features:
-            ap.error("Select 38h features from " + ", ".join(sorted(h_features)))
-        disabled = h_features - chosen if a.h_only is not None else chosen
+        if not chosen <= features:
+            ap.error(f"Select {a.profile} features from " + ", ".join(sorted(features)))
+        disabled = features - chosen if only is not None else chosen
         for feature in disabled:
-            settings.pop("MUSE_38H_" + feature.upper())
-        if disabled == h_features:
-            settings.pop("MUSE_38H")
-    if a.h_validate:
-        if "MUSE_38H" not in settings:
-            ap.error("--38h-validate requires at least one enabled feature")
-        settings["MUSE_38H_VALIDATE"] = "1"
+            settings.pop(prefix + "_" + feature.upper())
+        if disabled == features:
+            settings.pop(prefix)
+    if is_38k and a.k_full:
+        settings["MUSE_38K"] = settings["MUSE_38K_FULL_PREFILL"] = "1"
+    if validate:
+        if is_38k:
+            settings["MUSE_38I_VALIDATE"] = "1"
+        if prefix not in settings:
+            ap.error(f"--{a.profile}-validate requires at least one enabled feature")
+        settings[prefix + "_VALIDATE"] = "1"
 if is_38g:
     enabled = g_features
     selected_list = a.g_only if a.g_only is not None else a.g_disable
@@ -147,12 +201,12 @@ if a.gsq_exclude is not None:
     settings["MUSE_38F_EXCLUDE"] = ",".join(sorted(excluded))
 if a.adaptive_refresh is not None:
     if a.long_cache != "38c":
-        ap.error("--adaptive-refresh requires IQ2 38c or IQ3 38d/38e/38f/38g/38h")
+        ap.error("--adaptive-refresh requires IQ2 38c or IQ3 38d/38e/38f/38g/38h/38i/38j/38k")
     if a.adaptive_refresh != "off":
         settings["MUSE_LC_38C_ADAPTIVE_REFRESH"] = "1" if a.adaptive_refresh == "on" else a.adaptive_refresh
     else:
         settings.pop("MUSE_LC_38C_ADAPTIVE_REFRESH", None)
-build = "38h" if is_38h else "38g" if is_38g or gsq_fastpp else runtime
+build = a.profile if is_38h or is_38i or is_38j or is_38k else "38g" if is_38g or gsq_fastpp else runtime
 default_server = root.parent / ("build-" + build) / "bin/llama-server.exe"
 exe = (a.server or default_server).resolve()
 if (a.verify_runtime or not a.dry_run) and not exe.is_file():
@@ -187,7 +241,7 @@ if a.long_cache and (a.verify_runtime or not a.dry_run):
                 libraries["llama.dll"] += (b"muse_38e_set_selector", b"MUSE_38E_SELECTOR")
                 libraries["llama-server-impl.dll"] += (b"MUSE_38E_TREE", b"MUSE_38E_SUFFIX",
                                                        b"MUSE_38E_BLOCK", b"MUSE_38E_DIAGNOSTICS")
-            if a.profile in ("38f", "38f-fastpp", "38g", "38h"):
+            if a.profile in ("38f", "38f-fastpp", "38g", "38h", "38i", "38j", "38k"):
                 libraries["ggml-cuda.dll"] += (b"MUSE_38F_GSQ", b"Muse 38f paired FFN 16 active",
                                                b"Muse 38f packed verification active", b"Muse 38f shared IQ3 prefill active",
                                                b"MUSE_38F_AUDIT", b"MUSE_38F_EXCLUDE", b"dense-mma", b"few-mma",
@@ -197,6 +251,32 @@ if a.long_cache and (a.verify_runtime or not a.dry_run):
             if gsq_fastpp:
                 libraries["ggml-cuda.dll"] += (b"MUSE_38F_FASTPP", b"MUSE_38G_PREFILL")
                 libraries["llama.dll"] += (b"MUSE_38F_FASTPP", b"Muse 38f FastPP mapped prefill active")
+            if is_38i or is_38j or is_38k:
+                libraries["ggml-cuda.dll"] += (b"muse_38i_prefill_v1", b"MUSE_38I_REUSE", b"MUSE_38I_TRANSFER",
+                                               b"Muse 38i sparse selector validated", b"Muse 38i selector reused",
+                                               b"historical GPU page cache active")
+                libraries["llama.dll"] += (b"muse_38i_draft_question", b"MUSE_38I_PREFILL", b"muse_38i_prefill_v1")
+                libraries["llama-common.dll"] += (b"MUSE_38I_DRAFT", b"Muse 38i DFlash question alignment")
+                libraries["llama-server-impl.dll"] += (b"MUSE_38I_DRAFT",)
+            if is_38k:
+                libraries["ggml-cuda.dll"] += (b"MUSE_38K_DUAL", b"MUSE_38K_GROUPS", b"MUSE_38K_RERANK",
+                                               b"MUSE_38K_SPAN", b"MUSE_38K_FUSED", b"MUSE_38K_FULL_PREFILL",
+                                               b"muse_38k_mapped_io_v1")
+                libraries["llama.dll"] += (b"MUSE_38K_STREAM", b"muse_38k_mapped_io_v1")
+            if a.k_next_runtime:
+                # The next-generation build retains the 38j kernels alongside the 38k ones.
+                libraries["ggml-cuda.dll"] += (b"MUSE_38KN_LIVE_TUNE", b"muse_38kn_selector_cache_type_v1")
+            if is_38j or a.k_next_runtime:
+                libraries["ggml-cuda.dll"] += (b"muse_38j_mask_v1", b"dense_attention_verify_v1",
+                                               b"MUSE_38J_PAGED", b"MUSE_38J_SPLIT", b"MUSE_38J_REFRESH",
+                                               b"MUSE_38J_GPU", b"muse_38j_lattice_capture_v1",
+                                               b"muse_38j_tree_build_v1", b"muse_verify_defer_commit_v1",
+                                               b"dense_attention_physical_v1")
+                libraries["llama.dll"] += (b"muse_38j_set_selector", b"muse_38j_mask_v1",
+                                           b"muse_38j_lattice_scope", b"muse_38j_draft_second")
+                libraries["llama-common.dll"] += (b"MUSE_38J_SECOND",)
+                libraries["llama-server-impl.dll"] += (b"MUSE_38J_FORK", b"MUSE_38J_RECYCLE", b"MUSE_38J_BUDGET",
+                                                       b"MUSE_38J_POOL", b"dense_attention_verify_v1")
             if is_38h:
                 libraries["ggml-cuda.dll"] += (b"muse_38h_probe_submit_v1", b"dense_attention_scores_38h_v1",
                                                b"MUSE_38H_RETAIN", b"MUSE_38H_SURPRISE", b"MUSE_38H_VALIDATE",
@@ -232,8 +312,11 @@ if a.long_cache and (a.verify_runtime or not a.dry_run):
         if not lib.is_file() or not lib.stat().st_size:
             ap.error(f"Missing {lib}. Rebuild {build} with shared CUDA libraries")
         with lib.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as binary:
-            if any(binary.find(name) == -1 for name in required):
-                ap.error(f"{lib} lacks required features for {a.profile}. Rebuild {build}")
+            missing = [name.decode("ascii") for name in required if binary.find(name) == -1]
+            if missing:
+                ap.error(f"{lib} lacks required features for {a.profile} ({', '.join(missing)}). Rebuild {build}")
+            if is_38k and not a.k_next_runtime and any(binary.find(marker) != -1 for marker in (b"MUSE_38J", b"muse_38j_")):
+                ap.error(f"{lib} contains 38j code. Build 38k directly from 38i")
             if binary.find(b"MUSE_TEST_PAD_ROWS") != -1:
                 ap.error("Use the production DLL. The separate simulation DLL is for measure.py only")
 
@@ -263,6 +346,8 @@ cmd = [str(exe), "-m", model("target"), "-md", model(draft),
        "--no-cache-idle-slots", "-fit", "off", "-lv", "2", *p["args"]]
 if a.long_cache == "38c":
     cmd[cmd.index("--spec-draft-n-max") + 1] = str(cfg["presets"]["1m-38c"]["draft_max"])
+if (is_38j and a.j_greedy) or (is_38k and a.k_greedy):
+    cmd.extend(["--temp", "0"])
 wide_prefill = is_38g and "MUSE_38G_PREFILL" in settings
 if fastpp or wide_prefill or gsq_fastpp:
     cmd[cmd.index("-b") + 1] = str(selected["batch"])

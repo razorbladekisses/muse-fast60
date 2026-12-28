@@ -1,6 +1,6 @@
 # Prefill
 
-Prompt processing speed in tokens/s. The 38f-fastpp rows measure 4,096 new tokens over llama.cpp source. A cached prefix excludes the cost of its original fill.
+38i and 38f-fastpp process 4,096 new llama.cpp source tokens at each depth. The first row starts with an empty slot. Longer runs restore a saved prefix before timing the new tokens. Rates exclude the original fill and the restore. See the `prefill` rows in the [per-run comparison](../iq3-38i/readme-matched/comparison.csv).
 
 [Benchmark index](../README.md)
 
@@ -8,6 +8,7 @@ Prompt processing speed in tokens/s. The 38f-fastpp rows measure 4,096 new token
 
 | Version | Rows |
 |---|---:|
+| [38i, pooled prefill](../iq3-38i/readme-matched/summary.csv) | 4 |
 | [38f-fastpp](38f-fastpp.csv) | 4 |
 | [38c-fastpp](38c-fastpp.csv) | 2 |
 | [38d](38d.csv) | 4 |

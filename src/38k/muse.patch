@@ -1,0 +1,1256 @@
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -1548,8 +1548,28 @@
+         return t;
+     }(base);
+     return &mapped;
+ }
++
++// Slot files already serialize contiguous runs. Only expose the allocation
++// when the backend owns a mapped host alias for the complete requested run.
++// The caller holds a synchronized slot for the duration of the file I/O.
++static void * muse_38k_mapped_io(ggml_tensor * t, size_t offset, size_t bytes, bool restore) {
++    if (!t || !t->buffer || !t->data || !bytes || t->type != GGML_TYPE_Q4_0 ||
++            t->ne[0] != 256 || !ggml_is_contiguous(t) || !t->nb[1] ||
++            offset%t->nb[1] || bytes%t->nb[1] ||
++            t->buffer->buft != muse_cuda_host_kv_type(ggml_backend_cuda_buffer_type(0))) return nullptr;
++    const size_t size = ggml_nbytes(t);
++    if (offset > size || bytes > size-offset) return nullptr;
++    const auto * ctx = static_cast<const ggml_backend_cuda_buffer_context *>(t->buffer->context);
++    if (!ctx || !ctx->mapped_host || ctx->dev_ptr != ctx->mapped_host) return nullptr;
++    const uintptr_t begin = uintptr_t(ctx->mapped_host);
++    const uintptr_t data = uintptr_t(t->data);
++    if (data < begin || data-begin > ctx->mapped_size || size > ctx->mapped_size-(data-begin)) return nullptr;
++    // Invalidate first so a short file read cannot leave stale GPU evidence.
++    if (restore) muse_38g_kv_external_write(t, offset, bytes);
++    return static_cast<char *>(t->data) + offset;
++}
+ #endif
+ 
+ // Communication context for multi-GPU AllReduce during tensor parallelism.
+ //
+@@ -5434,8 +5454,9 @@
+ 
+ static void * ggml_backend_cuda_reg_get_proc_address(ggml_backend_reg_t reg, const char * name) {
+ #if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+     if (!strcmp(name,"muse_38i_prefill_v1")) return (void *)muse_38i_prefill;
++    if (!strcmp(name,"muse_38k_mapped_io_v1")) return (void *)muse_38k_mapped_io;
+     if (!strcmp(name,"muse_host_kv_type_v1")) return (void *)muse_cuda_host_kv_type;
+     if (!strcmp(name,"muse_tree_visibility_v1")) return (void *)ggml_cuda_muse_tree_visibility;
+     if (!strcmp(name,"muse_38g_hidraft_set_request")) return (void *)muse_38g_hidraft_set_request;
+     if (!strcmp(name,"muse_38g_hidraft_evidence")) return (void *)muse_38g_hidraft_evidence;
+diff --git a/ggml/src/ggml-cuda/muse-38k-attention.cuh b/ggml/src/ggml-cuda/muse-38k-attention.cuh
+new file mode 100644
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38k-attention.cuh
+@@ -0,0 +1,205 @@
++#pragma once
++
++#include "muse-38k-tile.cuh"
++
++namespace muse38k_tile {
++
++static bool eligible(ggml_backend_cuda_context & ctx, const ggml_tensor * dst, bool compact) {
++    if (muse_lc_reference || muse_observe::active || muse_kv_direct_mode() != 10 ||
++            ggml_cuda_info().devices[ctx.device].cc != GGML_CUDA_CC_AMPERE_GA10X) return false;
++    const auto * q = dst->src[0], * k = dst->src[1], * v = dst->src[2], * mask = dst->src[3];
++    float bias = 0.f, cap = 0.f;
++    std::memcpy(&bias, dst->op_params + 1, sizeof(float));
++    std::memcpy(&cap, dst->op_params + 2, sizeof(float));
++    if (!q || !k || !v || !q->data || !k->data || !v->data || !dst->data ||
++            !muse_kv_is_mapped(k) || !muse_kv_is_mapped(v) ||
++            q->ne[0] != width || q->ne[1] < 8 || q->ne[1] > 256 || q->ne[1]%8 ||
++            q->ne[2] != kv_heads*heads_per_kv || q->ne[3] != 1 || q->type != GGML_TYPE_F32 ||
++            q->nb[0] != sizeof(float) || (q->nb[1] | q->nb[2] | uintptr_t(q->data))%sizeof(float2) ||
++            (uintptr_t(k->data) | uintptr_t(v->data) | uintptr_t(dst->data))%16 ||
++            k->ne[1] <= 65536 || k->ne[1] > 1048576 || k->ne[1]%page || k->ne[1] != v->ne[1] ||
++            dst->src[4] || dst->src[5] || dst->src[6] || dst->src[7] || dst->src[8] || bias || cap ||
++            dst->type != GGML_TYPE_F32 || dst->ne[0] != width || dst->ne[1] != q->ne[2] ||
++            dst->ne[2] != q->ne[1] || dst->ne[3] != 1 || !ggml_is_contiguous(dst)) return false;
++    for (auto * t : {k, v}) {
++        if (!t->view_src || t->view_src->data != t->data || t->type != GGML_TYPE_Q4_0 ||
++                t->ne[0] != width || t->ne[2] != kv_heads || t->ne[3] != 1 ||
++                t->nb[1] != pitch || t->nb[2] != pitch/kv_heads) return false;
++    }
++    if (compact) {
++        if (!dst->src[9] || !dst->src[9]->data || mask || !ggml_cuda_muse_38i_has_compact_mask(dst)) return false;
++    } else if (!mask || !mask->data || mask->type != GGML_TYPE_F16 || mask->ne[0] != k->ne[1] ||
++            mask->ne[1] < q->ne[1] || mask->ne[2] != 1 || mask->ne[3] != 1 ||
++            mask->nb[0] != sizeof(half) || (uintptr_t(mask->data) | mask->nb[1])%sizeof(half) ||
++            mask->nb[1]/sizeof(half) > INT_MAX) return false;
++    cudaStreamCaptureStatus capture;
++    CUDA_CHECK(cudaStreamIsCapturing(ctx.stream(), &capture));
++    return capture == cudaStreamCaptureStatusNone;
++}
++
++static input arguments(const ggml_tensor * dst) {
++    const auto * q = dst->src[0], * mask = dst->src[3];
++    input in{static_cast<const char *>(q->data), q->nb[1], q->nb[2],
++        mask ? static_cast<const half *>(mask->data) : nullptr, mask ? int(mask->nb[1]/sizeof(half)) : 0,
++        int(q->ne[1]), 0.f};
++    if (!mask) in.limits = static_cast<const int32_t *>(dst->src[9]->data);
++    std::memcpy(&in.scale, dst->op_params, sizeof(float));
++    return in;
++}
++
++static size_t state_size(int queries) {
++    return size_t(queries)*kv_heads*heads_per_kv*(width+2)*sizeof(float);
++}
++
++constexpr int query16_bytes = 16*heads_per_kv*row_stride*sizeof(half2);
++
++static bool wide_tile(int device) {
++    static thread_local int previous = -1;
++    static thread_local bool available = false;
++    if (previous == device) return available;
++    previous = device;
++    available = false;
++    cudaFuncAttributes attr{};
++    int limit = 0;
++    CUDA_CHECK(cudaDeviceGetAttribute(&limit, cudaDevAttrMaxSharedMemoryPerBlockOptin, device));
++    CUDA_CHECK(cudaFuncGetAttributes(&attr, attention<false,16>));
++    if (attr.maxThreadsPerBlock < 512 || attr.sharedSizeBytes + query16_bytes > size_t(limit)) return false;
++    const auto err = cudaFuncSetAttribute(attention<false,16>, cudaFuncAttributeMaxDynamicSharedMemorySize, query16_bytes);
++    if (err == cudaErrorInvalidValue || err == cudaErrorNotSupported) {
++        (void) cudaGetLastError();
++        return false;
++    }
++    CUDA_CHECK(err);
++    available = true;
++    return true;
++}
++
++static int decode_slots(ggml_backend_cuda_context & ctx, ggml_tensor * dst, int pages, size_t bytes) {
++    const int nq = int(dst->ne[2]);
++    if (!muse38k::fused() || (nq != 8 && nq != 16) || !dense_attention::current.sparse() ||
++            !muse_lc_pages::transfer_38i() || !eligible(ctx,dst,false) || (nq == 16 && !wide_tile(ctx.device))) return 0;
++    return std::min({max_slots, pages, int(bytes/state_size(nq))});
++}
++
++// Launch one block per (page range, GQA group). The 38i planner owns
++// eviction, dirty notifications and the stream event covering every fill.
++static void decode(ggml_backend_cuda_context & ctx, ggml_tensor * dst, const int * ids,
++        muse_lc_recent_range hot_k, muse_lc_recent_range hot_v, int pages, int slots, float * states) {
++    const auto * k = dst->src[1], * v = dst->src[2];
++    const auto in = arguments(dst);
++    const auto stream = ctx.stream();
++    const auto run = [&](const muse_lc_pages::page_move * moves, muse_lc_pages::bank_view bank) {
++        const source src{static_cast<const char *>(k->data), static_cast<const char *>(v->data), ids,
++                         hot_k, hot_v, moves, bank.data, bank.slots};
++        const dim3 grid(slots, 1, kv_heads);
++        if (in.queries == 16) {
++            attention<false,16><<<grid,dim3(32,16),query16_bytes,stream>>>(src,in,pages,states);
++        } else {
++            attention<false,8><<<grid,dim3(32,8),0,stream>>>(src,in,pages,states);
++        }
++        CUDA_CHECK(cudaGetLastError());
++        if (muse38k::validation()) {
++            static thread_local bool reported[2][2] = {};
++            auto & seen = reported[in.queries == 16][moves != nullptr];
++            if (!seen) GGML_LOG_INFO("Muse 38k fused tile width=%d bank=%d\n", in.queries, int(moves != nullptr));
++            seen = true;
++        }
++    };
++    if (!muse_lc_pages::with_bank(ctx, k, v, hot_k, hot_v, ids, 0, pages, run, nullptr, true)) run(nullptr,{});
++    finalize<<<in.queries*kv_heads*heads_per_kv,width,0,stream>>>(states,static_cast<float *>(dst->data),slots);
++    CUDA_CHECK(cudaGetLastError());
++}
++
++// The prompt uses the existing output tail as FP32 softmax state and
++// one or two transfer strips. The cache remains authoritative in RAM.
++static bool prompt(ggml_backend_cuda_context & ctx, ggml_tensor * dst, bool compact, size_t bytes) {
++    if (!eligible(ctx, dst, compact)) return false;
++    const auto * k = dst->src[1], * v = dst->src[2];
++    auto in = arguments(dst);
++    const int n = int(k->ne[1]);
++    const size_t slot_bytes = state_size(in.queries);
++    const int slots = std::min(max_slots, int(bytes/(3*slot_bytes)));
++    const int buffers = muse_kv_async_enabled() ? 2 : 1;
++    const size_t state_bytes = slot_bytes*slots;
++    const int strip = std::min(256, int((bytes-state_bytes)/(2*buffers*pitch*page)));
++    if (slots < 1 || strip < 1) return false;
++    const int capacity = strip*page;
++    const int strips = (n+capacity-1)/capacity;
++    auto * tail = static_cast<char *>(dst->data) + ggml_nbytes(dst);
++    if (uintptr_t(tail)%alignof(uint4)) return false;
++    auto * states = reinterpret_cast<float *>(tail);
++    auto * staging = tail + state_bytes;
++    const size_t span = size_t(capacity)*pitch;
++    GGML_ASSERT(state_bytes + 2*buffers*span <= bytes);
++    const auto main = ctx.stream();
++    const auto pipe = buffers == 2 ?
++        ggml_fattn_kv_passes<muse_kv_block<16>>::pipeline(ctx) : ggml_fattn_kv_pipeline{};
++    const auto copy = pipe.copy ? pipe.copy : main;
++    const auto stage = [&](int index) {
++        const int begin = index*capacity;
++        const int count = std::min(capacity, n-begin);
++        char * base = staging + size_t(index%buffers)*2*span;
++        muse_lc_copy(k, base, begin, count, copy);
++        muse_lc_copy(v, base+span, begin, count, copy);
++        if (pipe.copy) CUDA_CHECK(cudaEventRecord(pipe.ready, copy));
++    };
++    if (pipe.copy) {
++        CUDA_CHECK(cudaEventRecord(pipe.consumed, main));
++        CUDA_CHECK(cudaStreamWaitEvent(copy, pipe.consumed, 0));
++        stage(0);
++    }
++    for (int i = 0; i < strips; ++i) {
++        if (pipe.copy) {
++            CUDA_CHECK(cudaStreamWaitEvent(main, pipe.ready, 0));
++            if (i+1 < strips) {
++                CUDA_CHECK(cudaEventRecord(pipe.consumed, main));
++                CUDA_CHECK(cudaStreamWaitEvent(copy, pipe.consumed, 0));
++                stage(i+1);
++            }
++        } else {
++            stage(i);
++        }
++        const char * base = staging + size_t(i%buffers)*2*span;
++        const source src{base, base+span, nullptr, {}, {}};
++        in.row_base = i*capacity;
++        const int pages = std::min(capacity, n-in.row_base)/page;
++        attention<true><<<dim3(slots,in.queries/queries_per_block,kv_heads),dim3(32,queries_per_block),0,main>>>(
++                src, in, pages, states);
++        CUDA_CHECK(cudaGetLastError());
++    }
++    finalize<<<in.queries*kv_heads*heads_per_kv,width,0,main>>>(states,static_cast<float *>(dst->data),slots);
++    CUDA_CHECK(cudaGetLastError());
++    if (muse38k::validation()) {
++        static thread_local bool seen[2] = {};
++        if (!seen[compact]) GGML_LOG_INFO("Muse 38k full prompt nq=%d nkv=%d compact=%d strips=%d\n",
++                in.queries, n, int(compact), strips);
++        seen[compact] = true;
++    }
++    return true;
++}
++
++static std::vector<float> read_output(ggml_backend_cuda_context & ctx, const ggml_tensor * dst) {
++    std::vector<float> data(ggml_nelements(dst));
++    CUDA_CHECK(cudaMemcpyAsync(data.data(), dst->data, ggml_nbytes(dst), cudaMemcpyDeviceToHost, ctx.stream()));
++    CUDA_CHECK(cudaStreamSynchronize(ctx.stream()));
++    return data;
++}
++
++static void compare(ggml_backend_cuda_context & ctx, const ggml_tensor * dst, const std::vector<float> & actual) {
++    const auto ref = read_output(ctx,dst);
++    double diff = 0., norm = 0., max_error = 0.;
++    for (size_t i = 0; i < ref.size(); ++i) {
++        const double d = double(ref[i])-actual[i];
++        GGML_ASSERT(std::isfinite(d));
++        diff += d*d;
++        norm += double(ref[i])*ref[i];
++        max_error = std::max(max_error,std::abs(d));
++    }
++    const double relative = std::sqrt(diff/std::max(norm,1e-30));
++    GGML_LOG_INFO("Muse 38k packed comparison nq=%d L2=%.8g peak=%.8g\n", int(dst->ne[2]), relative, max_error);
++    GGML_ASSERT(relative < 0.05 || max_error < 0.0002);
++    CUDA_CHECK(cudaMemcpyAsync(dst->data, actual.data(), ggml_nbytes(dst), cudaMemcpyHostToDevice, ctx.stream()));
++    CUDA_CHECK(cudaStreamSynchronize(ctx.stream()));
++}
++
++} // namespace muse38k_tile
+diff --git a/ggml/src/ggml-cuda/muse-38k-policy.h b/ggml/src/ggml-cuda/muse-38k-policy.h
+new file mode 100644
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38k-policy.h
+@@ -0,0 +1,151 @@
++#pragma once
++
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++#ifdef __CUDACC__
++#define MUSE_K_HD __host__ __device__
++#else
++#define MUSE_K_HD
++#endif
++
++namespace muse38k {
++
++inline bool flag(const char * name) {
++    const char * raw = std::getenv(name);
++    return raw && !std::strcmp(raw, "1");
++}
++
++inline bool active() {
++    static const bool value = flag("MUSE_38I") && flag("MUSE_38K");
++    return value;
++}
++
++inline bool fused() {
++    static const bool value = active() && flag("MUSE_38K_FUSED");
++    return value;
++}
++
++inline bool full_prefill() {
++    static const bool value = active() && flag("MUSE_38K_FULL_PREFILL");
++    return value;
++}
++
++inline bool validation() {
++    static const bool value = active() && flag("MUSE_38K_VALIDATE");
++    return value;
++}
++
++struct options {
++    bool dual;
++    bool groups;
++    bool rerank;
++    bool span;
++};
++
++inline options settings() {
++    static const options value{flag("MUSE_38K_DUAL"), flag("MUSE_38K_GROUPS"),
++                               flag("MUSE_38K_RERANK"), flag("MUSE_38K_SPAN")};
++    return active() ? value : options{};
++}
++
++constexpr int page_size = 256;
++constexpr int capacity = 32;
++constexpr int max_channels = 4;
++constexpr unsigned priority = 0xfffffffeu; // 0xffffffff belongs to protected, sink and recent pages.
++
++struct plan {
++    int first, stop;
++    int count, promote;
++    int channels;
++    bool dual, groups, rerank, span;
++};
++
++// Retain at least half of the non-reserved slots for the original bound ranking.
++// Physical page 0 can be a real candidate. Only a zero packed key denotes absence.
++inline plan make_plan(options opt, int pages, int take, int sinks, int recent, int reserve, bool decode) {
++    const bool sample = decode && (opt.rerank || opt.span);
++    if ((!sample && !opt.dual && !opt.groups) || pages < 1 || pages > 4096 ||
++            take < 1 || take >= pages || sinks < 0 || recent < 0 || reserve < 0 ||
++            sinks > take || recent > take-sinks || reserve > take-sinks-recent) return {};
++    const int free = take - sinks - recent - reserve;
++    if (free < 2) return {};
++    const int quota = free/2 < capacity/2 ? free/2 : capacity/2;
++    const int limit = free*2 < capacity ? free*2 : capacity;
++    return {sinks, pages-recent, limit, quota, (opt.dual ? 2 : 1)*(opt.groups ? 2 : 1),
++            opt.dual, opt.groups, sample && opt.rerank, sample && opt.span};
++}
++
++MUSE_K_HD inline unsigned ordered(unsigned bits) {
++    return bits ^ (bits & 0x80000000u ? 0xffffffffu : 0x80000000u);
++}
++
++MUSE_K_HD inline uint64_t packed(unsigned rank, unsigned index) {
++    return (uint64_t(rank) << 32) | index;
++}
++
++MUSE_K_HD inline int neighbor(const plan & p, int page, int row) {
++    if (!p.span || page < p.first || page >= p.stop || row < 0 || row >= page_size) return -1;
++    if (row == 0 && page > p.first) return page-1;
++    if (row >= page_size-4 && page+1 < p.stop) return page+1;
++    return -1;
++}
++
++struct shortlist {
++    int count;
++    int ids[capacity];
++
++    MUSE_K_HD bool add(int id, int limit) {
++        if (id < 0 || count >= limit || count >= capacity) return false;
++        for (int i = 0; i < count; ++i) if (ids[i] == id) return false;
++        ids[count++] = id;
++        return true;
++    }
++};
++
++struct lanes {
++    uint64_t top[max_channels][capacity];
++};
++
++// Start with one nomination per stream. A group with a pronounced query-specific
++// peak receives one extra nomination every other round. Equal ranges use equal quotas.
++MUSE_K_HD inline int preference(float a, float b) {
++    if (a > 1.5f*b && a > 1e-6f) return 0;
++    if (b > 1.5f*a && b > 1e-6f) return 1;
++    return -1;
++}
++
++MUSE_K_HD inline void combine(const plan & p, const lanes & ranks, int favored, shortlist & out) {
++    out.count = 0;
++    int cursor[max_channels] = {};
++    for (int round = 0; round < p.count && out.count < p.count; ++round) {
++        for (int c = 0; c < p.channels; ++c) {
++            const int n = p.groups && (c & 1) == favored && (round & 1) ? 2 : 1;
++            for (int j = 0; j < n && cursor[c] < p.count; ++j) {
++                const uint64_t key = ranks.top[c][cursor[c]++];
++                if (key) out.add(int(uint32_t(key)), p.count);
++            }
++        }
++    }
++}
++
++// Sorted hits encode a candidate index and physical in-page row. A span
++// must be anchored to a promoted page. Never let neighbors exhaust the budget.
++MUSE_K_HD inline void choose(const plan & p, const shortlist & input, const uint64_t * hits, shortlist & out) {
++    out.count = 0;
++    const int span_limit = p.promote/3;
++    int added = 0;
++    for (int i = 0; i < input.count && out.count < p.promote; ++i) {
++        const int idx = p.rerank ? int((hits[i] >> 8) & 0xffffu) : i;
++        if (idx >= input.count || ((p.rerank || p.span) && !hits[i])) continue;
++        const int id = input.ids[idx];
++        if (id < p.first || id >= p.stop) continue;
++        out.add(id, p.promote);
++        if (p.span && added < span_limit && out.add(neighbor(p, id, int(hits[i] & 255u)), p.promote)) ++added;
++    }
++}
++
++} // namespace muse38k
++
++#undef MUSE_K_HD
+diff --git a/ggml/src/ggml-cuda/muse-38k-route.cuh b/ggml/src/ggml-cuda/muse-38k-route.cuh
+new file mode 100644
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38k-route.cuh
+@@ -0,0 +1,221 @@
++#pragma once
++
++#include "muse-38k-policy.h"
++#include "muse-38k-tile.cuh"
++#include <cub/block/block_radix_sort.cuh>
++#include <math_constants.h>
++
++namespace muse38k {
++
++struct channels {
++    unsigned upper[2];
++    unsigned middle[2];
++};
++
++struct work {
++    lanes ranks;
++    shortlist input, output;
++    uint64_t hits[capacity];
++};
++
++static __device__ unsigned sortable(float score) {
++    return isfinite(score) ? ordered(__float_as_uint(score)) : 0u;
++}
++
++static __device__ float unpack(uint64_t key) {
++    const unsigned rank = unsigned(key >> 32);
++    return __uint_as_float(rank ^ (rank & 0x80000000u ? 0x80000000u : 0xffffffffu));
++}
++
++// An independent sort per group/channel bounds the cost of the second pass
++// even at 1M. Page metadata is shared with the ordinary selector.
++template<int items>
++static __global__ void nominate(const channels * values, plan p, work * state) {
++    using sort = cub::BlockRadixSort<uint64_t, 256, items>;
++    __shared__ typename sort::TempStorage temp;
++    uint64_t keys[items];
++    const int c = int(blockIdx.x);
++    const bool middle = p.dual && c >= (p.groups ? 2 : 1);
++#pragma unroll
++    for (int i = 0; i < items; ++i) {
++        const int page = int(threadIdx.x)*items + i;
++        unsigned rank = 0;
++        if (page >= p.first && page < p.stop) {
++            const auto & entry = values[page];
++            const auto * src = middle ? entry.middle : entry.upper;
++            rank = p.groups ? src[c & 1] : max(src[0], src[1]);
++        }
++        keys[i] = rank ? packed(rank, page) : 0;
++    }
++    sort(temp).SortDescendingBlockedToStriped(keys);
++    if (int(threadIdx.x) < p.count) state->ranks.top[c][threadIdx.x] = keys[0];
++}
++
++static __global__ void merge(plan p, work * state) {
++    if (threadIdx.x) return;
++    int favored = -1;
++    if (p.groups) {
++        float contrast[2] = {};
++        for (int c = 0; c < p.channels; ++c) {
++            const auto * keys = state->ranks.top[c];
++            if (keys[p.count-1]) contrast[c & 1] += unpack(keys[0]) - unpack(keys[p.count-1]);
++        }
++        favored = preference(contrast[0], contrast[1]);
++    }
++    combine(p, state->ranks, favored, state->input);
++}
++
++// One block per candidate, two KV groups, sixteen 16-row tiles per page.
++// Read the anchor query only. Each warp loads its Q4 key tile once and
++// evaluates all sixteen query heads in that group on the tensor cores.
++static __global__ void refine(work * state, const float * query, int stride, const char * keys,
++        muse_lc_recent_range hot, const half * mask) {
++#if defined(TURING_MMA_AVAILABLE) && __CUDA_ARCH__ >= GGML_CUDA_CC_AMPERE
++    using namespace ggml_cuda_mma;
++    using namespace muse38k_tile;
++    using A = tile<16, 8, half2>;
++    using C = tile<16, 16, float>;
++    constexpr int warps = 8;
++    const int item = int(blockIdx.x);
++    if (item >= state->input.count) return;
++    const int page_start = state->input.ids[item]*page_size;
++    // ggml's MMA helpers address lanes by threadIdx.x.
++    const int lane = int(threadIdx.x);
++    const int warp = int(threadIdx.y);
++    __shared__ __align__(16) half2 qtile[32*row_stride];
++    __shared__ __align__(16) half2 ktile[warps*tile_rows*row_stride];
++    __shared__ uint64_t winners[warps];
++    for (int h = warp; h < 32; h += warps) {
++        const auto * q = query + h*stride;
++        for (int i = lane; i < width/2; i += 32) {
++            qtile[h*row_stride + i] = __floats2half2_rn(q[i*2], q[i*2+1]);
++        }
++    }
++    __syncthreads();
++    auto * local = ktile + warp*tile_rows*row_stride;
++    uint64_t best = 0;
++#pragma unroll 1
++    for (int block = warp; block < 2*page_size/tile_rows; block += warps) {
++        const int group = block & 1;
++        const int at = (block >> 1)*tile_rows;
++#pragma unroll
++        for (int i = lane; i < tile_rows*width/8; i += 32) {
++            const int row = i/(width/8);
++            const int col = (i%(width/8))*8;
++            const auto * src = muse_lc_recent_row(hot, keys, page_start + at + row, pitch);
++            const auto * k = reinterpret_cast<const block_q4_0 *>(src + group*pitch/2);
++            unpack4(k, reinterpret_cast<half *>(local + row*row_stride) +
++                    (col/QK4_0)*QK4_0 + (col%QK4_0)/2, col);
++        }
++        __syncwarp();
++        C dot;
++#pragma unroll
++        for (int i = 0; i < width/tile_rows; ++i) {
++            A qa, kb;
++            load_ldmatrix(qa, qtile + group*heads_per_kv*row_stride + i*tile_rows/2, row_stride);
++            load_ldmatrix(kb, local + i*tile_rows/2, row_stride);
++            mma(dot, qa, kb);
++        }
++        __syncwarp();
++#pragma unroll
++        for (int j = 0; j < C::ne; ++j) {
++            const int row = at + C::get_j(j);
++            const float bias = mask ? __half2float(mask[page_start + row]) : 0.f;
++            const unsigned rank = sortable(dot.x[j]);
++            if (rank && isfinite(bias)) {
++                // A flat page must not manufacture a crossing at row 255.
++                const unsigned interior = row > 0 && row < page_size-4 ? 1u << 23 : 0;
++                const uint64_t value = packed(rank, interior | (unsigned(item) << 8) | row);
++                if (value > best) best = value;
++            }
++        }
++    }
++    for (int d = 16; d; d >>= 1) {
++        const uint64_t value = __shfl_down_sync(0xffffffffu, best, d);
++        if (value > best) best = value;
++    }
++    if (!lane) winners[warp] = best;
++    __syncthreads();
++    if (!lane && !warp) {
++        for (int i = 1; i < warps; ++i) if (winners[i] > best) best = winners[i];
++        state->hits[item] = best & ~(uint64_t(1) << 23);
++    }
++#else
++    GGML_UNUSED_VARS(state, query, stride, keys, hot, mask);
++    NO_DEVICE_CODE;
++#endif
++}
++
++static __global__ void inject(plan p, work * state, uint64_t * scores) {
++    const int lane = int(threadIdx.x);
++    uint64_t value = (p.rerank || p.span) && lane < state->input.count ? state->hits[lane] : 0;
++    if (p.rerank) {
++        // A single warp sorts finite maxima. Break equal scores by
++        // nomination order rather than by the address of the winning row.
++        if (value) value |= uint64_t(255-lane) << 24;
++        for (int width = 2; width <= capacity; width <<= 1) {
++            for (int d = width >> 1; d; d >>= 1) {
++                const uint64_t other = __shfl_xor_sync(0xffffffffu, value, d);
++                const bool want_max = ((lane & width) == 0) == ((lane & d) == 0);
++                if (want_max ? other > value : other < value) value = other;
++            }
++        }
++        state->hits[lane] = value;
++    }
++    __syncwarp();
++    if (!lane) {
++        choose(p, state->input, state->hits, state->output);
++        for (int i = 0; i < state->output.count; ++i) {
++            const int id = state->output.ids[i];
++            scores[id] = packed(priority, unsigned(id));
++        }
++    }
++}
++
++static void route(cudaStream_t stream, const channels * values, plan p, work * state, int pages,
++        const float * q, int stride, const char * k, muse_lc_recent_range hot, const half * mask, uint64_t * scores) {
++    if (pages <= 1024) nominate<4><<<p.channels, 256, 0, stream>>>(values, p, state);
++    else if (pages <= 2048) nominate<8><<<p.channels, 256, 0, stream>>>(values, p, state);
++    else nominate<16><<<p.channels, 256, 0, stream>>>(values, p, state);
++    CUDA_CHECK(cudaGetLastError());
++    merge<<<1, 1, 0, stream>>>(p, state);
++    CUDA_CHECK(cudaGetLastError());
++    if (p.rerank || p.span) {
++        refine<<<p.count, dim3(32, 8), 0, stream>>>(state, q, stride, k, hot, mask);
++        CUDA_CHECK(cudaGetLastError());
++    }
++    inject<<<1, capacity, 0, stream>>>(p, state, scores);
++    CUDA_CHECK(cudaGetLastError());
++}
++
++static void verify(cudaStream_t stream, plan p, work * state, const int * selected, int pages, int take) {
++    static thread_local int samples[2] = {};
++    int & count = samples[int(p.span || p.rerank)];
++    if (count >= 26) return;
++    ++count;
++    work copy{};
++    std::vector<int> ids(take);
++    CUDA_CHECK(cudaMemcpyAsync(&copy, state, sizeof(copy), cudaMemcpyDeviceToHost, stream));
++    CUDA_CHECK(cudaMemcpyAsync(ids.data(), selected, size_t(take)*sizeof(int), cudaMemcpyDeviceToHost, stream));
++    CUDA_CHECK(cudaStreamSynchronize(stream));
++    GGML_ASSERT(copy.input.count >= 0 && copy.input.count <= p.count);
++    GGML_ASSERT(copy.output.count >= 0 && copy.output.count <= p.promote);
++    for (int i = 0; i < take; ++i) {
++        GGML_ASSERT(ids[i] >= 0 && ids[i] < pages && (!i || ids[i-1] < ids[i]));
++        if (i < p.first) GGML_ASSERT(ids[i] == i);
++        if (i >= take-(pages-p.stop)) GGML_ASSERT(ids[i] == pages-take+i);
++    }
++    for (int i = 0; i < copy.input.count; ++i) {
++        const int id = copy.input.ids[i];
++        GGML_ASSERT(id >= p.first && id < p.stop);
++        for (int j = 0; j < i; ++j) GGML_ASSERT(copy.input.ids[j] != id);
++        if (p.rerank && i > 0) GGML_ASSERT(copy.hits[i-1] >= copy.hits[i]);
++    }
++    for (int i = 0; i < copy.output.count; ++i) {
++        const int id = copy.output.ids[i];
++        GGML_ASSERT(id >= p.first && id < p.stop && std::binary_search(ids.begin(), ids.end(), id));
++    }
++    GGML_LOG_INFO("Muse 38k routing verified channels=%d shortlist=%d promoted=%d rerank=%d span=%d pages=%d\n",
++            p.channels, copy.input.count, copy.output.count, int(p.rerank), int(p.span), pages);
++}
++} // namespace muse38k
+diff --git a/ggml/src/ggml-cuda/muse-38k-tile.cuh b/ggml/src/ggml-cuda/muse-38k-tile.cuh
+new file mode 100644
+--- /dev/null
++++ b/ggml/src/ggml-cuda/muse-38k-tile.cuh
+@@ -0,0 +1,292 @@
++#pragma once
++
++#include "muse-38k-policy.h"
++#include "mma.cuh"
++#include "muse-38g-page-policy.h"
++#include "muse-recent.cuh"
++
++#include <math_constants.h>
++
++namespace muse38k_tile {
++
++constexpr int page = 256;
++constexpr int width = 128;
++constexpr int kv_heads = 2;
++constexpr int heads_per_kv = 16;
++constexpr int queries_per_block = 8;
++constexpr int tile_rows = 16;
++constexpr int row_stride = (width + 8)/2;
++constexpr int pitch = kv_heads*width/QK4_0*sizeof(block_q4_0);
++
++struct source {
++    const char * k;
++    const char * v;
++    const int * ids;
++    muse_lc_recent_range hot_k;
++    muse_lc_recent_range hot_v;
++    const muse_lc_pages::page_move * moves = nullptr;
++    char * bank = nullptr;
++    int slots = 0;
++};
++
++struct input {
++    const char * q;
++    size_t query_stride;
++    size_t head_stride;
++    const half * dense_mask;
++    int mask_stride;
++    int queries;
++    float scale;
++    int row_base = 0;
++    const int32_t * limits = nullptr;
++};
++
++static __device__ char * bank_page(const source & src, int slot, bool values) {
++    return src.bank + size_t((values ? src.slots : 0) + slot)*page*pitch;
++}
++
++static __device__ void unpack4(const block_q4_0 * blocks, half * out, int element) {
++    const auto & block = blocks[element/QK4_0];
++    const int offset = (element%QK4_0)/2;
++    uint32_t values;
++    ggml_cuda_memcpy_1<4, 2>(&values, block.qs + offset);
++    const float scale = __half2float(block.d);
++#pragma unroll
++    for (int c = 0; c < 4; ++c) {
++        const int nibbles = (values >> (8*c)) & 0xff;
++        out[c] = __float2half_rn(scale*((nibbles & 0xf) - 8));
++        out[c + QK4_0/2] = __float2half_rn(scale*((nibbles >> 4) - 8));
++    }
++}
++
++// Share one Q4 tile across a whole verification batch and all sixteen heads in the group.
++// Each warp owns one query, so its physical-row mask is shared by all heads.
++template<bool linear = false, int batch = queries_per_block>
++static __global__ __launch_bounds__(32*batch, (linear ? 2 : 1))
++void attention(source src, input in, int pages, float * states) {
++#if defined(TURING_MMA_AVAILABLE) && __CUDA_ARCH__ >= GGML_CUDA_CC_AMPERE
++    using namespace ggml_cuda_mma;
++    using A = tile<16, 8, half2>;
++    using C = tile<16, 16, float>;
++    const int lane = int(threadIdx.x);
++    const int warp = int(threadIdx.y);
++    const int tid = warp*32 + lane;
++    static_assert(batch == 8 || (batch == 16 && !linear));
++    const int query = int(blockIdx.y)*batch + warp;
++    const int kv_head = int(blockIdx.z);
++    const int head_begin = kv_head*heads_per_kv;
++    const int begin = int(blockIdx.x)*pages/int(gridDim.x);
++    const int end = (int(blockIdx.x) + 1)*pages/int(gridDim.x);
++    const char * q = in.q + query*in.query_stride + head_begin*in.head_stride;
++
++    // Keep queries in shared memory and the FP32 output in warp registers.
++    __shared__ __align__(16) half2 query8[batch == 8 ? 8*heads_per_kv*row_stride : 1];
++    extern __shared__ __align__(16) half2 query16[];
++    half2 * tq = batch == 8 ? query8 : query16;
++    constexpr int words = pitch/kv_heads/sizeof(uint2);
++    static_assert(words*sizeof(uint2)*kv_heads == pitch);
++    [[maybe_unused]] __shared__ __align__(16) uint2 raw[!linear ? 2*tile_rows*words : 1];
++    __shared__ __align__(16) half2 tk[tile_rows*row_stride];
++    __shared__ __align__(16) half2 tv[tile_rows*row_stride];
++    __shared__ float biases[batch*tile_rows];
++    half2 * warp_q = tq + warp*heads_per_kv*row_stride;
++    const half2 scale = __half2half2(__float2half_rn(in.scale));
++    for (int h = 0; h < heads_per_kv; ++h) {
++        const auto * row = reinterpret_cast<const float2 *>(q + h*in.head_stride);
++#pragma unroll
++        for (int c = lane; c < width/2; c += 32) {
++            const float2 pair = row[c];
++            warp_q[h*row_stride + c] = __hmul2(scale, __floats2half2_rn(pair.x, pair.y));
++        }
++    }
++    C output[width/tile_rows] = {};
++    float max0 = -CUDART_INF_F, max1 = -CUDART_INF_F;
++    float sum0 = 0.0f, sum1 = 0.0f;
++    float * state = states + ((size_t(blockIdx.x)*in.queries + query)*kv_heads*heads_per_kv +
++                              head_begin)*(width + 2);
++    if constexpr (linear) {
++        if (in.row_base) {
++            const float * row0 = state + C::get_i(0)*(width + 2);
++            const float * row1 = state + C::get_i(2)*(width + 2);
++            max0 = row0[0]; sum0 = row0[1];
++            max1 = row1[0]; sum1 = row1[1];
++#pragma unroll
++            for (int i = 0; i < width/tile_rows; ++i) {
++#pragma unroll
++                for (int j = 0; j < C::ne; ++j) {
++                    output[i].x[j] = state[C::get_i(j)*(width + 2) + 2 + i*tile_rows + C::get_j(j)];
++                }
++            }
++            __syncwarp();
++        }
++    }
++    for (int selected = begin; selected < end; ++selected) {
++        const int physical_page = linear ? selected : src.ids[selected];
++        const int base_row = physical_page*page;
++        const auto move = !linear && src.moves ? src.moves[selected] : muse_lc_pages::page_move{-1, -1};
++        for (int at = 0; at < page; at += tile_rows) {
++            // A fill belongs to exactly one (slot, KV group) block. Stage
++            // the packed words once, populating the bank before its event.
++            // The 38i planner never evicts a slot being read in this invocation.
++            if constexpr (!linear) {
++                if (move.fill >= 0) {
++                    for (int i = tid; i < 2*tile_rows*words; i += batch*32) {
++                        const bool value = i >= tile_rows*words;
++                        const int r = (i/words)%tile_rows + at;
++                        const int offset = kv_head*pitch/kv_heads + (i%words)*sizeof(uint2);
++                        const char * from = muse_lc_recent_row(
++                                value ? src.hot_v : src.hot_k, value ? src.v : src.k, base_row+r, pitch);
++                        auto * to = bank_page(src, move.fill, value) + size_t(r)*pitch;
++                        const uint2 pair = *reinterpret_cast<const uint2 *>(from + offset);
++                        *reinterpret_cast<uint2 *>(to + offset) = pair;
++                        raw[i] = pair;
++                    }
++                    __syncthreads();
++                }
++            }
++            if (tid < tile_rows*width/8) {
++                // Each thread loads four packed bytes and expands both nibbles.
++                const int row = tid/(width/8);
++                const int col = (tid%(width/8))*8;
++                const int physical = base_row + at + row;
++                const size_t offset = size_t(at + row)*pitch;
++                const char * k;
++                const char * v;
++                if (linear) {
++                    k = src.k + size_t(physical)*pitch + kv_head*pitch/kv_heads;
++                    v = src.v + size_t(physical)*pitch + kv_head*pitch/kv_heads;
++                } else if (move.fill >= 0) {
++                    k = reinterpret_cast<const char *>(raw + row*words);
++                    v = reinterpret_cast<const char *>(raw + (tile_rows+row)*words);
++                } else if (move.hit >= 0) {
++                    k = bank_page(src, move.hit, false) + offset + kv_head*pitch/kv_heads;
++                    v = bank_page(src, move.hit, true) + offset + kv_head*pitch/kv_heads;
++                } else {
++                    k = muse_lc_recent_row(src.hot_k, src.k, physical, pitch) + kv_head*pitch/kv_heads;
++                    v = muse_lc_recent_row(src.hot_v, src.v, physical, pitch) + kv_head*pitch/kv_heads;
++                }
++                const int col_half = (col/QK4_0)*QK4_0 + (col%QK4_0)/2;
++                unpack4(reinterpret_cast<const block_q4_0 *>(k), reinterpret_cast<half *>(tk + row*row_stride) + col_half, col);
++                unpack4(reinterpret_cast<const block_q4_0 *>(v), reinterpret_cast<half *>(tv + row*row_stride) + col_half, col);
++            }
++            if (lane < tile_rows) {
++                const int p = (linear ? in.row_base : 0) + base_row + at + lane;
++                biases[warp*tile_rows + lane] = linear && in.limits ?
++                    (p <= in.limits[query] ? 0.f : -CUDART_INF_F) :
++                    __half2float(in.dense_mask[size_t(query)*in.mask_stride + p]);
++            }
++            __syncthreads();
++
++            C score;
++#pragma unroll
++            for (int i = 0; i < width/tile_rows; ++i) {
++                A query_tile, keys;
++                load_ldmatrix(query_tile, warp_q + i*tile_rows/2, row_stride);
++                load_ldmatrix(keys, tk + i*tile_rows/2, row_stride);
++                mma(score, query_tile, keys);
++            }
++            float tile_max0 = -CUDART_INF_F, tile_max1 = -CUDART_INF_F;
++#pragma unroll
++            for (int j = 0; j < C::ne; ++j) {
++                score.x[j] += biases[warp*tile_rows + C::get_j(j)];
++                if ((j/2)%2 == 0) tile_max0 = fmaxf(tile_max0, score.x[j]);
++                else              tile_max1 = fmaxf(tile_max1, score.x[j]);
++            }
++            tile_max0 = fmaxf(tile_max0, __shfl_xor_sync(0xffffffff, tile_max0, 1));
++            tile_max0 = fmaxf(tile_max0, __shfl_xor_sync(0xffffffff, tile_max0, 2));
++            tile_max1 = fmaxf(tile_max1, __shfl_xor_sync(0xffffffff, tile_max1, 1));
++            tile_max1 = fmaxf(tile_max1, __shfl_xor_sync(0xffffffff, tile_max1, 2));
++            const float next0 = fmaxf(max0, tile_max0);
++            const float next1 = fmaxf(max1, tile_max1);
++            const float rescale0 = sum0 > 0.0f ? __expf(max0 - next0) : 0.0f;
++            const float rescale1 = sum1 > 0.0f ? __expf(max1 - next1) : 0.0f;
++            float tile_sum0 = 0.0f, tile_sum1 = 0.0f;
++            A weights;
++#pragma unroll
++            for (int j = 0; j < A::ne; ++j) {
++                const float next = j%2 == 0 ? next0 : next1;
++                const float w0 = next == -CUDART_INF_F ? 0.0f : __expf(score.x[2*j] - next);
++                const float w1 = next == -CUDART_INF_F ? 0.0f : __expf(score.x[2*j + 1] - next);
++                weights.x[j] = __floats2half2_rn(w0, w1);
++                if (j%2 == 0) tile_sum0 += w0 + w1;
++                else          tile_sum1 += w0 + w1;
++            }
++            tile_sum0 += __shfl_xor_sync(0xffffffff, tile_sum0, 1);
++            tile_sum0 += __shfl_xor_sync(0xffffffff, tile_sum0, 2);
++            tile_sum1 += __shfl_xor_sync(0xffffffff, tile_sum1, 1);
++            tile_sum1 += __shfl_xor_sync(0xffffffff, tile_sum1, 2);
++            sum0 = rescale0*sum0 + tile_sum0;
++            sum1 = rescale1*sum1 + tile_sum1;
++            max0 = next0;
++            max1 = next1;
++#pragma unroll
++            for (int i = 0; i < width/tile_rows; ++i) {
++                A values;
++                load_ldmatrix_trans(values, tv + i*tile_rows/2, row_stride);
++#pragma unroll
++                for (int j = 0; j < C::ne; ++j) {
++                    output[i].x[j] *= (j/2)%2 == 0 ? rescale0 : rescale1;
++                }
++                mma(output[i], weights, values);
++            }
++            __syncthreads();
++        }
++    }
++
++    if (lane%4 == 0) {
++        float * row0 = state + C::get_i(0)*(width + 2);
++        float * row1 = state + C::get_i(2)*(width + 2);
++        row0[0] = max0;
++        row0[1] = sum0;
++        row1[0] = max1;
++        row1[1] = sum1;
++    }
++#pragma unroll
++    for (int i = 0; i < width/tile_rows; ++i) {
++#pragma unroll
++        for (int j = 0; j < C::ne; ++j) {
++            state[C::get_i(j)*(width + 2) + 2 + i*tile_rows + C::get_j(j)] = output[i].x[j];
++        }
++    }
++#else
++    GGML_UNUSED_VARS(src, in, pages, states);
++    NO_DEVICE_CODE;
++#endif
++}
++
++// Reduce partial online softmax states. Each CTA writes a single 128-wide
++// output row. No temporary probabilities are stored for individual keys.
++constexpr int max_slots = 64;
++static __global__ void finalize(const float * states, float * output, int slots) {
++    const int row = int(blockIdx.x);
++    const int lane = int(threadIdx.x);
++    const size_t stride = size_t(gridDim.x)*(width+2);
++    const auto * base = states + row*(width+2);
++    __shared__ float weights[max_slots];
++    if (lane < 32) {
++        float peak = -CUDART_INF_F;
++        for (int i = lane; i < slots; i += 32) {
++            const auto * state = base + i*stride;
++            if (state[1] > 0.f) peak = fmaxf(peak, state[0]);
++        }
++        peak = warp_reduce_max(peak);
++        float denom = 0.f;
++        for (int i = lane; i < slots; i += 32) {
++            const auto * state = base + i*stride;
++            const float rescale = state[1] > 0.f ? __expf(state[0]-peak) : 0.f;
++            weights[i] = rescale;
++            denom = fmaf(rescale,state[1],denom);
++        }
++        denom = warp_reduce_sum(denom);
++        const float inverse = denom > 0.f ? 1.f/denom : 0.f;
++        for (int i = lane; i < slots; i += 32) weights[i] *= inverse;
++    }
++    __syncthreads();
++    float value = 0.f;
++    for (int i = 0; i < slots; ++i) {
++        if (weights[i] > 0.f) value = fmaf(weights[i], base[i*stride + 2+lane], value);
++    }
++    output[row*width+lane] = value;
++}
++
++} // namespace muse38k_tile
+diff --git a/ggml/src/ggml-cuda/muse-lc.cuh b/ggml/src/ggml-cuda/muse-lc.cuh
+--- a/ggml/src/ggml-cuda/muse-lc.cuh
++++ b/ggml/src/ggml-cuda/muse-lc.cuh
+@@ -8,8 +8,9 @@
+ #include "muse-38g-mixed-attn.cuh"
+ #include "muse-38g-pages.cuh"
+ #include "muse-38g-heads.cuh"
+ #include "muse-38g-compensate.cuh"
++#include "muse-38k-attention.cuh"
+ #include <string>
+ 
+ namespace muse_lc {
+ 
+@@ -181,8 +182,13 @@
+ static bool compact(ggml_backend_cuda_context & ctx, ggml_tensor * dst, ggml_tensor * operation, int cpu = 0) {
+     int keep = budget(dst);
+     dense_attention::evidence question;
+     const bool causal = ggml_cuda_muse_38i_has_compact_mask(dst);
++    if (muse38k::full_prefill() && !dense_attention::current.decode() &&
++            !dense_attention::current.observe && !muse_observe::active) {
++        // An unsupported layout goes through the parent's full causal fallback.
++        return !cpu && operation == dst && muse38k_tile::prompt(ctx, dst, causal, extra(dst));
++    }
+     if (!causal && dense_attention::current.request && !dst->src[5] &&
+             muse_kv_is_mapped(dst->src[1]) && muse_kv_is_mapped(dst->src[2])) {
+         // Width alone cannot distinguish a prompt tile from a long
+         // speculative batch. A decode refresh must bypass prefill sparsity.
+@@ -222,9 +228,9 @@
+         return false;
+     }
+ 
+     size_t mixed_offset = 0;
+-    extra(dst, &mixed_offset);
++    const size_t workspace_bytes = extra(dst, &mixed_offset);
+     void * mixed_scratch = mixed_offset ? static_cast<char *>(dst->data)+ggml_nbytes(dst)+mixed_offset : nullptr;
+     if (!causal && muse_lc_heads_compact(ctx, dst, operation, keep, sinks, recent, question, cpu, mixed_scratch)) return true;
+     const int rows = keep - cpu;
+     const int pitch = int(src_k->nb[1]);
+@@ -236,14 +242,17 @@
+     const auto main = ctx.stream();
+     const auto hot_k = muse_lc_recent_view(src_k);
+     const auto hot_v = muse_lc_recent_view(src_v);
+     const auto * ids = chosen.get() + cpu/page;
++    const int slots = question.mass && !question.stored.kv && !cpu && !causal && dst == operation &&
++            !mixed_offset ? muse38k_tile::decode_slots(ctx,dst,pages,workspace_bytes) : 0;
++    std::vector<float> fused_output;
+ 
+     // Prefix and tail are known before query scoring. Copy them while
+     // the compute stream ranks historical pages, then join before MMA.
+     ggml_fattn_kv_pipeline pipe;
+     int start = 0, stop = pages;
+-    if (muse_kv_async_enabled()) {
++    if (!slots && muse_kv_async_enabled()) {
+         pipe = ggml_fattn_kv_passes<muse_kv_block<16>>::pipeline(ctx);
+         CUDA_CHECK(cudaEventRecord(pipe.consumed, main));
+         CUDA_CHECK(cudaStreamWaitEvent(pipe.copy, pipe.consumed, 0));
+         start = question.stored.kv ? 0 : (sinks - cpu)/page;
+@@ -279,9 +288,18 @@
+     const auto * kdata = static_cast<const char *>(src_k->data);
+     const auto * vdata = static_cast<const char *>(src_v->data);
+     const dim3 blocks((stop - start)*(pitch/16), 2);
+     bool validate_hit = false;
+-    if (!gather_historical(ctx, src_k, src_v, packed, hot_k, hot_v, ids, start, stop, rows,
++    if (slots) {
++        muse38k_tile::decode(ctx, dst, ids, hot_k, hot_v, pages, slots, reinterpret_cast<float *>(packed));
++        static thread_local int checks[2] = {};
++        int & checked = checks[nq == 16];
++        if (!muse38k::validation() || checked >= 3) return true;
++        ++checked;
++        fused_output = muse38k_tile::read_output(ctx,dst);
++        gather<false><<<blocks,page,0,main>>>(kdata,vdata,packed,{},{},ids,0,rows,pitch,{});
++        CUDA_CHECK(cudaGetLastError());
++    } else if (!gather_historical(ctx, src_k, src_v, packed, hot_k, hot_v, ids, start, stop, rows,
+                            pitch, question.stored, &validate_hit, question.mass != nullptr)) {
+         if (question.stored.kv) {
+             gather<true><<<blocks, page, 0, main>>>(
+                 kdata, vdata, packed, hot_k, hot_v, ids, start, rows, pitch, question.stored);
+@@ -405,8 +423,9 @@
+         ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<128,128,8,GGML_TYPE_Q4_0,GGML_TYPE_Q4_0>(ctx,&op);
+     } else {
+         ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<128,128,8,GGML_TYPE_Q8_0,GGML_TYPE_Q8_0>(ctx,&op);
+     }
++    if (slots) muse38k_tile::compare(ctx,dst,fused_output);
+     return true;
+ }
+ } // namespace muse_lc
+ #endif
+diff --git a/ggml/src/ggml-cuda/muse-select.cuh b/ggml/src/ggml-cuda/muse-select.cuh
+--- a/ggml/src/ggml-cuda/muse-select.cuh
++++ b/ggml/src/ggml-cuda/muse-select.cuh
+@@ -17,8 +17,9 @@
+ 
+ #include "../muse-fastpp.h"
+ #include "dense-attention-policy.h"
+ #include "muse-38i-selection.cuh"
++#include "muse-38k-route.cuh"
+ 
+ namespace muse_select {
+ 
+ constexpr int max_pages = 4096;
+@@ -196,13 +197,14 @@
+     }
+     bounds[page*features + dim] = __floats2half2_rn(lo, hi);
+ }
+ 
+-template<bool grouped = false>
++template<bool grouped = false, bool channels = false>
+ static __global__ void score(const half2 * bounds, const float * queries,
+         int head_stride, int recent, int sinks,
+         int n_pages, float alpha, bool normalize, uint64_t * scores, uint64_t * novelty, int selected_group = 0,
+-        const muse_selection::device_state * candidates = nullptr, int stripe = 0) {
++        const muse_selection::device_state * candidates = nullptr, int stripe = 0,
++        muse38k::channels * extra = nullptr) {
+     const int page = blockIdx.x;
+     if (page < sinks || page >= n_pages - recent) {
+         if (threadIdx.x == 0) {
+             scores[page] = (uint64_t(0xffffffffu) << 32) | uint32_t(page);
+@@ -213,9 +215,12 @@
+ 
+     if constexpr (!grouped) {
+         if (candidates && candidates->reuse &&
+                 !muse_selection::candidate(page, stripe, candidates->pages[page/32])) {
+-            if (!threadIdx.x) scores[page] = 0;
++            if (!threadIdx.x) {
++                scores[page] = 0;
++                if constexpr (channels) extra[page] = {};
++            }
+             return;
+         }
+     }
+ 
+@@ -263,47 +268,74 @@
+         }
+         __syncthreads();
+     }
+     float best = -CUDART_INF_F;
++    float upper[2] = {-CUDART_INF_F, -CUDART_INF_F};
++    float middle[2] = {-CUDART_INF_F, -CUDART_INF_F};
++    [[maybe_unused]] __shared__ muse38k::channels partial[warps];
+     // All current queries descend from row zero. Later draft or prompt
+     // tokens must not influence the historical pages seen by that row.
+     const int first_head = grouped ? selected_group*heads_per_group : 0;
+     const int last_head = grouped ? first_head+heads_per_group : query_heads;
+     for (int head = first_head + warp; head < last_head; head += warps) {
+         const auto * query = queries + head*head_stride;
+         const int group = head/heads_per_group;
+         float estimate = 0.0f;
++        [[maybe_unused]] float midpoint = 0.0f;
+         float magnitude = 0.0f;
+ #pragma unroll
+         for (int i = lane; i < width; i += 32) {
+             const float2 limits = __half22float2(page_bounds[group*width + i]);
+             const float q = query[i];
+             const float center = 0.5f*(limits.x + limits.y);
+             const float radius = 0.5f*(limits.y - limits.x);
+             estimate += q*center + fabsf(q)*radius*alpha;
++            if constexpr (channels) midpoint += q*center;
+             if (normalize) {
+                 magnitude += fabsf(q);
+             }
+         }
+ #pragma unroll
+         for (int offset = 16; offset > 0; offset /= 2) {
+             estimate += __shfl_down_sync(0xffffffffu, estimate, offset);
++            if constexpr (channels) midpoint += __shfl_down_sync(0xffffffffu, midpoint, offset);
+             if (normalize) {
+                 magnitude += __shfl_down_sync(0xffffffffu, magnitude, offset);
+             }
+         }
+         if (lane == 0) {
+-            best = fmaxf(best, normalize ? estimate/fmaxf(magnitude, 1e-8f) : estimate);
++            const float value = normalize ? estimate/fmaxf(magnitude, 1e-8f) : estimate;
++            best = fmaxf(best, value);
++            if constexpr (channels) {
++                upper[group] = fmaxf(upper[group], value);
++                middle[group] = fmaxf(middle[group], midpoint/fmaxf(magnitude, 1e-8f));
++            }
+         }
+     }
+ 
+     if (lane == 0) {
+         warp_scores[warp] = best;
++        if constexpr (channels) {
++            for (int g = 0; g < 2; ++g) {
++                partial[warp].upper[g] = muse38k::sortable(upper[g]);
++                partial[warp].middle[g] = muse38k::sortable(middle[g]);
++            }
++        }
+     }
+     __syncthreads();
+     if (threadIdx.x == 0) {
+         for (int i = 1; i < warps; ++i) {
+             best = fmaxf(best, warp_scores[i]);
++        }
++        if constexpr (channels) {
++            auto row = partial[0];
++            for (int w = 1; w < warps; ++w) {
++                for (int g = 0; g < 2; ++g) {
++                    row.upper[g] = max(row.upper[g], partial[w].upper[g]);
++                    row.middle[g] = max(row.middle[g], partial[w].middle[g]);
++                }
++            }
++            extra[page] = row;
+         }
+         const uint32_t bits = __float_as_uint(best);
+         const uint32_t ordered = bits ^ ((bits & 0x80000000u) ? 0xffffffffu : 0x80000000u);
+         // Resolve exact score ties toward newer physical pages.
+@@ -628,9 +660,28 @@
+     }
+     ggml_cuda_pool_alloc<uint64_t> scores(ctx.pool(), pages);
+     ggml_cuda_pool_alloc<uint64_t> distinct(ctx.pool());
+     uint64_t * novelty = reserve && !inherited && !protected_pages ? distinct.alloc(pages) : nullptr;
+-    if (kv_group >= 0) {
++    const auto * mask = dst->src[3];
++    const bool decode = step && step->sparse() && q->ne[1] <= 16;
++    const bool can_route = kv_group < 0 && page_rows == muse38k::page_size && normalize &&
++            alpha == 1.f && k->type == GGML_TYPE_Q4_0 && !muse_lc_reference &&
++            ggml_cuda_info().devices[ctx.device].cc == GGML_CUDA_CC_AMPERE_GA10X &&
++            (!decode || (mask && mask->data && mask->type == GGML_TYPE_F16 &&
++                         mask->ne[0] >= k->ne[1] && mask->nb[0] == sizeof(half)));
++    const auto plan = can_route ? muse38k::make_plan(muse38k::settings(), pages, take, sinks, recent, reserve, decode)
++                                : muse38k::plan{};
++    ggml_cuda_pool_alloc<muse38k::channels> channels(ctx.pool());
++    ggml_cuda_pool_alloc<muse38k::work> scratch(ctx.pool());
++    if (plan.count) {
++        auto * values = channels.alloc(pages);
++        auto * state = scratch.alloc(1);
++        score<false, true><<<pages, 128, 0, stream>>>(entry->bounds, query, head_stride, recent, sinks, pages,
++                alpha, normalize, scores.get(), novelty, 0, candidates, stripe, values);
++        CUDA_CHECK(cudaGetLastError());
++        muse38k::route(stream, values, plan, state, pages, query, head_stride, static_cast<const char *>(k->data),
++                muse_lc_recent_view(k), decode && mask ? static_cast<const half *>(mask->data) : nullptr, scores.get());
++    } else if (kv_group >= 0) {
+         score<true><<<pages, 128, 0, stream>>>(entry->bounds, static_cast<const float *>(q->data),
+                 int(q->nb[2]/sizeof(float)), recent, sinks, pages, alpha, false, scores.get(), novelty, kv_group);
+     } else {
+         score<><<<pages, 128, 0, stream>>>(entry->bounds, query, head_stride, recent, sinks, pages,
+@@ -689,8 +740,9 @@
+     } else {
+         select_sorted<16><<<1, 256, 0, stream>>>(scores.get(), out, pages, take, novelty, reserve, inherited, exported);
+     }
+     CUDA_CHECK(cudaGetLastError());
++    if (plan.count && muse38k::validation()) muse38k::verify(stream, plan, scratch.get(), out, pages, take);
+     if (candidates) {
+         muse_selection::remember<<<1, 256, 0, stream>>>(candidates, out, take, query, head_stride);
+         CUDA_CHECK(cudaGetLastError());
+         static const bool validate = [] {
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -12,8 +12,9 @@
+ #include "llama-graph.h"
+ #include "llama-impl.h"
+ #include "llama-batch.h"
+ #include "llama-io.h"
++#include "muse-38k-io.h"
+ #include "llama-memory.h"
+ #include "llama-mmap.h"
+ #include "llama-model.h"
+ #include "llama-moe-cache.h"
+@@ -3811,8 +3812,12 @@
+         size_written += size;
+     }
+ 
+     void write_tensor(ggml_tensor * tensor, size_t offset, size_t size) override {
++        if (auto * ptr = muse38k_io::mapped(tensor, offset, size, false)) {
++            write(ptr, size);
++            return;
++        }
+         temp_buffer.resize(size);
+         ggml_backend_tensor_get(tensor, temp_buffer.data(), offset, size);
+         write(temp_buffer.data(), temp_buffer.size());
+     }
+@@ -3836,8 +3841,13 @@
+         size_read += size;
+     }
+ 
+     void read_tensor(ggml_tensor * tensor, size_t offset, size_t size) override {
++        if (auto * ptr = muse38k_io::mapped(tensor, offset, size, true)) {
++            muse38k_io::check_size(file->size(), file->tell(), size);
++            read(ptr, size);
++            return;
++        }
+         temp_buffer.resize(size);
+         read(temp_buffer.data(), size);
+         ggml_backend_tensor_set(tensor, temp_buffer.data(), offset, size);
+     }
+diff --git a/src/muse-38k-io.h b/src/muse-38k-io.h
+new file mode 100644
+--- /dev/null
++++ b/src/muse-38k-io.h
+@@ -0,0 +1,33 @@
++#pragma once
++
++#include "ggml-backend.h"
++#include <cstdlib>
++#include <cstring>
++#include <stdexcept>
++
++namespace muse38k_io {
++
++inline void check_size(size_t size, size_t pos, size_t len) {
++    if (pos > size || len > size-pos) throw std::runtime_error("truncated mapped KV run");
++}
++
++// Avoid a second tensor-sized allocation during SSD save/restore. The
++// fallback still handles the draft, SWA, GPU-only and non-contiguous runs.
++inline void * mapped(ggml_tensor * tensor, size_t offset, size_t size, bool restore) {
++    static const bool enabled = [] {
++        for (const auto * key : {"MUSE_38I", "MUSE_38K", "MUSE_38K_STREAM"}) {
++            const char * value = std::getenv(key);
++            if (!value || std::strcmp(value, "1")) return false;
++        }
++        return true;
++    }();
++    if (!enabled || !tensor || !tensor->buffer || !size || tensor->type != GGML_TYPE_Q4_0) return nullptr;
++    auto * buft = ggml_backend_buffer_get_type(tensor->buffer);
++    auto * dev = buft ? ggml_backend_buft_get_device(buft) : nullptr;
++    auto * reg = dev ? ggml_backend_dev_backend_reg(dev) : nullptr;
++    using lookup = void * (*)(ggml_tensor *, size_t, size_t, bool);
++    const auto get = reg ? reinterpret_cast<lookup>(
++            ggml_backend_reg_get_proc_address(reg, "muse_38k_mapped_io_v1")) : nullptr;
++    return get ? get(tensor, offset, size, restore) : nullptr;
++}
++} // namespace muse38k_io

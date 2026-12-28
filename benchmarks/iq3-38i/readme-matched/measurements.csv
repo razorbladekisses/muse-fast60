@@ -1,0 +1,49 @@
+phase,context,task,cached,new_tokens,restore_ms,prompt_ms,generated,decode_ms,draft,accepted,stop,baseline,measured,complete,correct,exact,same_ids,same_text_as_38f,max_8gram,unique_8gram_pct,static_check
+direct2,empty,python,0,215,0,731.958,1657,14032.319,2483,1435,eos,117.55,118.01,True,,,,True,10,78.42,"syntax, API and tests present"
+direct2,empty,cpp,0,227,0,536.866,883,6305.256,1346,788,eos,128.78,139.88,True,,,,False,4,90.18,"main, API and asserts present"
+direct2,empty,prose,0,213,0,507.671,1804,37068.272,4220,1159,eos,48.39,48.64,True,,,,True,1,100.0,1540 words
+direct2,empty,java,0,260,0,605.735,2900,17216.203,3671,2650,eos,165.09,168.39,True,,,,True,19,90.46,"15 fields, 30 accessors, 2 constructors"
+direct2,262k,python,253952,76,1547.0,1431.66,955,9506.713,1571,845,eos,91.86,100.35,True,,,,False,3,95.57,"syntax, API and tests present"
+direct2,262k,cpp,253952,88,1766.0,1601.108,1064,11700.439,1776,919,eos,87.63,90.85,True,,,,False,3,91.58,"main, API and asserts present"
+direct2,262k,prose,253952,74,1656.0,1465.768,2073,54603.76,4976,1288,eos,35.09,37.95,True,,,,False,2,99.61,1601 words
+direct2,262k,java,253952,121,2250.0,2111.219,3102,23109.6,3851,2840,eos,130.78,134.19,True,,,,False,20,89.43,"15 fields, 30 accessors, 2 constructors"
+direct2,512k,python,516096,76,3046.0,2313.313,1002,11122.913,1604,877,eos,98.09,89.99,True,,,,False,3,94.17,"syntax, API and tests present"
+direct2,512k,cpp,516096,88,3218.0,2604.125,1065,13202.886,1719,911,eos,78.99,80.59,True,,,,False,3,95.18,"main, API and asserts present"
+direct2,512k,prose,516096,74,3266.0,2362.185,2211,61035.155,5361,1371,eos,36.93,36.21,True,,,,False,1,100.0,1758 words
+direct2,512k,java,516096,121,3266.0,3190.599,2970,23991.598,3611,2724,eos,118.18,123.75,True,,,,False,16,86.33,"15 fields, 30 accessors, 2 constructors"
+direct2,1m,python,1040384,76,6421.0,4103.796,1833,23830.615,2911,1591,eos,65.16,76.88,True,,,,False,12,76.23,"syntax, API and tests present"
+direct2,1m,cpp,1040384,88,6640.0,4358.505,1179,15294.587,1994,1028,eos,76.38,77.02,True,,,,False,4,91.38,"main, API and asserts present"
+direct2,1m,prose,1040384,74,6359.0,4088.849,1837,50361.022,4474,1206,eos,34.92,36.46,True,,,,False,3,99.56,1359 words
+direct2,1m,java,1040384,121,7062.0,5493.275,2650,26033.579,3401,2418,eos,98.12,101.75,True,,,,False,17,90.88,"15 fields, 30 accessors, 2 constructors"
+direct1,empty,python,0,215,0,626.743,1657,14020.708,2483,1435,eos,117.55,118.11,True,,,True,True,10,78.42,"syntax, API and tests present"
+direct1,empty,cpp,0,227,0,820.081,883,6327.188,1346,788,eos,128.78,139.4,True,,,True,False,4,90.18,"main, API and asserts present"
+direct1,empty,prose,0,213,0,509.102,1804,36927.961,4220,1159,eos,48.39,48.82,True,,,True,True,1,100.0,1540 words
+direct1,empty,java,0,260,0,602.949,2900,17137.886,3671,2650,eos,165.09,169.16,True,,,True,True,19,90.46,"15 fields, 30 accessors, 2 constructors"
+direct1,262k,python,253952,76,1500.0,1321.812,955,9374.227,1571,845,eos,91.86,101.77,True,,,True,False,3,95.57,"syntax, API and tests present"
+direct1,262k,cpp,253952,88,1563.0,1605.942,1064,11693.514,1776,919,eos,87.63,90.91,True,,,True,False,3,91.58,"main, API and asserts present"
+direct1,262k,prose,253952,74,1656.0,1484.304,2073,54535.062,4976,1288,eos,35.09,37.99,True,,,True,False,2,99.61,1601 words
+direct1,262k,java,253952,121,11625.0,2042.28,3102,23020.181,3851,2840,eos,130.78,134.71,True,,,True,False,20,89.43,"15 fields, 30 accessors, 2 constructors"
+direct1,512k,python,516096,76,3062.0,2383.794,1002,11110.86,1604,877,eos,98.09,90.09,True,,,True,False,3,94.17,"syntax, API and tests present"
+direct1,512k,cpp,516096,88,3718.0,2624.848,1065,13256.79,1719,911,eos,78.99,80.26,True,,,True,False,3,95.18,"main, API and asserts present"
+direct1,512k,prose,516096,74,3485.0,2397.878,2211,61708.565,5361,1371,eos,36.93,35.81,True,,,True,False,1,100.0,1758 words
+direct1,512k,java,516096,121,22719.0,3246.229,2970,24253.425,3611,2724,eos,118.18,122.42,True,,,True,False,16,86.33,"15 fields, 30 accessors, 2 constructors"
+direct1,1m,python,1040384,76,6718.0,4035.899,1833,24288.495,2911,1591,eos,65.16,75.43,True,,,True,False,12,76.23,"syntax, API and tests present"
+direct1,1m,cpp,1040384,88,41344.0,4396.875,1179,15357.547,1994,1028,eos,76.38,76.7,True,,,True,False,4,91.38,"main, API and asserts present"
+direct1,1m,prose,1040384,74,7359.0,4123.712,1837,50917.102,4474,1206,eos,34.92,36.06,True,,,True,False,3,99.56,1359 words
+direct1,1m,java,1040384,121,6907.0,5377.181,2650,25766.08,3401,2418,eos,98.12,102.81,True,,,True,False,17,90.88,"15 fields, 30 accessors, 2 constructors"
+checks1,empty,prefill,0,4096,0,7670.867,1,0.001,0,0,limit,541.3,533.97,,,,,,0,0.0,
+checks1,empty,lookup,0,1545,0,2968.516,180,1265.123,213,160,eos,,,True,3,True,,,3,92.49,
+checks1,262k,prefill,253952,4096,1735.0,12022.819,1,0.001,0,0,limit,333.22,340.69,,,,,,0,0.0,
+checks1,262k,lookup,253952,69,1594.0,1367.449,28,572.224,42,21,eos,,,True,3,True,,,1,100.0,
+checks1,512k,prefill,516096,4096,3375.0,13063.055,1,0.001,0,0,limit,270.12,313.56,,,,,,0,0.0,
+checks1,512k,lookup,516096,61,3407.0,2030.226,29,1049.394,63,19,eos,,,True,3,True,,,1,100.0,
+checks1,1m,prefill,1040384,4096,6734.0,15489.464,1,0.001,0,0,limit,226.13,264.44,,,,,,0,0.0,
+checks1,1m,lookup,1040384,64,7437.0,3614.187,30,1569.584,63,20,eos,,,True,2,False,,,1,100.0,
+checks2,empty,prefill,0,4096,0,7625.723,1,0.001,0,0,limit,541.3,537.13,,,,True,,0,0.0,
+checks2,empty,lookup,0,1545,0,2976.023,180,1250.635,213,160,eos,,,True,3,True,True,,3,92.49,
+checks2,262k,prefill,253952,4096,1969.0,12077.496,1,0.001,0,0,limit,333.22,339.14,,,,True,,0,0.0,
+checks2,262k,lookup,253952,69,2078.0,1445.67,28,579.473,42,21,eos,,,True,3,True,True,,1,100.0,
+checks2,512k,prefill,516096,4096,4078.0,13274.16,1,0.001,0,0,limit,270.12,308.57,,,,True,,0,0.0,
+checks2,512k,lookup,516096,61,4156.0,2187.985,29,1095.086,63,19,eos,,,True,3,True,True,,1,100.0,
+checks2,1m,prefill,1040384,4096,8328.0,15562.045,1,0.001,0,0,limit,226.13,263.2,,,,True,,0,0.0,
+checks2,1m,lookup,1040384,64,7547.0,3615.67,30,1755.564,63,20,eos,,,True,2,False,True,,1,100.0,
