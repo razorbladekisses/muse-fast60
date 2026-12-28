@@ -9,7 +9,7 @@ Start with a separate copy of the pinned llama.cpp tree after applying the IQ2, 
 ```bat
 python -B src\38j\apply.py "%SOURCE_TREE%"
 python -B src\38j\apply.py "%SOURCE_TREE%" --verify
-call build-38j.cmd "%SOURCE_TREE%"
+call build\build-38j.cmd "%SOURCE_TREE%"
 python -B tests\38j\check.py --source "%SOURCE_TREE%" --runtime --cuda --exhaustive
 python -B tests\38j\check.py --source "%SOURCE_TREE%" --checked --only host
 ```

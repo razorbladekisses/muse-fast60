@@ -8,7 +8,7 @@ Start from a separate copy of the prepared 38k-next source. Keep the original fo
 
 ```bat
 python -B src\38l\apply.py "%SOURCE_TREE%"
-call build-38l.cmd "%SOURCE_TREE%"
+call build\build-38l.cmd "%SOURCE_TREE%"
 python -B tests\38l\check.py --source "%SOURCE_TREE%" --parent "%PARENT%" --cuda
 ```
 

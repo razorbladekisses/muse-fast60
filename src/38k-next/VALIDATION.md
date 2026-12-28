@@ -8,7 +8,7 @@ Use an x64 Visual Studio developer prompt with CMake, Ninja, Python and CUDA. Th
 
 ```bat
 python -B src\38k-next\apply.py "%SOURCE_TREE%"
-call build-38k-next.cmd "%SOURCE_TREE%"
+call build\build-38k-next.cmd "%SOURCE_TREE%"
 python -B tests\38k-next\test-overlay.py --source "%SOURCE_TREE%" --parent "%PARENT%"
 python -B tests\38k-next\check.py --source "%SOURCE_TREE%" --checked --cuda --runtime --long-kv --parent-build build-38k
 ```

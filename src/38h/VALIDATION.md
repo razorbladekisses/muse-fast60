@@ -21,7 +21,7 @@ From the repo root in the build environment described in [INSTALL.md](../../INST
 python src/apply.py iq2 $tree
 python src/38g/apply.py $tree
 python src/38h/apply.py $tree
-.\build-38h.cmd $tree
+.\build\build-38h.cmd $tree
 python -B tests/38h/check.py $tree --runtime
 python -B tests/38h/check.py $tree --checked
 python -B src/run.py iq3 38h --models $models --dry-run --verify-runtime

@@ -9,9 +9,9 @@ Extract the [pinned upstream archive](https://codeload.github.com/ggml-org/llama
 $tree = (Resolve-Path -LiteralPath (Read-Host 'Path to extracted llama.cpp source') -ErrorAction Stop).Path
 python src/apply.py iq2 $tree
 python src/38g/apply.py $tree
-.\build-38g.cmd $tree
+.\build\build-38g.cmd $tree
 ```
-For IQ2 and IQ3 38d, 38e or 38f, apply only the `iq2` patch and run `.\build.cmd iq2 $tree`. For legacy UD-IQ3 Standard, use `python src/apply.py iq3 $tree` and `.\build.cmd iq3 $tree` on a separate clean tree. To reverse the overlay first run `python src/38g/apply.py $tree --reverse`. The patches overlap. The verifier checks the affected files for each patch, so start with the specified upstream revision even if another revision passes. To undo an unchanged patch use `python src/apply.py iq2 $tree --reverse`.
+For IQ2 and IQ3 38d, 38e or 38f, apply only the `iq2` patch and run `.\build\build.cmd iq2 $tree`. For legacy UD-IQ3 Standard, use `python src/apply.py iq3 $tree` and `.\build\build.cmd iq3 $tree` on a separate clean tree. To reverse the overlay first run `python src/38g/apply.py $tree --reverse`. The patches overlap. The verifier checks the affected files for each patch, so start with the specified upstream revision even if another revision passes. To undo an unchanged patch use `python src/apply.py iq2 $tree --reverse`.
 
 ## Prepare the draft
 

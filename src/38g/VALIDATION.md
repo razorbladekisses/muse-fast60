@@ -9,7 +9,7 @@ Start with a fresh llama.cpp source directory at the revision pinned for IQ2 in 
 ```powershell
 python src/apply.py iq2 ..\llama-38g
 python src/38g/apply.py ..\llama-38g
-.\build-38g.cmd ..\llama-38g
+.\build\build-38g.cmd ..\llama-38g
 ```
 
 If the copy already has the matching IQ2 patch, start at the second command. The overlay validates the base manifest, its own patch, and the content of all affected files. Use `--verify` on the second command to validate the result, or `--reverse` to return that copy to the shared IQ2/GSQ state. The build writes to `build-38g`. Neither the existing IQ2 patch nor its output directory is a target of the overlay.

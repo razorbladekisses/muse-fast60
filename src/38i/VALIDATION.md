@@ -8,7 +8,7 @@ Use a separate copy of the pinned llama.cpp revision with the IQ2 and 38g overla
 
 ```bat
 python src\38i\apply.py "%SOURCE_TREE%"
-call build-38i.cmd "%SOURCE_TREE%"
+call build\build-38i.cmd "%SOURCE_TREE%"
 python -B tests\38i\check.py --source "%SOURCE_TREE%" --runtime
 python -B tests\38i\check.py --source "%SOURCE_TREE%" --checked
 python -B tests\38i\bench_check.py

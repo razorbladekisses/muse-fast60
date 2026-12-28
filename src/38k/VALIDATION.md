@@ -8,7 +8,7 @@ Start with an isolated copy of the pinned llama.cpp tree with the IQ2, 38g and 3
 
 ```bat
 python -B src\38k\apply.py "%SOURCE_TREE%"
-call build-38k.cmd "%SOURCE_TREE%"
+call build\build-38k.cmd "%SOURCE_TREE%"
 python -B tests\38k\check.py --source "%SOURCE_TREE%" --parent "%PARENT%" --cuda --runtime
 python -B tests\38k\check.py --source "%SOURCE_TREE%" --checked --only host
 python -B src\run.py iq3 38k --models "%MODELS%" --dry-run --verify-runtime
